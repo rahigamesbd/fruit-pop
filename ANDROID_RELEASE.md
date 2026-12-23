@@ -1,0 +1,44 @@
+# Android release preparation — Royal Orchard: Match & Conquer
+
+## Current setup
+
+- Wrapper: Capacitor Android, with the game bundled locally for offline-first launch.
+- Display name: Royal Orchard: Match & Conquer.
+- Proposed Android application ID: `com.rahigamesbd.royalorchard` (not yet reserved in Play Console; owner must approve before creating the Play listing because package IDs are permanent).
+- Target SDK: the CI build should be reviewed against Google Play's current target API requirement before every upload.
+- Workflow: `.github/workflows/android-build.yml` builds a debug APK and a release AAB artifact.
+
+## Run locally
+
+```bash
+npm install
+npm run prepare:web
+npx cap add android
+npx cap sync android
+cd android
+./gradlew assembleDebug bundleRelease
+```
+
+## Signed Play upload bundle
+
+The workflow creates an unsigned AAB unless all four GitHub Actions repository secrets are configured:
+
+- `ANDROID_KEYSTORE_BASE64` — base64-encoded upload keystore file.
+- `ANDROID_KEY_ALIAS` — upload-key alias.
+- `ANDROID_KEY_PASSWORD` — key password.
+- `ANDROID_STORE_PASSWORD` — keystore password.
+
+Generate and retain the upload key securely under the owner's control. Never commit the keystore or passwords to the repository. Keep an encrypted offline backup. The Play App Signing key and upload key are distinct concepts; follow Play Console's current signing setup. Do not share the private keystore in chat.
+
+## Before Play submission
+
+1. Owner approves the proposed application ID and creates the app in Play Console.
+2. Complete the Play App Signing and app integrity setup.
+3. Confirm the latest required target API level and build-tool compatibility.
+4. Test the debug/internal build on real Android phones, including offline start, audio, guest auth, save/score sync, reconnect, and multiplayer.
+5. Add 192×192 and 512×512 PNG store/PWA icons and adaptive launcher artwork; verify the generated Android launcher icons.
+6. Complete store listing, privacy policy, Data safety, content rating, target audience, ads declaration (current release is ad-free), app access instructions and support contact.
+7. For a new personal developer account created after 13 November 2023, Google currently requires a closed test with at least 12 testers opted in continuously for 14 days before production access can be requested.
+8. Upload only a signed release AAB after all policy, rights, title and device-test gates pass.
+
+A successful CI build is not a Play approval, signed release, physical-device test or store submission.
