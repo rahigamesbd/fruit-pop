@@ -977,12 +977,12 @@ function showVictoryCelebration(){
   const modal=el('modal');
   const earnedStars=moves>=12?3:moves>=6?2:1;
   let chestBonus=0;
-  let relicEarned=false;
+  let relicEarned=false,keyEarned=false;
   if(isBossLevel()&&!claimedBossChests.includes(level)){
     chestBonus=bossChestReward();claimedBossChests.push(level);coins+=chestBonus;
     const relicIndex=currentWorldIndex();
     if(!royalRelics.includes(relicIndex)){royalRelics.push(relicIndex);relicEarned=true;}
-    royalKeys++;
+    royalKeys++;keyEarned=true;
   }
   const xpReward=awardPlayerXP(earnedStars);
   levelStars[level]=Math.max(levelStars[level]||0,earnedStars);
@@ -1007,7 +1007,7 @@ function showVictoryCelebration(){
   let relicLine=el('bossRelicReward');
   if(!relicLine){relicLine=document.createElement('strong');relicLine.id='bossRelicReward';relicLine.className='xp-reward-line';el('rewardStage').insertBefore(relicLine,el('rewardStage').querySelector('.reward-coins-rain'));}
   relicLine.style.display=isBossLevel()?'block':'none';
-  relicLine.textContent=isBossLevel()?(relicEarned?'🏅 WORLD RELIC: '+worldThemes[currentWorldIndex()][5]+' • 🗝 +1 ROYAL KEY':'🗝 +1 ROYAL KEY • WORLD RELIC ALREADY COLLECTED') : '';
+  relicLine.textContent=isBossLevel()?(relicEarned?'🏅 WORLD RELIC: '+worldThemes[currentWorldIndex()][5]+' • 🗝 +1 ROYAL KEY':keyEarned?'🗝 +1 ROYAL KEY • RELIC ALREADY COLLECTED':'🏆 BOSS CHEST ALREADY CLAIMED • RELIC SECURED') : '';
   const bossNote=el('bossVictoryNote');
   if(bossNote){bossNote.textContent=chestBonus?'👑 BOSS DEFEATED! ROYAL TREASURE UNLOCKED!':'🏆 BOSS LEVEL CLEARED!';bossNote.style.display=isBossLevel()?'block':'none';}
   let xpLine=el('victoryXPReward');
@@ -1626,7 +1626,7 @@ function start(){
   score=0;moves=25;finished=false;comboChain=0;xpAwarded=false;makeBoard();
   let tries=0;while(!hasMove()&&tries++<20)makeBoard();
   el('modal').classList.remove('show','victory-mode');el('message').textContent='Match 3 fruits. Match 4 to create a super rocket 🍓';
-  render();update();
+  render();update();if(isBossLevel())startBossEntrance();
 }
 el('restart').onclick=()=>{start();tone(500,.12,'triangle',.035)};
 el('hint').onclick=hint;
