@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#fff0f5"><title>Fruit Pop — Sweet Match by Rahi Games</title>
@@ -133,13 +133,13 @@
 </style></head>
 <body><main>
 <div class="top"><div class="brand">🍓 Fruit Pop</div><div style="display:flex;gap:6px"><button class="pill" id="music">🎵 Music ON</button><button class="pill" id="sound">🔊 Sound ON</button></div></div>
-<h1>Sweet Match by Rahi Games 🍊</h1><p class="sub">একই ফল মিলিয়ে পয়েন্ট, কয়েন আর নতুন লেভেল জিতো!</p>
-<div class="stats"><div class="stat"><small>⭐ লেভেল</small><strong id="level">1</strong></div><div class="stat"><small>🏆 স্কোর</small><strong id="score">0</strong></div><div class="stat"><small>👣 চাল বাকি</small><strong id="moves">25</strong></div></div>
-<div class="progress"><div class="bar" id="bar"></div></div><div><span class="coins">🪙 কয়েন: <span id="coins">0</span></span><span class="reward-chip" id="specialInfo">⚡ সুপার ফল: ০</span></div>
-<div id="board" aria-label="Fruit matching game"></div><div class="message" id="message">একটি ফল থেকে পাশের ফলে আঙুল টেনে সোয়াইপ করো 🍇</div>
-<div class="actions"><button class="secondary" id="hint">💡 হিন্ট</button><button class="primary" id="restart">↻ নতুন গেম</button></div>
-<p class="hint">৩টি ফল মিলিয়ে স্কোর বাড়াও। ৪টি মিলে রকেট, ৫টি মিলে রেইনবো 🌈 আর বিশেষ ফলের কম্বো করলে পুরো বোর্ড পরিষ্কার হবে!</p><footer>Made with sweetness ♥ Rahi Games</footer></main>
-<div class="modal" id="modal"><div class="dialog"><div style="font-size:42px">🎉🍓🏆</div><h2 id="modalTitle">দারুণ খেলেছ!</h2><p id="modalText">তুমি পরের লেভেলে যাওয়ার যোগ্য!</p><button class="primary" id="next">পরের লেভেল ➜</button><button class="secondary" id="close">বন্ধ</button></div></div>
+<h1>Sweet Match by Rahi Games 🍊</h1><p class="sub">Match fruits, earn points and coins, and unlock new levels!</p>
+<div class="stats"><div class="stat"><small>⭐ LEVEL</small><strong id="level">1</strong></div><div class="stat"><small>🏆 SCORE</small><strong id="score">0</strong></div><div class="stat"><small>👣 MOVES</small><strong id="moves">25</strong></div></div>
+<div class="progress"><div class="bar" id="bar"></div></div><div><span class="coins">🪙 Coins: <span id="coins">0</span></span><span class="reward-chip" id="specialInfo">⚡ Super Fruits: 0</span></div>
+<div id="board" aria-label="Fruit matching game"></div><div class="message" id="message">Swipe a fruit toward an adjacent fruit 🍇</div>
+<div class="actions"><button class="secondary" id="hint">💡 Hint</button><button class="primary" id="restart">↻ New Game</button></div>
+<p class="hint">Match 3 fruits to score. Match 4 to create a rocket, match 5 for a rainbow 🌈, and combine special fruits to clear the whole board!</p><footer>Made with sweetness ♥ Rahi Games</footer></main>
+<div class="modal" id="modal"><div class="dialog"><div style="font-size:42px">🎉🍓🏆</div><h2 id="modalTitle">Great job!</h2><p id="modalText">You are ready for the next level!</p><button class="primary" id="next">Next Level ➜</button><button class="secondary" id="close">Close</button></div></div>
 <script>
 const fruits=['🍓','🍊','🍇','🍉','🍍','🍒','🥝'],N=8;
 let board=[],specials=[],swipeStart=null,score=0,moves=25,level=1,coins=0,ctx=null;
@@ -300,13 +300,13 @@ function render(){
     const b=document.createElement('button');
     b.className='cell'+(specials[i]?' special':'');
     b.setAttribute('aria-label',specials[i]?
-      ('বিশেষ ফল: '+specials[i]):
-      ('ফল '+(i+1)));
+      ('Special fruit: '+specials[i]):
+      ('Fruit '+(i+1)));
     const face=document.createElement('span');face.className='fruit-face';face.textContent=fruits[v]||'🍓';b.appendChild(face);
     if(specials[i]){
       const mark=document.createElement('span');mark.className='special-mark';
       mark.textContent=specials[i]==='row'?'↔':'↕';b.appendChild(mark);
-      b.title=specials[i]==='row'?'সোয়াইপ করে সারি পরিষ্কার করো':'সোয়াইপ করে কলাম পরিষ্কার করো';
+      b.title=specials[i]==='row'?'Swipe to clear a row':'Swipe to clear a column';
     }
     boardEl.appendChild(b);
   });
@@ -337,8 +337,8 @@ function loadGame(){
     el('music').textContent=musicOn?'🎵 Music ON':'🎵 Music OFF';
     render();update();
     if(finished){
-      el('modalTitle').textContent=score>=target()?'লেভেল সম্পন্ন! 🌟':'খেলা শেষ 💗';
-      el('modalText').textContent=score>=target()?'অসাধারণ! বোনাস হিসেবে ১০টি কয়েন পেয়েছ। পরের লেভেলে ৫টি অতিরিক্ত চাল থাকবে।':'আরেকবার চেষ্টা করো—তোমার কয়েন ও লেভেল সেভ আছে।';
+      el('modalTitle').textContent=score>=target()?'Level Complete! 🌟':'Game Over 💗';
+      el('modalText').textContent=score>=target()?'Amazing! You earned 10 bonus coins. The next level starts with 5 extra moves.':'Try again! Your coins and level are saved.';
       el('next').style.display=score>=target()?'inline-block':'none';
       el('modal').classList.add('show');
     }
@@ -350,7 +350,7 @@ function update(){
   el('moves').textContent=moves;el('coins').textContent=coins;
   el('bar').style.width=Math.min(100,score/target()*100)+'%';
   const count=specials.filter(Boolean).length;
-  el('specialInfo').textContent='⚡ সুপার ফল: '+count;
+  el('specialInfo').textContent='⚡ Super Fruits: '+count;
   saveGame();
 }
 function gravity(){
@@ -423,20 +423,20 @@ function resolve(forceSpecials=[],preferredIndex=null,combo=false){
   }
 
   if(totalCleared||totalRewards){
-    if(totalRewards>0)el('message').textContent='🎁 বিশেষ ফল চালিয়ে '+totalRewards+'টি কয়েন পেয়েছ! দারুণ!';
-    else if(specials.some(Boolean))el('message').textContent='✨ বিশেষ ফল তৈরি হয়েছে—চালিয়ে বড় রিওয়ার্ড নাও!';
-    else el('message').textContent='দারুণ চাল! আরও ফল মিলিয়ে স্কোর বাড়াও 🍒';
+    if(totalRewards>0)el('message').textContent='🎁 You earned '+totalRewards+' coins by activating special fruits! Amazing!';
+    else if(specials.some(Boolean))el('message').textContent='✨ A special fruit is ready—activate it for a big reward!';
+    else el('message').textContent='Great move! Match more fruits to boost your score 🍒';
   }
   update();render();
   if(score>=target()){
     coins+=10;finished=true;update();
-    el('modalTitle').textContent='লেভেল সম্পন্ন! 🌟';
-    el('modalText').textContent='অসাধারণ! বোনাস হিসেবে ১০টি কয়েন পেয়েছ। পরের লেভেলে ৫টি অতিরিক্ত চাল থাকবে।';
+    el('modalTitle').textContent='Level Complete! 🌟';
+    el('modalText').textContent='Amazing! You earned 10 bonus coins. The next level starts with 5 extra moves.';
     el('next').style.display='inline-block';el('modal').classList.add('show');
     playRewardSound();
   }else if(moves<=0){
-    finished=true;el('modalTitle').textContent='খেলা শেষ 💗';
-    el('modalText').textContent='আরেকবার চেষ্টা করো—তোমার কয়েন ও লেভেল সেভ থাকবে এই সেশনে।';
+    finished=true;el('modalTitle').textContent='Game Over 💗';
+    el('modalText').textContent='Try again! Your coins and level will remain saved for this session.';
     el('next').style.display='none';el('modal').classList.add('show');
   }
   saveGame();
@@ -454,7 +454,7 @@ function swapCells(a,b){
   if(!valid){
     [board[a],board[b]]=[board[b],board[a]];
     [specials[a],specials[b]]=[specials[b],specials[a]];
-    el('message').textContent='এখানে মিল হয়নি—অন্য ফলটি সোয়াইপ করে দেখো 😊';
+    el('message').textContent='No match here—try swiping a different fruit 😊';
     tone(220,.1,'sine',.025);return;
   }
   moves--;
@@ -531,7 +531,7 @@ function hint(){
   if(specialIndex>=0){
     render();const cell=el('board').children[specialIndex];
     if(cell){cell.classList.add('hinted');setTimeout(()=>cell.classList.remove('hinted'),1100)}
-    el('message').textContent='⚡ এই সুপার ফলটি পাশের ফলে সোয়াইপ করে চালাও!';
+    el('message').textContent='⚡ Swipe this super fruit toward an adjacent fruit!';
     return;
   }
   for(let i=0;i<N*N;i++){
@@ -543,16 +543,16 @@ function hint(){
       if(ok){
         render();const cell=el('board').children[i];
         if(cell){cell.classList.add('hinted');setTimeout(()=>cell.classList.remove('hinted'),1100)}
-        el('message').textContent='এই ফলটি পাশের দিকে সোয়াইপ করে মেলাও! 💡';return;
+        el('message').textContent='Swipe this fruit toward a neighbor to make a match! 💡';return;
       }
     }
   }
-  makeBoard();render();update();el('message').textContent='বোর্ড নতুন করে সাজানো হয়েছে—আবার চেষ্টা করো!';
+  makeBoard();render();update();el('message').textContent='The board has been reshuffled—try again!';
 }
 function start(){
   score=0;moves=25;finished=false;makeBoard();
   let tries=0;while(!hasMove()&&tries++<20)makeBoard();
-  el('modal').classList.remove('show');el('message').textContent='৩টি ফল মিলাও, ৪টি মিললে সুপার রকেট তৈরি হবে 🍓';
+  el('modal').classList.remove('show');el('message').textContent='Match 3 fruits. Match 4 to create a super rocket 🍓';
   render();update();
 }
 el('restart').onclick=()=>{start();tone(500,.12,'triangle',.035)};
@@ -569,7 +569,7 @@ el('next').onclick=()=>{
   level++;score=0;moves+=5;finished=false;makeBoard();
   let tries=0;while(!hasMove()&&tries++<20)makeBoard();
   el('modal').classList.remove('show');
-  el('message').textContent='নতুন লেভেল! ৫টি বোনাস চালসহ শুরু করো 🍓';
+  el('message').textContent='New level! Start with 5 bonus moves 🍓';
   render();update();
 };
 el('close').onclick=()=>el('modal').classList.remove('show');
