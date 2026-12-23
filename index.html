@@ -2663,6 +2663,11 @@ el('dailyLoginClaim')?.addEventListener('click',claimRoyalLogin);
 renderRoyalLogin();
 if(fpAccountSession?.access_token)fpLoadRoyalWallet();
 
+/* Local calendar helper for the non-transferable Game Coin wheel only. */
+function royalLoginDate(offset=0){
+ const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+offset);
+ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
 /* ROYAL FORTUNE WHEEL — local-only game coins; not part of the secure Reward Wallet. */
 /* ROYAL FORTUNE WHEEL — one free coin prize per local calendar day. */
 const royalWheelKey='fruitPopRoyalWheelV1';
