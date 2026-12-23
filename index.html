@@ -27,6 +27,14 @@
   background:radial-gradient(circle,#ffffffa8 0%,#ffe78b55 30%,transparent 72%);
   animation:powerBurst .72s cubic-bezier(.16,.8,.3,1) both;
 }
+#board[data-burst="combo"].power-burst:after{
+  font-size:clamp(25px,7.5vw,44px);
+  letter-spacing:-1px;
+  background:radial-gradient(circle,#fffbdfff 0%,#ffe35dcc 20%,#ff7bc988 43%,#8d6bff44 66%,transparent 78%);
+  text-shadow:0 3px 0 #8c3c79,0 7px 20px #4b1c70cc,0 0 24px #fff;
+  animation:comboBurst .9s cubic-bezier(.12,.78,.22,1) both;
+}
+@keyframes comboBurst{0%{opacity:0;transform:scale(.18) rotate(-8deg)}22%{opacity:1;transform:scale(1.13) rotate(2deg)}48%{transform:scale(.96) rotate(-1deg)}72%{opacity:1;transform:scale(1.04)}100%{opacity:0;transform:scale(1.24) rotate(3deg)}}
 #board[data-burst="rainbow"].power-burst:after{background:radial-gradient(circle,#fff8 0%,#ff9edb99 22%,#9b8bff55 48%,transparent 74%);filter:saturate(1.4)}
 #board[data-burst="bomb"].power-burst:after{background:radial-gradient(circle,#fff9 0%,#ff9b4dcc 28%,#ff477755 52%,transparent 76%)}
 @keyframes powerBurst{0%{opacity:0;transform:scale(.35)}28%{opacity:1;transform:scale(1.08)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.18)}}
@@ -398,6 +406,15 @@ function triggerPowerBurst(kind){
   boardEl.classList.add('power-burst');
   setTimeout(()=>boardEl.classList.remove('power-burst'),760);
 }
+function triggerComboBurst(level){
+  const boardEl=el('board');
+  boardEl.dataset.burst='combo';
+  boardEl.dataset.burstLabel=level>=5?'👑 LEGENDARY CASCADE ×'+level:level>=3?'🔥 MEGA CASCADE ×'+level:'⚡ CASCADE ×'+level;
+  boardEl.classList.remove('power-burst');
+  void boardEl.offsetWidth;
+  boardEl.classList.add('power-burst');
+  setTimeout(()=>boardEl.classList.remove('power-burst'),900);
+}
 function playRewardSound(){
   if(!soundOn)return;
   const a=ensureAudio();if(!a)return;
@@ -709,6 +726,7 @@ function resolve(forceSpecials=[],preferredIndex=null,combo=false){
   comboChain=maxCombo;
   bestCombo=Math.max(bestCombo,maxCombo);
   if(maxCombo>=2){
+    triggerComboBurst(maxCombo);
     comboBonus=maxCombo>=5?30:maxCombo===4?20:maxCombo===3?12:5;
     coins+=comboBonus;totalRewards+=comboBonus;
     el('message').textContent='🔥 '+maxCombo+'x CASCADE COMBO! Score multiplier ×'+Math.min(maxCombo,5)+' • +'+comboBonus+' bonus coins!';
