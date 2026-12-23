@@ -41,7 +41,7 @@ function ensureAudio(){
 
 /* A small original plucked-string synth: layered harmonics with a quick guitar-like decay. */
 function guitarPluck(freq,when,volume=.045){
-  if(!ctx||!soundOn)return;
+  if(!ctx)return;
   const now=when||ctx.currentTime;
   const filter=ctx.createBiquadFilter(),master=ctx.createGain();
   filter.type='lowpass';filter.frequency.setValueAtTime(3600,now);filter.Q.value=.65;
