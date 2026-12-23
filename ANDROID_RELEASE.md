@@ -37,7 +37,7 @@ Generate and retain the upload key securely under the owner's control. Never com
 3. Confirm the latest required target API level and build-tool compatibility.
 4. Configure the four signing secrets in GitHub Actions, then run the Android build workflow and verify the signed AAB artifact.
 5. Test the debug/internal build on real Android phones, including offline start, audio, guest auth, save/score sync, reconnect, and multiplayer.
-6. Add 192×192 and 512×512 PNG store/PWA icons and adaptive launcher artwork; verify the generated Android launcher icons.
+6. The CI pipeline installs a custom Android adaptive launcher icon (royal purple background, gold crown and ruby apple). Verify it on Android 8+ and retain the separate 512×512 PNG for store/PWA artwork.
 7. Complete store listing, privacy policy, Data safety, content rating, target audience, ads declaration (current release is ad-free), app access instructions and a monitored support email.
 8. For a new personal developer account created after 13 November 2023, verify the current closed-testing requirement in Play Console before requesting production access.
 9. Upload only a signed release AAB after all policy, rights, title and device-test gates pass.
