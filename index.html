@@ -572,6 +572,30 @@ body[data-world="9"]::before{background:radial-gradient(ellipse at 50% 12%,#ffe6
 @keyframes bossGate{0%{opacity:0;transform:scale(.3) rotate(-8deg)}18%{opacity:1;transform:scale(1.08) rotate(2deg)}35%,70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.35) rotate(5deg)}}
 @keyframes bossBoardPulse{0%,100%{box-shadow:inset 0 1px 18px #ffffff80,0 18px 38px #7c456b30}25%,65%{box-shadow:inset 0 1px 18px #fff,0 0 0 4px #f5ce6b99,0 0 32px #ffca55}}
 @media(prefers-reduced-motion:reduce){#board.boss-arena,#board.boss-arena::before{animation:none}}
+/* Secret Royal Palace unlock and grand treasure chamber */
+.secret-palace-portal{display:block;width:100%;margin:0 0 12px;padding:13px 10px;border:1px solid #f7dc92;border-radius:15px;background:linear-gradient(120deg,#fff0b9,#d9a64c 48%,#fff0b9);color:#573315;font-size:12px;font-weight:1000;letter-spacing:.35px;box-shadow:0 4px 0 #9d6b2c,0 9px 20px #070b1e55,inset 0 1px #fff;animation:secretPortalGlow 2.4s ease-in-out infinite}
+.secret-palace-portal:disabled{filter:grayscale(.65);opacity:.65;animation:none;cursor:not-allowed}
+@keyframes secretPortalGlow{0%,100%{filter:brightness(1);box-shadow:0 4px 0 #9d6b2c,0 9px 20px #070b1e55,0 0 0 #ffdf8a00}50%{filter:brightness(1.13);box-shadow:0 4px 0 #9d6b2c,0 9px 20px #070b1e55,0 0 22px #ffdf8aaa}}
+.secret-palace-overlay{position:fixed;inset:0;z-index:40;display:none;place-items:center;padding:18px;background:radial-gradient(circle at 50% 20%,#d9ad63aa,#15132def 72%);backdrop-filter:blur(9px);overflow:auto}
+.secret-palace-overlay.show{display:grid}
+.secret-palace-card{position:relative;width:min(100%,390px);padding:24px 19px 20px;text-align:center;border:2px solid #ffe6a1;border-radius:27px;background:radial-gradient(circle at 50% 5%,#fff9d8 0%,transparent 35%),linear-gradient(155deg,#fff9e7,#f8e1b0 54%,#e8c27e);box-shadow:0 0 0 5px #f4d17d33,0 20px 65px #090c22aa,inset 0 2px #fff;animation:secretPalaceRise .65s cubic-bezier(.2,.8,.2,1) both}
+.secret-palace-close{position:absolute;top:10px;right:10px;width:34px;height:34px;border:0;border-radius:50%;background:#704a2a;color:#fff;font-weight:900}
+.secret-palace-crown{font-size:57px;filter:drop-shadow(0 7px 5px #8b5d2c66);animation:secretCrownFloat 2s ease-in-out infinite}
+.secret-palace-stars{color:#b27a22;letter-spacing:7px;font-size:16px}
+.secret-palace-card h2{margin:8px 0 3px;color:#71451d;font-size:clamp(21px,6vw,27px);line-height:1.15;text-shadow:0 1px #fff}
+.secret-palace-subtitle{margin:0;color:#99713c;font-size:9px;font-weight:1000;letter-spacing:1.3px}
+.secret-palace-throne{margin:14px auto 8px;width:126px;height:112px;display:grid;place-items:center;border:2px solid #e7bd67;border-radius:48% 48% 18px 18px;background:radial-gradient(circle,#fff8d7,#e7b95f 68%,#98622b);font-size:68px;filter:drop-shadow(0 8px 7px #80511d55);animation:secretThroneGlow 2.6s ease-in-out infinite}
+.secret-palace-relics{font-size:19px;letter-spacing:2px;padding:8px 4px;border-radius:13px;background:#fff8e6aa}
+.secret-palace-copy{margin:12px 4px;color:#6c4b2d;font-size:12px;line-height:1.5;font-weight:700}
+.secret-palace-treasure{padding:12px 8px;border:1px solid #e4b85c;border-radius:14px;background:linear-gradient(145deg,#fff3c6,#f6d98e);color:#805018;font-size:14px;font-weight:1000;line-height:1.65}
+.secret-palace-treasure strong{font-size:11px}
+.secret-palace-claim{width:100%;margin-top:13px!important;background:linear-gradient(135deg,#e8b74e,#a76a1e)!important;box-shadow:0 5px 0 #80501c!important}
+.secret-palace-claim:disabled{opacity:.7;filter:grayscale(.35)}
+.secret-palace-foot{display:block;margin-top:9px;color:#9a7748;font-size:10px;font-weight:800}
+@keyframes secretPalaceRise{0%{opacity:0;transform:translateY(28px) scale(.88)}70%{opacity:1;transform:translateY(-4px) scale(1.02)}100%{transform:translateY(0) scale(1)}}
+@keyframes secretCrownFloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-7px) rotate(4deg)}}
+@keyframes secretThroneGlow{0%,100%{box-shadow:0 0 12px #e7b95f55}50%{box-shadow:0 0 28px #e7b95fcc}}
+@media(prefers-reduced-motion:reduce){.secret-palace-portal,.secret-palace-crown,.secret-palace-throne,.secret-palace-card{animation:none}}
 </style></head>
 <body><main>
 <div class="top"><div class="brand">🍓 Fruit Pop</div><div style="display:flex;gap:6px"><button class="pill" id="music">🎵 Music ON</button><button class="pill" id="sound">🔊 Sound ON</button></div></div>
@@ -658,6 +682,8 @@ let playerXP=0,playerLevel=1;let xpAwarded=false,trophyUnlocks=[];
 let claimedBossChests=[];
 let royalRelics=[];
 let royalKeys=0;
+let secretPalaceClaimed=false;
+const secretPalaceUnlocked=()=>royalRelics.length>=10;
 const isBossLevel=()=>level%10===0;
 const bossChestReward=()=>100+Math.floor((level-1)/10)*25;
 const worldThemes=[
@@ -1206,7 +1232,7 @@ function addDailyProgress(count){
 function saveGame(){
   try{
     localStorage.setItem('fruitPopSaveV1',JSON.stringify({
-      board,specials,score,moves,level,coins,finished,soundOn,musicOn,comboChain,bestCombo,unlockedBadges,highScore,highestLevel,levelStars,claimedStarMilestones,playerXP,playerLevel,xpAwarded,trophyUnlocks,claimedBossChests,royalRelics,royalKeys
+      board,specials,score,moves,level,coins,finished,soundOn,musicOn,comboChain,bestCombo,unlockedBadges,highScore,highestLevel,levelStars,claimedStarMilestones,playerXP,playerLevel,xpAwarded,trophyUnlocks,claimedBossChests,royalRelics,royalKeys,secretPalaceClaimed
     }));
   }catch(e){}
 }
@@ -1231,6 +1257,7 @@ function loadGame(){
     claimedBossChests=Array.isArray(data.claimedBossChests)?data.claimedBossChests.filter(n=>Number.isInteger(n)&&n>=10&&n<=100&&n%10===0):[];
     royalRelics=Array.isArray(data.royalRelics)?data.royalRelics.filter(n=>Number.isInteger(n)&&n>=0&&n<10).filter((n,i,a)=>a.indexOf(n)===i):[];
     royalKeys=Number.isFinite(data.royalKeys)?Math.max(0,Math.floor(data.royalKeys)):0;
+    secretPalaceClaimed=!!data.secretPalaceClaimed;
     finished=!!data.finished;soundOn=data.soundOn!==false;musicOn=data.musicOn!==false;
     comboChain=Number.isFinite(data.comboChain)?Math.max(0,data.comboChain):0;
     bestCombo=Number.isFinite(data.bestCombo)?Math.max(0,data.bestCombo):0;
@@ -1744,6 +1771,41 @@ el('next').onclick=()=>{
 };
 el('close').onclick=()=>el('modal').classList.remove('show','victory-mode');
 
+function openSecretPalace(){
+ if(!secretPalaceUnlocked()){
+  el('message').textContent='🔒 Collect all 10 World Relics to reveal the Secret Royal Palace!';
+  return;
+ }
+ let overlay=document.getElementById('secretPalaceOverlay');
+ if(!overlay){
+  overlay=document.createElement('div');
+  overlay.id='secretPalaceOverlay';
+  overlay.className='secret-palace-overlay';
+  overlay.innerHTML='<div class="secret-palace-card" role="dialog" aria-modal="true" aria-labelledby="secretPalaceTitle"><button class="secret-palace-close" id="secretPalaceClose" aria-label="Close">✕</button><div class="secret-palace-crown">👑</div><div class="secret-palace-stars">✦ ✧ ✦ ✧ ✦</div><h2 id="secretPalaceTitle">THE SECRET ROYAL PALACE</h2><p class="secret-palace-subtitle">THE HIDDEN THRONE OF THE TEN KINGDOMS</p><div class="secret-palace-throne">🏰</div><div class="secret-palace-relics">🌺 🦁 🦄 🐉 🦚 🦋 🦌 🦉 🐲 👑</div><p class="secret-palace-copy">All ten World Relics have united. The ancient palace recognizes you as the true Fruit Pop Royal Champion!</p><div class="secret-palace-treasure" id="secretPalaceTreasure">🎁 GRAND TREASURE<br><strong>🪙 1,000 Coins • 🗝 3 Royal Keys • ✨ 500 XP</strong></div><button class="primary secret-palace-claim" id="secretPalaceClaim">CLAIM GRAND TREASURE</button><small class="secret-palace-foot" id="secretPalaceFoot">A once-only royal reward</small></div>';
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.classList.remove('show')});
+  document.getElementById('secretPalaceClose').onclick=()=>overlay.classList.remove('show');
+  document.getElementById('secretPalaceClaim').onclick=()=>{
+   if(secretPalaceClaimed)return;
+   secretPalaceClaimed=true;coins+=1000;royalKeys+=3;playerXP+=500;
+   playerLevel=Math.floor(playerXP/xpForNextPlayerLevel())+1;
+   renderPlayerXP();update();saveGame();
+   document.getElementById('secretPalaceClaim').textContent='👑 TREASURE CLAIMED';
+   document.getElementById('secretPalaceClaim').disabled=true;
+   document.getElementById('secretPalaceFoot').textContent='Your royal treasure is safely saved!';
+   document.getElementById('secretPalaceTreasure').innerHTML='🏆 GRAND TREASURE CLAIMED<br><strong>+1,000 Coins • +3 Royal Keys • +500 XP</strong>';
+   playRewardSound();
+  };
+ }
+ const claim=document.getElementById('secretPalaceClaim');
+ const foot=document.getElementById('secretPalaceFoot');
+ const treasure=document.getElementById('secretPalaceTreasure');
+ claim.disabled=secretPalaceClaimed;
+ claim.textContent=secretPalaceClaimed?'👑 TREASURE CLAIMED':'CLAIM GRAND TREASURE';
+ foot.textContent=secretPalaceClaimed?'Your royal treasure is safely saved!':'A once-only royal reward';
+ treasure.innerHTML=secretPalaceClaimed?'🏆 GRAND TREASURE CLAIMED<br><strong>+1,000 Coins • +3 Royal Keys • +500 XP</strong>':'🎁 GRAND TREASURE<br><strong>🪙 1,000 Coins • 🗝 3 Royal Keys • ✨ 500 XP</strong>';
+ overlay.classList.add('show');
+}
 function showLevelChoices(){
   renderStarCollection();
   const grid=el('levelGrid');grid.innerHTML='';
@@ -1754,6 +1816,11 @@ function showLevelChoices(){
   intro.className='world-map-summary';
   intro.innerHTML='<span class="world-map-crown">👑</span><div><strong>THE ROYAL FRUIT KINGDOM</strong><small>10 unique realms • 100 levels • 300 stars</small><small>🏅 Relics '+royalRelics.length+'/10 • 🗝 Royal Keys '+royalKeys+'</small></div><b>⭐ '+stats.total+'/300</b>';
   grid.appendChild(intro);
+  const secretPortal=document.createElement('button');
+  secretPortal.type='button';secretPortal.className='secret-palace-portal';
+  secretPortal.disabled=!secretPalaceUnlocked();
+  secretPortal.innerHTML=secretPalaceUnlocked()?(secretPalaceClaimed?'👑 SECRET ROYAL PALACE • TREASURE CLAIMED':'🔓 ENTER THE SECRET ROYAL PALACE'):'🔒 SECRET PALACE • '+royalRelics.length+'/10 RELICS';
+  secretPortal.onclick=openSecretPalace;grid.appendChild(secretPortal);
   worlds.forEach((world,index)=>{
     const first=index*10+1,last=first+9;
     const section=document.createElement('section');
