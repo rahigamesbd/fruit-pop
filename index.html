@@ -2116,6 +2116,7 @@ function updateConnectionStatus(){
   }else{
     const status=el('globalLeaderboardStatus');
     if(status&&status.textContent.includes('Offline:'))loadGlobalLeaderboard();
+    try{if(sessionStorage.getItem(fpAccountSessionKey))fpAccountRestore()}catch(e){}
   }
 }
 window.addEventListener('online',updateConnectionStatus);
@@ -2353,7 +2354,14 @@ async function fpAccountRestore(){
   fpAccountUser=await response.json();await fpAccountApplyProfile(token);
   await fpAccountSyncGameSave(token);
   fpAccountSetStatus('👑 Signed in as '+globalPlayerNickname+'.');
- }catch(e){fpAccountSaveSession(null);fpAccountUser=null;fpAccountRender(false)}
+ }catch(e){
+  if(!navigator.onLine){
+    fpAccountSetStatus('📴 Offline right now. Your saved sign-in will be checked when you reconnect.');
+    fpAccountRender(false);
+    return;
+  }
+  fpAccountSaveSession(null);fpAccountUser=null;fpAccountRender(false);
+ }
 }
 async function fpAccountSignOut(){
  try{const token=await fpAccountAccessToken();if(token)await fetch(FP_SUPABASE_URL+'/auth/v1/logout',{method:'POST',headers:fpAccountHeaders(token)})}catch(e){}
