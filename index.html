@@ -397,6 +397,7 @@ body{background-color:#ffe8f0;background-image:radial-gradient(ellipse at 8% 4%,
 .global-level-badge,.global-rank-badge{display:inline-flex;align-items:center;border-radius:999px;padding:3px 7px;background:#fff;color:#596ba4;font-size:9px;font-weight:1000}
 .global-level-badge{background:linear-gradient(110deg,#fff2c8,#ffe09b);color:#93621a}
 .global-champion-badge{display:inline-flex;align-items:center;border-radius:999px;padding:3px 7px;background:linear-gradient(110deg,#fff0c2,#ffd66f);color:#805014;font-size:9px;font-weight:1000;box-shadow:inset 0 0 0 1px #efc96b}
+.global-xp-wrap{display:grid;gap:3px;margin-top:3px;max-width:230px}.global-xp-label{display:flex;justify-content:space-between;gap:8px;color:#63739e;font-size:9px;font-weight:950}.global-xp-track{height:7px;overflow:hidden;border-radius:99px;background:#dce4fb;box-shadow:inset 0 1px 2px #64739b22}.global-xp-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#35c6a0,#65a7ff,#a17af1);transition:width .35s ease}.xp-reward-line{display:block;margin-top:5px;color:#4f6da8;font-size:11px;font-weight:950}
 .global-leaderboard-row.is-champion{background:linear-gradient(110deg,#fff5d8,#fff 78%);border:1px solid #f1d58a}
 .global-leaderboard-row.is-runner-up{background:linear-gradient(110deg,#edf2ff,#fff 78%)}
 .global-leaderboard-row.is-third{background:linear-gradient(110deg,#fff0e5,#fff 78%)}
@@ -457,7 +458,7 @@ body{background-color:#ffe8f0;background-image:radial-gradient(ellipse at 8% 4%,
 
 <section class="global-leaderboard" aria-label="Global online leaderboard">
   <div class="global-leaderboard-head"><span>🌍 GLOBAL LEADERBOARD</span><div class="global-leaderboard-head-actions"><div class="global-leaderboard-filters" role="group" aria-label="Leaderboard period"><button class="global-filter" id="globalAllTime" type="button" aria-pressed="true">ALL TIME</button><button class="global-filter" id="globalThisWeek" type="button" aria-pressed="false">THIS WEEK</button></div><button class="global-submit" id="globalRefresh" type="button">↻ REFRESH</button></div></div>
-  <div class="global-player-bar"><button class="global-avatar" id="globalAvatarButton" type="button" aria-label="Change profile avatar">🍓</button><div class="global-profile-info"><strong id="globalPlayerName">Player: not set</strong><div class="global-profile-meta"><span class="global-level-badge" id="globalLevelBadge">🌱 ROOKIE • LV 1</span><span class="global-rank-badge" id="globalRankBadge">🏆 GLOBAL: —</span><span class="global-champion-badge" id="globalChampionBadge">🚀 RISING PLAYER</span></div></div><div class="global-player-actions"><button id="globalEditName" type="button">EDIT NAME</button><button id="globalAvatarNext" type="button">AVATAR ↻</button></div></div>
+  <div class="global-player-bar"><button class="global-avatar" id="globalAvatarButton" type="button" aria-label="Change profile avatar">🍓</button><div class="global-profile-info"><strong id="globalPlayerName">Player: not set</strong><div class="global-profile-meta"><span class="global-level-badge" id="globalLevelBadge">🌱 ROOKIE • LV 1</span><span class="global-rank-badge" id="globalRankBadge">🏆 GLOBAL: —</span><span class="global-champion-badge" id="globalChampionBadge">🚀 RISING PLAYER</span></div><div class="global-xp-wrap"><div class="global-xp-label"><span id="globalXPLabel">✨ XP 0 / 250</span><span id="globalPlayerLevel">PLAYER LV 1</span></div><div class="global-xp-track"><div class="global-xp-fill" id="globalXPFill"></div></div></div></div><div class="global-player-actions"><button id="globalEditName" type="button">EDIT NAME</button><button id="globalAvatarNext" type="button">AVATAR ↻</button></div></div>
   <div class="global-leaderboard-list" id="globalLeaderboardList"><div class="global-leaderboard-empty">Connecting to the global leaderboard…</div></div>
   <p class="leaderboard-foot" id="globalLeaderboardStatus">Worldwide scores • Internet connection required</p>
 </section>
@@ -488,6 +489,7 @@ let board=[],specials=[],swipeStart=null,score=0,moves=25,level=1,coins=0,ctx=nu
 let soundOn=true,musicOn=true,musicTimer=null,musicStep=0,finished=false,comboChain=0,bestCombo=0,unlockedBadges=[];
 let dailyChallenge={date:'',progress:0,claimed:false};
 let highScore=0,highestLevel=1,levelStars={},claimedStarMilestones=[];
+let playerXP=0,playerLevel=1;
 const starMilestones=[{stars:10,coins:100},{stars:25,coins:150},{stars:50,coins:250},{stars:100,coins:400},{stars:150,coins:600},{stars:200,coins:800},{stars:250,coins:1000},{stars:300,coins:1500}];
 const el=id=>document.getElementById(id),target=()=>350+(level-1)*150;
 
@@ -658,6 +660,26 @@ function renderGlobalPlayer(){
   if(label)label.textContent=globalPlayerNickname||'Player: not set';
   if(avatar)avatar.textContent=globalPlayerAvatar;
   if(badge)badge.textContent=getGlobalLevelBadge(Math.max(1,Number(level)||1))+' • LV '+Math.max(1,Number(level)||1);
+  renderPlayerXP();
+}
+function xpForNextPlayerLevel(){return 250;}
+function renderPlayerXP(){
+  const current=playerXP%xpForNextPlayerLevel(),needed=xpForNextPlayerLevel();
+  const label=el('globalXPLabel'),levelLabel=el('globalPlayerLevel'),fill=el('globalXPFill');
+  if(label)label.textContent='✨ XP '+current+' / '+needed;
+  if(levelLabel)levelLabel.textContent='PLAYER LV '+playerLevel;
+  if(fill)fill.style.width=Math.round(current/needed*100)+'%';
+}
+function awardPlayerXP(stars){
+  const gained=60+Math.max(1,Math.min(3,stars))*20;
+  const oldLevel=playerLevel;
+  playerXP+=gained;
+  playerLevel=Math.floor(playerXP/xpForNextPlayerLevel())+1;
+  const levelsGained=playerLevel-oldLevel;
+  const bonusCoins=levelsGained*25;
+  if(bonusCoins)coins+=bonusCoins;
+  renderPlayerXP();
+  return {gained,levelsGained,bonusCoins};
 }
 function editGlobalPlayer(){
   const next=(prompt('Choose your leaderboard nickname (1–20 characters):',globalPlayerNickname||'Player')||'').trim().slice(0,20);
@@ -749,6 +771,7 @@ function recordLeaderboardRun(stars){
 function showVictoryCelebration(){
   const modal=el('modal');
   const earnedStars=moves>=12?3:moves>=6?2:1;
+  const xpReward=awardPlayerXP(earnedStars);
   levelStars[level]=Math.max(levelStars[level]||0,earnedStars);
   recordLeaderboardRun(earnedStars);
   renderGlobalPlayer();
@@ -767,7 +790,10 @@ function showVictoryCelebration(){
   el('victoryLevel').textContent=String(level);
   el('victoryScore').textContent=score.toLocaleString();
   el('victoryWallet').textContent=coins.toLocaleString();
-  el('victoryReward').textContent='🪙 +10 BONUS COINS';
+  el('victoryReward').textContent='🪙 +10 BONUS COINS'+(xpReward.bonusCoins?' • +'+xpReward.bonusCoins+' LEVEL-UP COINS':'');
+  let xpLine=el('victoryXPReward');
+  if(!xpLine){xpLine=document.createElement('strong');xpLine.id='victoryXPReward';xpLine.className='xp-reward-line';el('rewardStage').insertBefore(xpLine,el('rewardStage').querySelector('.reward-coins-rain'));}
+  xpLine.textContent='✨ +'+xpReward.gained+' XP'+(xpReward.levelsGained?' • PLAYER LEVEL UP! 🎉':'');
   el('rewardStage').style.display='block';
   el('next').style.display=level>=100?'none':'inline-block';
   el('next').textContent=level>=100?'Champion!':'Next Level ➜';
@@ -935,7 +961,7 @@ function addDailyProgress(count){
 function saveGame(){
   try{
     localStorage.setItem('fruitPopSaveV1',JSON.stringify({
-      board,specials,score,moves,level,coins,finished,soundOn,musicOn,comboChain,bestCombo,unlockedBadges,highScore,highestLevel,levelStars,claimedStarMilestones
+      board,specials,score,moves,level,coins,finished,soundOn,musicOn,comboChain,bestCombo,unlockedBadges,highScore,highestLevel,levelStars,claimedStarMilestones,playerXP,playerLevel
     }));
   }catch(e){}
 }
@@ -953,6 +979,8 @@ function loadGame(){
     board=data.board.slice();specials=data.specials.slice();
     score=Math.max(0,data.score);moves=Math.max(0,data.moves);
     level=Math.max(1,data.level);coins=Math.max(0,data.coins);
+    playerXP=Number.isFinite(data.playerXP)?Math.max(0,Math.floor(data.playerXP)):0;
+    playerLevel=Number.isFinite(data.playerLevel)?Math.max(1,Math.floor(data.playerLevel)):Math.floor(playerXP/250)+1;
     finished=!!data.finished;soundOn=data.soundOn!==false;musicOn=data.musicOn!==false;
     comboChain=Number.isFinite(data.comboChain)?Math.max(0,data.comboChain):0;
     bestCombo=Number.isFinite(data.bestCombo)?Math.max(0,data.bestCombo):0;
