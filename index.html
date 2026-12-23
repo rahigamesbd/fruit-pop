@@ -786,6 +786,27 @@ button:focus-visible{outline:3px solid #ffe59b;outline-offset:3px}
 .royal-pass-progress{height:8px;margin:10px 0 5px;border-radius:20px;background:#eadcc2;overflow:hidden}.royal-pass-progress>div{height:100%;width:0;background:linear-gradient(90deg,#d99a27,#f3cf64);transition:width .3s}
 .royal-pass-foot{display:flex;justify-content:space-between;gap:6px;color:#98601c;font-size:10px;font-weight:850}
 
+
+/* ROYAL KINGDOM ATLAS — major edition */
+.royal-atlas{margin:15px 0;padding:15px 12px;border:1px solid #e8cb8a;border-radius:22px;background:linear-gradient(145deg,#fff9e9,#f8e9f4 58%,#e8f3ee);box-shadow:0 6px 0 #b68b4b44,0 12px 25px #16112b25;text-align:left}
+.royal-atlas-head{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#67431c}
+.royal-atlas-head strong{font-size:14px;letter-spacing:.4px}
+.royal-atlas-head span{font-size:9px;font-weight:950;padding:6px 9px;border-radius:99px;background:linear-gradient(135deg,#f7df9e,#fff4d2);border:1px solid #d6b66d}
+.royal-atlas-intro{font-size:11px;line-height:1.5;color:#765b62;margin:8px 0 12px}
+.royal-atlas-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.royal-world{position:relative;min-width:0;padding:11px 9px;border-radius:15px;border:1px solid #fff;background:linear-gradient(145deg,#ffffff,#f8edf2);box-shadow:0 3px 0 #d9c5c9,0 7px 12px #59344b16;overflow:hidden}
+.royal-world.locked{filter:saturate(.55);opacity:.68;background:linear-gradient(145deg,#e9e6e5,#dcd9df)}
+.royal-world.current{border:1px solid #d8ad55;box-shadow:0 3px 0 #b78b3e,0 0 0 2px #e9c87844,0 8px 16px #a4772b25}
+.royal-world-top{display:flex;align-items:center;gap:7px}
+.royal-world-icon{width:37px;height:37px;flex:none;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#fff,#f5d8e6);font-size:22px;box-shadow:inset 0 2px 5px #fff,0 3px 6px #69405622}
+.royal-world-name{font-size:10px;font-weight:950;line-height:1.25;color:#633b50}
+.royal-world-range{font-size:8px;color:#927382;margin-top:3px}
+.royal-world-progress{height:6px;border-radius:9px;background:#e5dce1;overflow:hidden;margin:9px 0 5px}
+.royal-world-progress i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#d89a43,#e34d8a,#8acdb4)}
+.royal-world-foot{display:flex;justify-content:space-between;gap:4px;font-size:8px;font-weight:850;color:#876276}
+.royal-atlas-action{width:100%;margin-top:12px;padding:11px;border:0;border-radius:13px;color:#fff;font-weight:950;background:linear-gradient(135deg,#d8ae5b,#a66a2a);box-shadow:0 4px 0 #80501f}
+@media(min-width:420px){.royal-atlas-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:no-preference){.royal-world.current{animation:atlasGlow 3s ease-in-out infinite}@keyframes atlasGlow{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
 </style></head>
 <body><main>
 <div id="connectionStatus" role="status" aria-live="polite" style="margin:0 0 10px;padding:8px 12px;border:1px solid #d8c18a;border-radius:999px;background:#fff8e8;color:#6b4b25;font-size:10px;font-weight:950;letter-spacing:.35px">🌐 ONLINE MODE • CLOUD FEATURES AVAILABLE</div>
@@ -983,6 +1004,13 @@ button:focus-visible{outline:3px solid #ffe59b;outline-offset:3px}
  <div class="royal-pass-progress"><div id="royalPassBar"></div></div>
  <div class="royal-pass-foot"><span id="royalPassXp">0 / 100 XP</span><span id="royalPassStatus">Your royal journey begins!</span></div>
  <div class="royal-pass-track" id="royalPassTrack"></div>
+</section>
+
+<section class="royal-atlas" id="royalAtlas" aria-label="Royal Kingdom world map">
+ <div class="royal-atlas-head"><strong>🗺️ ROYAL KINGDOM ATLAS</strong><span id="atlasWorldCount">10 WORLDS</span></div>
+ <p class="royal-atlas-intro">Explore ten enchanted kingdoms. Clear levels, earn stars and unlock the next royal realm. Your journey is saved with your game progress.</p>
+ <div class="royal-atlas-grid" id="royalAtlasGrid"></div>
+ <button class="royal-atlas-action" id="atlasChooseLevel" type="button">👑 CHOOSE A LEVEL</button>
 </section>
 <footer>Made with sweetness ♥ Rahi Games</footer></main>
 <div class="welcome-screen" id="welcomeScreen">
@@ -2852,4 +2880,45 @@ function claimRoyalPassTier(index){
 }
 renderRoyalPass();
 
+
+/* ROYAL KINGDOM ATLAS — progress-aware world overview */
+function renderRoyalAtlas(){
+ const grid=document.getElementById('royalAtlasGrid');
+ if(!grid||!Array.isArray(worldThemes))return;
+ grid.innerHTML='';
+ const worlds=worldThemes.slice(0,10);
+ document.getElementById('atlasWorldCount').textContent=worlds.length+' WORLDS';
+ worlds.forEach((world,index)=>{
+  const first=index*10+1,last=first+9;
+  const unlocked=Number(highestLevel||1)>=first;
+  const current=Number(level||1)>=first&&Number(level||1)<=last;
+  let earned=0;
+  for(let n=first;n<=last;n++)earned+=Math.max(0,Math.min(3,Number(levelStars?.[n]||0)));
+  const pct=Math.round(earned/30*100);
+  const card=document.createElement('article');
+  card.className='royal-world'+(unlocked?'':' locked')+(current?' current':'');
+  const top=document.createElement('div');top.className='royal-world-top';
+  const icon=document.createElement('div');icon.className='royal-world-icon';icon.textContent=unlocked?world[0]:'🔒';
+  const info=document.createElement('div');
+  const name=document.createElement('div');name.className='royal-world-name';name.textContent=world[1]||('Royal World '+(index+1));
+  const range=document.createElement('div');range.className='royal-world-range';range.textContent='LEVELS '+first+'–'+last;
+  info.append(name,range);top.append(icon,info);
+  const bar=document.createElement('div');bar.className='royal-world-progress';
+  const fill=document.createElement('i');fill.style.width=pct+'%';bar.appendChild(fill);
+  const foot=document.createElement('div');foot.className='royal-world-foot';
+  const status=document.createElement('span');status.textContent=unlocked?(current?'✦ CURRENT WORLD':'✓ UNLOCKED'):'🔒 LOCKED';
+  const stars=document.createElement('span');stars.textContent=earned+'/30 ⭐';
+  foot.append(status,stars);card.append(top,bar,foot);grid.appendChild(card);
+ });
+}
+document.getElementById('atlasChooseLevel')?.addEventListener('click',()=>{
+ const screen=document.getElementById('welcomeScreen');
+ const panel=document.getElementById('levelPanel');
+ if(screen)screen.style.display='grid';
+ if(panel)panel.classList.add('show');
+ document.getElementById('openLevels')?.setAttribute('aria-expanded','true');
+});
+renderRoyalAtlas();
+document.getElementById('next')?.addEventListener('click',()=>setTimeout(renderRoyalAtlas,100));
+document.getElementById('close')?.addEventListener('click',()=>setTimeout(renderRoyalAtlas,100));
 </script></body></html>
