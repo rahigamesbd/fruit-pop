@@ -770,6 +770,22 @@ footer{color:#f3d9b9}
 button:focus-visible{outline:3px solid #ffe59b;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.welcome-logo{animation:none}}
 
+
+/* ROYAL SEASON PASS */
+.royal-pass{margin:12px 0;padding:14px;border:1px solid #e8c77b;border-radius:21px;background:radial-gradient(circle at 90% 0%,#fff0bd 0,transparent 38%),linear-gradient(145deg,#fffdf5,#fff0d9 55%,#fff);box-shadow:0 5px 0 #d9b76b,0 12px 24px #58341d18;text-align:left}
+.royal-pass-head{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#8d5717;font-size:14px;font-weight:1000}
+.royal-pass-head small{font-size:9px;letter-spacing:1px;color:#ad7b35}
+.royal-pass-desc{margin:5px 0 10px;color:#79536a;font-size:11px;font-weight:700}
+.royal-pass-track{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.royal-pass-tier{min-width:0;padding:8px 3px;border:1px solid #e9d5a5;border-radius:12px;background:linear-gradient(160deg,#fff,#fff7e4);text-align:center;color:#9a7a4c}
+.royal-pass-tier.ready{border-color:#e3ad39;background:linear-gradient(160deg,#fff8cf,#ffe2a0);box-shadow:0 2px 0 #d7a13e}
+.royal-pass-tier.claimed{border-color:#a9c99d;background:linear-gradient(160deg,#f4fff0,#dff4d6);color:#397b43}
+.royal-pass-tier b{display:block;font-size:10px}.royal-pass-tier span{display:block;font-size:19px;margin:3px 0}.royal-pass-tier small{display:block;font-size:8px;font-weight:900}
+.royal-pass-tier button{width:100%;margin-top:5px;padding:5px 1px;border:0;border-radius:7px;background:#a76a1d;color:white;font-size:9px;font-weight:950}
+.royal-pass-tier button:disabled{background:#b7a58b;opacity:.8}
+.royal-pass-progress{height:8px;margin:10px 0 5px;border-radius:20px;background:#eadcc2;overflow:hidden}.royal-pass-progress>div{height:100%;width:0;background:linear-gradient(90deg,#d99a27,#f3cf64);transition:width .3s}
+.royal-pass-foot{display:flex;justify-content:space-between;gap:6px;color:#98601c;font-size:10px;font-weight:850}
+
 </style></head>
 <body><main>
 <div id="connectionStatus" role="status" aria-live="polite" style="margin:0 0 10px;padding:8px 12px;border:1px solid #d8c18a;border-radius:999px;background:#fff8e8;color:#6b4b25;font-size:10px;font-weight:950;letter-spacing:.35px">🌐 ONLINE MODE • CLOUD FEATURES AVAILABLE</div>
@@ -960,7 +976,15 @@ button:focus-visible{outline:3px solid #ffe59b;outline-offset:3px}
  </div>
  <div style="height:7px;margin-top:11px;border-radius:20px;background:#eadce3;overflow:hidden"><div id="royalQuestBar" style="height:100%;width:0;background:linear-gradient(90deg,#e8b94e,#ef6b9b);transition:width .3s"></div></div>
  <div id="royalQuestStatus" aria-live="polite" style="margin-top:7px;font-size:12px;font-weight:850;color:#98601c">0 / 3 missions complete</div>
-</section><footer>Made with sweetness ♥ Rahi Games</footer></main>
+</section>
+<section class="royal-pass" aria-label="Royal season pass">
+ <div class="royal-pass-head"><span>👑 ROYAL TREASURE PASS</span><small>10 REWARD TIERS</small></div>
+ <p class="royal-pass-desc">Earn XP by winning levels, unlock royal treasures, and claim bonus coins!</p>
+ <div class="royal-pass-progress"><div id="royalPassBar"></div></div>
+ <div class="royal-pass-foot"><span id="royalPassXp">0 / 100 XP</span><span id="royalPassStatus">Your royal journey begins!</span></div>
+ <div class="royal-pass-track" id="royalPassTrack"></div>
+</section>
+<footer>Made with sweetness ♥ Rahi Games</footer></main>
 <div class="welcome-screen" id="welcomeScreen">
   <section class="welcome-card" aria-label="Fruit Pop welcome screen">
     <div class="welcome-logo">🍓🍊</div>
@@ -2793,5 +2817,39 @@ el('accountSignUp')?.addEventListener('click',fpAccountSignUp);
 el('accountSignIn')?.addEventListener('click',fpAccountSignIn);
 el('accountSignOut')?.addEventListener('click',fpAccountSignOut);
 fpAccountRestore();
+
+
+/* ROYAL TREASURE PASS — XP milestones and locally saved reward claims. */
+const royalPassKey='fruitPopRoyalPassClaimsV1';
+const royalPassTiers=[{xp:100,coins:30,icon:'🍓'},{xp:200,coins:40,icon:'🍊'},{xp:300,coins:50,icon:'🍇'},{xp:400,coins:60,icon:'💎'},{xp:500,coins:75,icon:'👑'},{xp:600,coins:90,icon:'🍒'},{xp:700,coins:110,icon:'🗝️'},{xp:800,coins:130,icon:'🏆'},{xp:900,coins:160,icon:'✨'},{xp:1000,coins:250,icon:'💰'}];
+let royalPassClaims=[];
+try{const saved=JSON.parse(localStorage.getItem(royalPassKey)||'[]');if(Array.isArray(saved))royalPassClaims=saved.filter(n=>Number.isInteger(n)&&n>=0&&n<royalPassTiers.length)}catch(e){}
+function renderRoyalPass(){
+ const track=el('royalPassTrack');if(!track)return;
+ const xp=Math.max(0,Number(playerXP)||0),next=royalPassTiers.find(t=>xp<t.xp),previous=next?royalPassTiers[royalPassTiers.indexOf(next)-1]?.xp||0:1000;
+ const progress=next?Math.max(0,Math.min(100,(xp-previous)/(next.xp-previous)*100)):100;
+ el('royalPassBar').style.width=progress+'%';
+ el('royalPassXp').textContent=next?xp+' / '+next.xp+' XP':xp+' XP • PASS COMPLETE';
+ el('royalPassStatus').textContent=royalPassTiers.filter(t=>xp>=t.xp).length+' / 10 unlocked';
+ track.innerHTML='';
+ royalPassTiers.forEach((tier,index)=>{
+  const unlocked=xp>=tier.xp,claimed=royalPassClaims.includes(index),card=document.createElement('div');
+  card.className='royal-pass-tier'+(claimed?' claimed':unlocked?' ready':'');
+  const label=document.createElement('b');label.textContent='TIER '+(index+1);
+  const icon=document.createElement('span');icon.textContent=claimed?'✅':unlocked?tier.icon:'🔒';
+  const reward=document.createElement('small');reward.textContent=tier.xp+' XP • '+tier.coins+' COINS';
+  const button=document.createElement('button');button.type='button';button.textContent=claimed?'CLAIMED':unlocked?'CLAIM':'LOCKED';button.disabled=!unlocked||claimed;
+  button.addEventListener('click',()=>claimRoyalPassTier(index));
+  card.append(label,icon,reward,button);track.appendChild(card);
+ });
+}
+function claimRoyalPassTier(index){
+ const tier=royalPassTiers[index];if(!tier||playerXP<tier.xp||royalPassClaims.includes(index))return;
+ royalPassClaims.push(index);
+ try{localStorage.setItem(royalPassKey,JSON.stringify(royalPassClaims))}catch(e){}
+ coins+=tier.coins;update();renderRoyalPass();playRewardSound();
+ const message=el('message');if(message)message.textContent='👑 ROYAL PASS REWARD CLAIMED! +'+tier.coins+' coins!';
+}
+renderRoyalPass();
 
 </script></body></html>
