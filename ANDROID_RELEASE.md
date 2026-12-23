@@ -4,7 +4,7 @@
 
 - Wrapper: Capacitor Android, with the game bundled locally for offline-first launch.
 - Display name: Royal Orchard: Match & Conquer.
-- Proposed Android application ID: `com.rahigamesbd.royalorchard` (approved by the project owner on 23 December 2026; it still must be created/reserved in Play Console because package IDs are permanent).
+- Android application ID: `com.rahigamesbd.royalorchard` (approved by the project owner on 23 December 2026; it still must be created/reserved in Play Console because package IDs are permanent).
 - Target SDK: the CI build should be reviewed against Google Play's current target API requirement before every upload.
 - Workflow: `.github/workflows/android-build.yml` builds a debug APK and a release AAB artifact.
 
@@ -32,13 +32,14 @@ Generate and retain the upload key securely under the owner's control. Never com
 
 ## Before Play submission
 
-1. Owner approves the proposed application ID and creates the app in Play Console.
+1. Create the Play Console app using the owner-approved application ID above.
 2. Complete the Play App Signing and app integrity setup.
 3. Confirm the latest required target API level and build-tool compatibility.
-4. Test the debug/internal build on real Android phones, including offline start, audio, guest auth, save/score sync, reconnect, and multiplayer.
-5. Add 192×192 and 512×512 PNG store/PWA icons and adaptive launcher artwork; verify the generated Android launcher icons.
-6. Complete store listing, privacy policy, Data safety, content rating, target audience, ads declaration (current release is ad-free), app access instructions and support contact.
-7. For a new personal developer account created after 13 November 2023, Google currently requires a closed test with at least 12 testers opted in continuously for 14 days before production access can be requested.
-8. Upload only a signed release AAB after all policy, rights, title and device-test gates pass.
+4. Configure the four signing secrets in GitHub Actions, then run the Android build workflow and verify the signed AAB artifact.
+5. Test the debug/internal build on real Android phones, including offline start, audio, guest auth, save/score sync, reconnect, and multiplayer.
+6. Add 192×192 and 512×512 PNG store/PWA icons and adaptive launcher artwork; verify the generated Android launcher icons.
+7. Complete store listing, privacy policy, Data safety, content rating, target audience, ads declaration (current release is ad-free), app access instructions and a monitored support email.
+8. For a new personal developer account created after 13 November 2023, verify the current closed-testing requirement in Play Console before requesting production access.
+9. Upload only a signed release AAB after all policy, rights, title and device-test gates pass.
 
 A successful CI build is not a Play approval, signed release, physical-device test or store submission.
