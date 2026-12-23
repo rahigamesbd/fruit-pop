@@ -630,8 +630,8 @@ body[data-world="9"]::before{background:radial-gradient(ellipse at 50% 12%,#ffe6
 </div>
 
 <section class="trophy-room" aria-label="Player trophy room">
-  <div class="trophy-head"><span>🏆 PREMIUM TROPHY ROOM</span><span class="trophy-count" id="trophyCount">0 / 6 EARNED</span></div>
-  <p class="trophy-subtitle">Your greatest milestones, displayed with pride.</p>
+  <div class="trophy-head"><span>👑 ROYAL ACHIEVEMENT HALL</span><span class="trophy-count" id="trophyCount">0 / 6 EARNED</span></div>
+  <p class="trophy-subtitle">Unlock royal honors as your skills and kingdom grow.</p>
   <div class="trophy-grid" id="trophyGrid">
     <div class="trophy-card"><span class="trophy-icon">🥉</span><span class="trophy-name">RISING STAR</span><span class="trophy-condition">Reach Level 5</span></div>
     <div class="trophy-card"><span class="trophy-icon">⭐</span><span class="trophy-name">STAR COLLECTOR</span><span class="trophy-condition">Earn 10 stars</span></div>
@@ -639,6 +639,10 @@ body[data-world="9"]::before{background:radial-gradient(ellipse at 50% 12%,#ffe6
     <div class="trophy-card"><span class="trophy-icon">🔥</span><span class="trophy-name">COMBO LEGEND</span><span class="trophy-condition">Reach a 5× combo</span></div>
     <div class="trophy-card"><span class="trophy-icon">💎</span><span class="trophy-name">XP MASTER</span><span class="trophy-condition">Reach Player Level 5</span></div>
     <div class="trophy-card"><span class="trophy-icon">🌟</span><span class="trophy-name">STAR LEGEND</span><span class="trophy-condition">Earn 100 stars</span></div>
+    <div class="trophy-card"><span class="trophy-icon">🐉</span><span class="trophy-name">BOSS CONQUEROR</span><span class="trophy-condition">Reach Level 10</span></div>
+    <div class="trophy-card"><span class="trophy-icon">💫</span><span class="trophy-name">SCORE ROYALTY</span><span class="trophy-condition">Score 5,000 points in a run</span></div>
+    <div class="trophy-card"><span class="trophy-icon">🗝️</span><span class="trophy-name">RELIC SEEKER</span><span class="trophy-condition">Collect 5 World Relics</span></div>
+    <div class="trophy-card"><span class="trophy-icon">🔑</span><span class="trophy-name">KEY KEEPER</span><span class="trophy-condition">Hold 10 Royal Keys</span></div>
   </div>
 </section>
 
@@ -1271,7 +1275,7 @@ function loadGame(){
     playerXP=Number.isFinite(data.playerXP)?Math.max(0,Math.floor(data.playerXP)):0;
     playerLevel=Number.isFinite(data.playerLevel)?Math.max(1,Math.floor(data.playerLevel)):Math.floor(playerXP/250)+1;
     xpAwarded=!!data.xpAwarded;
-    trophyUnlocks=Array.isArray(data.trophyUnlocks)?data.trophyUnlocks.filter(x=>['rising-star','star-collector','perfect-royal','combo-legend','xp-master','star-legend'].includes(x)):[];
+    trophyUnlocks=Array.isArray(data.trophyUnlocks)?data.trophyUnlocks.filter(x=>['rising-star','star-collector','perfect-royal','combo-legend','xp-master','star-legend','boss-conqueror','score-royalty','relic-seeker','key-keeper'].includes(x)):[];
     claimedBossChests=Array.isArray(data.claimedBossChests)?data.claimedBossChests.filter(n=>Number.isInteger(n)&&n>=10&&n<=100&&n%10===0):[];
     royalRelics=Array.isArray(data.royalRelics)?data.royalRelics.filter(n=>Number.isInteger(n)&&n>=0&&n<10).filter((n,i,a)=>a.indexOf(n)===i):[];
     royalKeys=Number.isFinite(data.royalKeys)?Math.max(0,Math.floor(data.royalKeys)):0;
@@ -1340,7 +1344,11 @@ function renderTrophyRoom(){
     {id:'perfect-royal',ok:stats.perfect>=5},
     {id:'combo-legend',ok:bestCombo>=5},
     {id:'xp-master',ok:playerLevel>=5},
-    {id:'star-legend',ok:stats.total>=100}
+    {id:'star-legend',ok:stats.total>=100},
+    {id:'boss-conqueror',ok:highestLevel>=10},
+    {id:'score-royalty',ok:highScore>=5000},
+    {id:'relic-seeker',ok:royalRelics.length>=5},
+    {id:'key-keeper',ok:royalKeys>=10}
   ];
   const grid=el('trophyGrid');
   if(!grid)return;
