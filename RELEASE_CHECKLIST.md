@@ -1,4 +1,4 @@
-# Fruit Pop — final release checklist
+# Royal Orchard: Match & Conquer — final release checklist
 
 ## Current verified project state (2026-12-23)
 
@@ -26,7 +26,7 @@ Free-tier projects should regularly export their data and keep off-site backups.
 4. **Leaked-password protection:** currently disabled. Supabase documentation says this feature is available on Pro plan and above. Enable it only if the project owner chooses a supported plan; do not disable anonymous sign-in because Guest IDs rely on it.
 5. **Moderation:** score and tournament submissions start in `pending_review`; verify a trusted admin workflow before promoting scores to official rankings.
 6. **Secrets:** keep service-role/secret keys only in Supabase Edge Function secrets. Never place them in `index.html`, GitHub, or the public ZIP.
-7. **Copyright/IP:** retain original project files, Git history, dated artwork/audio source, prompt/revision records and any third-party licences or written permissions. Complete a trademark clearance search for the proposed Play Store title before publishing.
+7. **Copyright/IP:** retain original project files, Git history, dated artwork/audio source, prompt/revision records and any third-party licences or written permissions. Complete a trademark clearance search for “Royal Orchard: Match & Conquer” before publishing.
 
 ## Release testing still required
 
@@ -35,7 +35,7 @@ Free-tier projects should regularly export their data and keep off-site backups.
 - Test guest play, email sign-in, reconnect/session recovery, leaderboard moderation, tournament tiers, and multiplayer room lifecycle with two separate devices.
 - Verify audio playback, accessibility, touch targets, orientation, and performance on low-memory devices.
 - This repository is currently a web/PWA release, not a native Android app: no Android project, Play package ID, signed AAB/APK or Play Console submission is present. Choose and register a unique package ID, then build and test a Trusted Web Activity or native wrapper before Play submission.\n- The PWA manifest currently supplies only an SVG icon. Create and test required Android launcher/adaptive icon assets (including 192×192 and 512×512 PNGs) before packaging.\n- Complete privacy policy, terms, age/content disclosures, a monitored support email, screenshots, store metadata, Data safety form, content rating and package-name registration before submitting to Google Play.
-- **Title clearance:** search the exact proposed game title and confusingly similar marks in relevant markets/classes; the phrase “Fruit Pop” is already used by multiple games. Do not assume the current title is exclusive or cleared.
+- **Title clearance:** search “Royal Orchard: Match & Conquer” and confusingly similar marks in relevant markets/classes. The former working title “Fruit Pop” was replaced because multiple games use it. Do not assume the new title is exclusive or cleared.
 - **Rights evidence:** confirm the actual legal rights holder for each original contribution; collect written assignments/permissions from any human contractor or co-author, and retain licences for third-party material. Consider applying for copyright registration with the Bangladesh Copyright Office; registration is evidence/recordal, not a guarantee against disputes.
 - **Google Play IP policy:** use only original assets or documented licensed/permissioned content in the app and store listing. Do not use another game's name, logo, screenshots, music, characters or marketing art.
 - Run a final Pages deployment check and confirm the deployed commit matches `main`.
