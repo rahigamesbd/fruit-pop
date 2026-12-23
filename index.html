@@ -636,6 +636,79 @@ body[data-world="9"]::before{background:radial-gradient(ellipse at 50% 12%,#ffe6
 #diamondBossArena.boss-awake #dbBossIcon{animation:diamondBossPulse 1.7s ease-in-out infinite}
 #diamondBossArena.boss-defeated{background:linear-gradient(135deg,#fff7d9,#e9e0ff);border-color:#e2bd63}
 @media(prefers-reduced-motion:reduce){#diamondBossArena.boss-awake #dbBossIcon{animation:none}}
+
+/* ROYAL PALACE RED-CARPET EDITION — unified skin for every game screen. */
+:root{--royal-gold:#f3d58a;--royal-gold-deep:#a96b20;--royal-red:#760d2b;--royal-wine:#3b071b;--royal-cream:#fff2d6}
+body{
+ background:
+ radial-gradient(ellipse at 50% 8%,#7c2440 0%,transparent 46%),
+ linear-gradient(90deg,#210817 0%,#4a0b25 12%,#170714 18%,#170714 82%,#4a0b25 88%,#210817 100%);
+}
+body:before{
+ background:
+ radial-gradient(ellipse at 50% 48%,#b51d48 0%,#7d102f 43%,#4a0924 72%,transparent 74%),
+ repeating-linear-gradient(90deg,transparent 0 7%,#f1cf7a12 7.2% 7.5%,transparent 7.8% 14%),
+ radial-gradient(ellipse at 50% 0%,#f5d58a35,transparent 55%),
+ linear-gradient(180deg,#190817,#4b0b25 52%,#170714);
+}
+body:after{
+ height:100vh;bottom:0;clip-path:none;opacity:.85;
+ background:
+ linear-gradient(90deg,transparent 0 9%,#e9c47725 9.2% 9.6%,transparent 9.8% 90%,#e9c47725 90.2% 90.6%,transparent 90.8%),
+ repeating-linear-gradient(0deg,transparent 0 68px,#f5d58a12 69px 70px,transparent 71px 138px),
+ radial-gradient(ellipse at 50% 100%,#e7b64c18,transparent 65%);
+}
+main{
+ border:2px solid #d8ad5c;background:linear-gradient(180deg,#4a1029ed,#26091ff2);
+ box-shadow:0 0 0 4px #f1d18b18,0 0 28px #e7b64c25,0 24px 70px #08030dcc,inset 0 0 25px #f4d38a12;
+}
+main:before{
+ content:"";position:absolute;pointer-events:none;inset:7px;border:1px solid #e9c47755;border-radius:20px;z-index:0;
+}
+main>*{position:relative;z-index:1}
+.brand,.welcome-title{color:#ffe4a0;text-shadow:0 2px 0 #8a4b16,0 4px 14px #f6c65b77}
+h1,.sub,.hint,.welcome-tag,.welcome-foot{color:#f2d8bd}
+.pill,.secondary,.stat,.dialog,.level-panel{
+ color:#542039;border:1px solid #e7c477;background:linear-gradient(145deg,#fff8e9,#f4dfb7 58%,#e8c78e);
+ box-shadow:0 4px 0 #98602c,0 9px 20px #12040c66,inset 0 2px 0 #fff;
+}
+.primary,.welcome-play{
+ color:#fff4d7;border:1px solid #ffe5a1;
+ background:linear-gradient(180deg,#c52b4d 0%,#8b1234 58%,#590b28 100%);
+ box-shadow:0 5px 0 #3d071d,0 9px 18px #09020a88,inset 0 1px 0 #ffb7a5;
+}
+.coins,.reward-chip{color:#70420b;background:linear-gradient(145deg,#fff1bd,#e9bd58);border:1px solid #fff0a8}
+#board{
+ border:3px solid #d6a94e;border-radius:22px;
+ background:linear-gradient(145deg,#5b1835,#260b25);
+ box-shadow:0 0 0 4px #f4d58a22,0 12px 28px #08030c99,inset 0 0 18px #f5d58a33;
+}
+#board .cell{border:1px solid #fff1c7;box-shadow:inset 0 2px 7px #fff9,0 4px 9px #17051566}
+.welcome-screen{
+ background:
+ radial-gradient(ellipse at 50% 8%,#f7d58b55,transparent 35%),
+ linear-gradient(90deg,#260817 0%,#5a0b2b 13%,#210817 20%,#210817 80%,#5a0b2b 87%,#260817 100%);
+}
+.welcome-card{
+ color:#fff0d2;border:3px solid #d9b15e;border-radius:28px;
+ background:linear-gradient(155deg,#5c1734f5,#2d0a25f7);
+ box-shadow:0 0 0 5px #f2d18b20,0 0 36px #e9bd5b33,0 25px 70px #08030dcc,inset 0 0 22px #f5d58a16;
+}
+.welcome-card:after{content:"";position:absolute;inset:8px;border:1px solid #e8c47766;border-radius:21px;pointer-events:none}
+.welcome-card>*{position:relative;z-index:1}
+.welcome-tag,.welcome-foot{color:#f1d8bb}
+.level-panel{background:linear-gradient(145deg,#fff4dc,#e8c88e);border-color:#f5d88d}
+.level-choice{border:1px solid #f7dfa1;background:linear-gradient(145deg,#fff8e6,#dfbd7c);color:#64203a;box-shadow:0 3px 0 #98602c}
+.level-choice.current{background:linear-gradient(145deg,#d83c59,#760d2b);color:#fff2d0;box-shadow:0 3px 0 #3d071d}
+.dialog{border:2px solid #e8c477;background:linear-gradient(155deg,#fff7e5,#eacb91);color:#542039}
+.modal{background:#170512d9;backdrop-filter:blur(8px)}
+.message{color:#ffe0a0}
+.stat small{color:#77465a}
+.stat strong{filter:drop-shadow(0 2px 1px #a72b6330)}
+footer{color:#f3d9b9}
+button:focus-visible{outline:3px solid #ffe59b;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.welcome-logo{animation:none}}
+
 </style></head>
 <body><main>
 <div id="connectionStatus" role="status" aria-live="polite" style="margin:0 0 10px;padding:8px 12px;border:1px solid #d8c18a;border-radius:999px;background:#fff8e8;color:#6b4b25;font-size:10px;font-weight:950;letter-spacing:.35px">🌐 ONLINE MODE • CLOUD FEATURES AVAILABLE</div>
