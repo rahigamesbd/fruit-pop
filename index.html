@@ -1083,18 +1083,40 @@ function start(){
 }
 el('restart').onclick=()=>{start();tone(500,.12,'triangle',.035)};
 el('hint').onclick=hint;
+let dailyGiftState={lastClaim:'',streak:0};
+const dailyGiftRewards=[25,35,50,70,100,150,250];
+function dateOffsetKey(offset){
+  const d=new Date();d.setDate(d.getDate()+offset);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function loadDailyGift(){
+  try{
+    const saved=JSON.parse(localStorage.getItem('fruitPopDailyGiftStreak')||'null');
+    if(saved&&typeof saved.lastClaim==='string'&&Number.isInteger(saved.streak)){
+      dailyGiftState={lastClaim:saved.lastClaim,streak:Math.max(0,Math.min(7,saved.streak))};
+    }
+  }catch(e){}
+  renderDailyGift();
+}
+function renderDailyGift(){
+  const button=el('dailyGift');if(!button)return;
+  const today=dateOffsetKey(0);
+  button.textContent=dailyGiftState.lastClaim===today?'🎁 Gift Claimed':'🎁 Daily Gift • Day '+(dailyGiftState.lastClaim===dateOffsetKey(-1)?Math.min(7,dailyGiftState.streak+1):1)+'/7';
+}
+loadDailyGift();
 el('dailyGift').onclick=()=>{
-  const now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
-  let claimed='';
-  try{claimed=localStorage.getItem('fruitPopDailyGift')||''}catch(e){}
-  if(claimed===today){
+  const today=dateOffsetKey(0);
+  if(dailyGiftState.lastClaim===today){
     el('message').textContent='🎁 Today’s gift is already claimed. Come back tomorrow!';
     return;
   }
-  coins+=25;
-  try{localStorage.setItem('fruitPopDailyGift',today)}catch(e){}
-  el('message').textContent='🎉 Daily gift claimed! +25 coins added to your wallet.';
-  update();playRewardSound();
+  const nextStreak=dailyGiftState.lastClaim===dateOffsetKey(-1)?Math.min(7,dailyGiftState.streak+1):1;
+  const reward=dailyGiftRewards[nextStreak-1];
+  dailyGiftState={lastClaim:today,streak:nextStreak};
+  try{localStorage.setItem('fruitPopDailyGiftStreak',JSON.stringify(dailyGiftState))}catch(e){}
+  coins+=reward;
+  el('message').textContent='🎉 DAY '+nextStreak+' DAILY STREAK! +'+reward+' coins. '+(nextStreak===7?'🏆 Weekly streak complete!':'Come back tomorrow to keep your streak!');
+  renderDailyGift();update();playRewardSound();
 };
 
 function buyBooster(kind,cost){
