@@ -25,6 +25,10 @@ A mobile-friendly, installable match-3 fruit puzzle game with a royal palace the
 
 The current public release is **ad-free**. No advertising SDK, ad requests or rewarded-ad placements are enabled. In-game coins and daily rewards are virtual, non-cash game points. Advertising will not be introduced unless the project owner explicitly chooses to add it in a future release.
 
+## Copyright and licence
+
+Copyright © 2026 Rahi Games. All rights reserved in the project's original materials to the extent protected by applicable law. This public repository is provided for viewing and evaluation; no open-source licence or general permission to reuse, redistribute, modify, or commercially exploit the game is granted. Third-party platform names and services remain owned by their respective providers. See [COPYRIGHT.md](./COPYRIGHT.md) for asset/provenance notes and release requirements.
+
 ## Run locally
 
 This is a static web app. You can serve the repository root with any static HTTP server. For example:
