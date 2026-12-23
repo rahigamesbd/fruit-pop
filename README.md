@@ -16,7 +16,7 @@ A mobile-friendly, installable match-3 fruit puzzle game with a royal palace the
 - Daily challenges, trophy room and Royal Tournament tiers.
 - Personal leaderboard saved on the device.
 - Guest and email account flows, player profiles and cloud game-save support.
-- Online score submissions and championship rankings through Supabase Edge Functions.
+- Online score submissions and championship rankings through Supabase Edge Functions.\n- Secure Royal Reward Wallet with server-verified daily streak claims and an append-only reward ledger.
 - Royal Match room multiplayer support.
 - Responsive mobile layout, installable PWA manifest and service-worker offline caching.
 
