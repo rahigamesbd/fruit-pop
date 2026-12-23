@@ -725,6 +725,14 @@ body[data-world="9"]::before{background:radial-gradient(ellipse at 50% 12%,#ffe6
  <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><small id="rtBest" style="font-size:10px;color:#79536a">🏅 Daily best: 0</small><button id="rtStart" type="button" style="border:0;border-radius:999px;padding:10px 16px;background:linear-gradient(110deg,#9c62b5,#e16b9d);color:white;font:inherit;font-size:11px;font-weight:950;box-shadow:0 3px 0 #a44c7e">👑 START TOURNAMENT</button></div>
  <p id="rtReward" aria-live="polite" style="margin:9px 0 0;font-size:11px;font-weight:850;color:#94601c">🥇 3,000 pts = 100 coins • 🥈 2,000 = 60 • 🥉 1,000 = 25</p>
 </section>
+<section id="royalGlobalChampionship" aria-label="Royal Global Championship" style="margin:14px 0;padding:16px;border:1px solid #d8c18a;border-radius:22px;background:radial-gradient(circle at 90% 0%,#fff0c7 0,transparent 38%),linear-gradient(145deg,#171d38,#34254d 60%,#211d3d);box-shadow:0 7px 0 #b58c4b55,0 12px 24px #17132a33;color:#fff5dc;text-align:left">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong style="font-size:14px;color:#f7d98e">🌍 ROYAL GLOBAL CHAMPIONSHIP</strong><span id="rgcSeason" style="font-size:10px;font-weight:950;color:#bcebd8">SEASON</span></div>
+ <p style="margin:7px 0 10px;font-size:11px;color:#e2d8ef">Your best 60-second Royal Tournament score can compete with champions worldwide. Guest Account or email account required for official entry.</p>
+ <div id="rgcStatus" aria-live="polite" style="margin:0 0 10px;padding:9px;border:1px solid #d8bb7b66;border-radius:11px;background:#ffffff10;color:#ffe4a3;font-size:10px">🏆 Monthly championship standings • Scores are reviewed before publication.</div>
+ <div id="rgcList" style="display:grid;gap:7px"><div style="color:#d8cbe7;font-size:11px;text-align:center;padding:12px">Connecting to the championship…</div></div>
+ <button id="rgcRefresh" type="button" style="width:100%;margin-top:10px;border:1px solid #e4ca8b;border-radius:11px;padding:10px;background:#55406d;color:#fff5dc;font-weight:950">↻ REFRESH WORLD RANKINGS</button>
+ <p style="margin:8px 0 0;color:#d8cbe7;font-size:9px">Official ranks show approved entries only. Unregistered offline scores stay on this device and are not submitted.</p>
+</section>
 <section id="diamondCrownReward" aria-label="Diamond League exclusive reward" style="display:none;margin:10px 0;padding:13px;border:1px solid #a99be9;border-radius:18px;background:radial-gradient(circle at 50% 0%,#fff 0,transparent 55%),linear-gradient(135deg,#eeeaff,#d9d1ff);text-align:center;box-shadow:0 4px 0 #a99be955">
  <div id="diamondCrownIcon" style="font-size:36px;display:inline-block;filter:drop-shadow(0 3px 5px #7e6bd988)">👑</div>
  <strong style="display:block;color:#55418d;font-size:13px;letter-spacing:.5px">DIAMOND ROYAL CROWN</strong>
@@ -2179,11 +2187,62 @@ function startRoyalTournament(){
   if(royalTournamentTime<=0)finishRoyalTournament();
  },1000);
 }
+function royalChampionshipSeason(){
+ const now=new Date();
+ return now.getUTCFullYear()+'-'+String(now.getUTCMonth()+1).padStart(2,'0');
+}
+async function loadRoyalChampionship(){
+ const list=el('rgcList'),status=el('rgcStatus'),seasonLabel=el('rgcSeason');
+ if(!list)return;
+ const season=royalChampionshipSeason();
+ if(seasonLabel)seasonLabel.textContent='SEASON '+season;
+ list.innerHTML='<div style="color:#d8cbe7;font-size:11px;text-align:center;padding:12px">Loading world rankings…</div>';
+ try{
+  const params=new URLSearchParams({select:'nickname,country_code,score,best_combo,created_at',season:'eq.'+season,order:'score.desc,best_combo.desc,created_at.asc',limit:'50'});
+  const response=await fetch(FP_SUPABASE_URL+'/rest/v1/royal_championship_rankings?'+params.toString(),{headers:{apikey:FP_SUPABASE_KEY,Authorization:'Bearer '+FP_SUPABASE_KEY}});
+  if(!response.ok)throw new Error('Rankings unavailable');
+  const rows=await response.json();list.innerHTML='';
+  if(!rows.length)list.innerHTML='<div style="color:#d8cbe7;font-size:11px;text-align:center;padding:12px">No approved entries yet. Be the first champion! 👑</div>';
+  rows.forEach((entry,index)=>{
+   const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:9px;padding:9px;border:1px solid #d8bb7b44;border-radius:11px;background:#ffffff0d';
+   const rank=document.createElement('strong');rank.style.cssText='width:25px;color:#ffdf91;font-size:14px';rank.textContent=['🥇','🥈','🥉'][index]||String(index+1);
+   const main=document.createElement('div');main.style.cssText='min-width:0;flex:1';
+   const name=document.createElement('strong');name.style.cssText='display:block;color:#fff5dc;font-size:11px';name.textContent=(countryFlags[entry.country_code]||'🌍')+' '+entry.nickname;
+   const detail=document.createElement('small');detail.style.cssText='display:block;color:#d8cbe7;font-size:9px';detail.textContent=(countryNames[entry.country_code]||entry.country_code||'World')+' • Best combo '+Number(entry.best_combo||0)+'×';
+   main.append(name,detail);
+   const score=document.createElement('strong');score.style.cssText='color:#ffdf91;font-size:12px';score.textContent=Number(entry.score).toLocaleString();
+   row.append(rank,main,score);list.append(row);
+  });
+  if(status)status.textContent='🌐 '+season+' season • Top '+rows.length+' approved champions • Official results';
+ }catch(error){
+  list.innerHTML='<div style="color:#ffd5df;font-size:11px;text-align:center;padding:12px">Could not load rankings. Check your connection and refresh.</div>';
+  if(status)status.textContent='Championship connection unavailable.';
+ }
+}
+async function submitRoyalChampionshipScore(points,bestCombo){
+ const status=el('rgcStatus');
+ if(!navigator.onLine){if(status)status.textContent='📴 Offline score saved locally only. Connect to submit your championship entry.';return}
+ try{
+  const token=await fpAccountAccessToken();
+  if(!token){if(status)status.textContent='🔐 Your tournament result is saved locally. Create a Guest Account (no email) to enter the global championship.';return}
+  const response=await fetch(FP_SUPABASE_URL+'/functions/v1/submit-championship-score',{
+   method:'POST',
+   headers:{apikey:FP_SUPABASE_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},
+   body:JSON.stringify({score:Math.max(0,Math.floor(points)),best_combo:Math.max(0,Math.floor(bestCombo))})
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(result.error||'Entry submission failed');
+  if(status)status.textContent='🛡️ '+result.season+' championship entry received for review. It will appear in official rankings after approval.';
+ }catch(error){if(status)status.textContent='Entry not submitted: '+(error.message||'check your connection and try again.')}
+}
+el('rgcRefresh')?.addEventListener('click',loadRoyalChampionship);
+
 function finishRoyalTournament(){
  if(!royalTournamentActive)return;
  clearInterval(royalTournamentTimer);royalTournamentTimer=null;royalTournamentActive=false;
  const points=royalTournamentScore;
  const leaguePoints=addRoyalLeaguePoints(points);
+ submitRoyalChampionshipScore(points,royalTournamentCombo);
  const reward=points>=3000?100:points>=2000?60:points>=1000?25:points>0?10:0;
  royalTournament.claimed=true;royalTournament.best=Math.max(royalTournament.best,points);
  coins+=reward;saveRoyalTournament();renderRoyalTournament();update();
@@ -2194,6 +2253,7 @@ function finishRoyalTournament(){
 el('rtStart').onclick=startRoyalTournament;
 loadRoyalTournament();
 loadRoyalLeague();
+loadRoyalChampionship();
 
 /* ROYAL DAILY QUEST — three fresh missions, saved locally each day. */
 const royalQuestKey='fruitPopRoyalQuestV1';
