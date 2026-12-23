@@ -2539,6 +2539,7 @@ async function fpAccountRestore(){
  try{
   const saved=localStorage.getItem(fpAccountSessionKey)||sessionStorage.getItem(fpAccountSessionKey);if(!saved)return;
   fpAccountSession=JSON.parse(saved);const token=await fpAccountAccessToken();if(!token)return;
+  fpLoadAdminOverview(token);
   const response=await fetch(FP_SUPABASE_URL+'/auth/v1/user',{headers:fpAccountHeaders(token)});
   if(!response.ok)throw new Error('Session expired');
   fpAccountUser=await response.json();await fpAccountApplyProfile(token);
