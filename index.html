@@ -2814,6 +2814,7 @@ async function fpAccountApplyProfile(token){
  try{localStorage.setItem('fruitPopGlobalNickname',globalPlayerNickname);localStorage.setItem('fruitPopGlobalAvatar',globalPlayerAvatar);localStorage.setItem('fruitPopPlayerCountry',profile.country_code||'BD')}catch(e){}
  if(el('globalPlayerCountry'))el('globalPlayerCountry').value=profile.country_code||'BD';
  renderGlobalPlayer();fpAccountRender(true);
+ await fpLoadRoyalWallet(token);
  loadMyRoyalChampionshipEntry();
 }
 async function fpAccountCreateGuest(){
@@ -2882,7 +2883,7 @@ async function fpAccountRestore(){
 async function fpAccountSignOut(){
  if(fpAccountUser?.is_anonymous&&!confirm('Signing out will permanently disconnect this Guest Account. It cannot be recovered later. Do you still want to sign out?'))return;
  try{const token=await fpAccountAccessToken();if(token)await fetch(FP_SUPABASE_URL+'/auth/v1/logout',{method:'POST',headers:fpAccountHeaders(token)})}catch(e){}
- fpCloudSyncReady=false;fpAccountSaveSession(null);fpAccountUser=null;fpAccountRender(false);fpAccountSetStatus('Signed out. Your local game progress remains on this device.');
+ fpCloudSyncReady=false;fpAccountSaveSession(null);fpAccountUser=null;fpAccountRender(false);fpLoadRoyalWallet(null);fpAccountSetStatus('Signed out. Your local game progress remains on this device.');
 }
 el('accountSignUp')?.addEventListener('click',fpAccountSignUp);
 el('accountSignIn')?.addEventListener('click',fpAccountSignIn);
