@@ -604,12 +604,24 @@ body[data-world="9"]::before{background:radial-gradient(ellipse at 50% 12%,#ffe6
 #diamondCrownIcon{animation:diamondCrownShine 2.2s ease-in-out infinite}
 #royalLeague.diamond-unlocked{border-color:#a99be9!important;box-shadow:0 0 0 2px #c7bafa66,0 5px 18px #927de955!important}
 @media(prefers-reduced-motion:reduce){#diamondCrownIcon{animation:none}}
+@keyframes diamondBossPulse{0%,100%{transform:scale(1);box-shadow:0 4px 10px #55418d33}50%{transform:scale(1.055);box-shadow:0 0 20px #a99be9}}
+#diamondBossArena.boss-awake #dbBossIcon{animation:diamondBossPulse 1.7s ease-in-out infinite}
+#diamondBossArena.boss-defeated{background:linear-gradient(135deg,#fff7d9,#e9e0ff);border-color:#e2bd63}
+@media(prefers-reduced-motion:reduce){#diamondBossArena.boss-awake #dbBossIcon{animation:none}}
 </style></head>
 <body><main>
 <div class="top"><div class="brand">🍓 Fruit Pop</div><div style="display:flex;gap:6px"><button class="pill" id="music">🎵 Music ON</button><button class="pill" id="sound">🔊 Sound ON</button></div></div>
 <h1>Sweet Match by Rahi Games 🍊</h1><p class="sub">Match fruits, earn points and coins, and unlock new levels!</p>
 <div class="stats"><div class="stat"><small>⭐ LEVEL</small><strong id="level">1</strong></div><div class="stat"><small>🏆 SCORE</small><strong id="score">0</strong></div><div class="stat"><small>👣 MOVES</small><strong id="moves">25</strong></div></div>
-<div class="goal-line"><span>🎯 LEVEL GOAL</span><strong id="goalText">0 / 350</strong></div><div id="bossLevelBadge" class="boss-level-badge" style="display:none"></div><div class="progress" role="progressbar" aria-label="Level goal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="goalProgress"><div class="bar" id="bar"></div></div><div class="goal-remaining" id="goalRemaining">350 points to win!</div><div class="star-goal" aria-live="polite"><div class="star-goal-top"><span>⭐ 3-STAR CHALLENGE</span><strong id="starPreview">★★★</strong></div><div class="star-goal-note" id="starHint">Keep 12 or more moves to earn all 3 stars!</div></div><section class="star-collection" aria-label="Total star collection"><div class="star-collection-head"><span>👑 STAR COLLECTION</span><strong id="starTotal">0 / 300</strong></div><div class="star-collection-track"><div class="star-collection-fill" id="starCollectionFill"></div></div><div class="star-collection-foot"><span id="starCollectionNote">Earn stars across 100 levels!</span><span>300 ⭐</span></div><div class="star-milestone-next" id="starMilestoneNext">Next reward: 10 ⭐ → +100 coins</div></section><div><span class="coins">🪙 Coins: <span id="coins">0</span></span><span class="reward-chip" id="specialInfo">⚡ Super Fruits: 0</span></div>
+<div class="goal-line"><span>🎯 LEVEL GOAL</span><strong id="goalText">0 / 350</strong></div><div id="bossLevelBadge" class="boss-level-badge" style="display:none"></div>
+<section id="diamondBossArena" aria-label="Diamond boss battle" style="display:none;margin:10px 0 13px;padding:13px;border:1px solid #a99be9;border-radius:18px;background:radial-gradient(circle at 90% 0%,#fff 0,transparent 45%),linear-gradient(135deg,#f0edff,#d8d0ff);box-shadow:0 5px 0 #9c8bd655,0 8px 18px #55418d22;text-align:left;overflow:hidden">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong style="font-size:12px;color:#55418d">💎 ROYAL BOSS BATTLE</strong><span id="dbStatus" style="font-size:9px;font-weight:950;color:#755cb2">BOSS AWAKENED</span></div>
+ <div style="display:flex;align-items:center;gap:11px;margin:10px 0">
+  <div id="dbBossIcon" style="width:58px;height:58px;display:grid;place-items:center;flex:none;border-radius:16px;background:linear-gradient(145deg,#fff,#bcb0f2);font-size:34px;box-shadow:inset 0 2px 8px #fff9,0 4px 10px #55418d33">🐉</div>
+  <div style="min-width:0;flex:1"><strong id="dbBossName" style="display:block;color:#4e3b83;font-size:14px">DIAMOND GUARDIAN</strong><small id="dbBossWorld" style="font-size:10px;color:#756899">WORLD BOSS</small><div style="height:10px;margin-top:7px;border-radius:20px;background:#c8bee9;overflow:hidden"><div id="dbHealth" style="height:100%;width:100%;border-radius:20px;background:linear-gradient(90deg,#9d7be8,#e9a9e8);transition:width .35s"></div></div><small id="dbHealthText" style="display:block;margin-top:4px;font-size:9px;color:#65548e">BOSS POWER 100%</small></div>
+ </div>
+ <p id="dbHint" style="margin:0;color:#67598b;font-size:10px">Match fruits to weaken the guardian. Reach the level goal to win the battle!</p>
+</section><div class="progress" role="progressbar" aria-label="Level goal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="goalProgress"><div class="bar" id="bar"></div></div><div class="goal-remaining" id="goalRemaining">350 points to win!</div><div class="star-goal" aria-live="polite"><div class="star-goal-top"><span>⭐ 3-STAR CHALLENGE</span><strong id="starPreview">★★★</strong></div><div class="star-goal-note" id="starHint">Keep 12 or more moves to earn all 3 stars!</div></div><section class="star-collection" aria-label="Total star collection"><div class="star-collection-head"><span>👑 STAR COLLECTION</span><strong id="starTotal">0 / 300</strong></div><div class="star-collection-track"><div class="star-collection-fill" id="starCollectionFill"></div></div><div class="star-collection-foot"><span id="starCollectionNote">Earn stars across 100 levels!</span><span>300 ⭐</span></div><div class="star-milestone-next" id="starMilestoneNext">Next reward: 10 ⭐ → +100 coins</div></section><div><span class="coins">🪙 Coins: <span id="coins">0</span></span><span class="reward-chip" id="specialInfo">⚡ Super Fruits: 0</span></div>
 <div class="combo-panel"><div class="combo-head"><span>🔥 CASCADE COMBO</span><strong id="comboText">Ready to chain!</strong></div><div class="combo-track"><div class="combo-fill" id="comboFill"></div></div><div class="combo-foot"><span id="bestComboText">🏅 Best: 0x</span><span>2x+ earns bonus coins</span></div></div>
 
  <div class="daily-challenge"><div class="daily-challenge-head"><span>🌟 DAILY CHALLENGE</span><strong id="dailyChallengeCount">0 / 30 fruits</strong></div><p>Clear 30 fruits today and earn 50 bonus coins!</p><div class="daily-challenge-track"><div class="daily-challenge-fill" id="dailyChallengeFill"></div></div><div class="daily-challenge-note" id="dailyChallengeNote">Your daily quest is ready. Let’s play!</div></div>
@@ -746,6 +758,18 @@ const worldThemes=[
 ];
 let bossIntroTimer=null;
 function currentWorldIndex(){return Math.max(0,Math.min(9,Math.floor((level-1)/10)))}
+function renderDiamondBossArena(){
+ const panel=el('diamondBossArena');if(!panel)return;
+ const active=isBossLevel();panel.style.display=active?'block':'none';if(!active)return;
+ const world=worldThemes[currentWorldIndex()],goal=target(),health=Math.max(0,Math.min(100,Math.round((1-score/goal)*100))),defeated=health<=0;
+ el('dbBossIcon').textContent=world[4];el('dbBossName').textContent=world[4]+' '+world[5].toUpperCase()+' GUARDIAN';
+ el('dbBossWorld').textContent='WORLD '+(currentWorldIndex()+1)+' • '+world[1].toUpperCase();
+ el('dbHealth').style.width=health+'%';el('dbHealthText').textContent=defeated?'BOSS DEFEATED • 0% POWER':'BOSS POWER '+health+'%';
+ el('dbStatus').textContent=defeated?'🏆 GUARDIAN DEFEATED':'⚔️ BOSS AWAKENED';
+ el('dbHint').textContent=defeated?'The royal guardian has fallen! Claim your treasure chest!':'Every fruit match weakens the guardian. Reach '+goal.toLocaleString()+' points to defeat it!';
+ panel.classList.toggle('boss-awake',!defeated);panel.classList.toggle('boss-defeated',defeated);
+}
+
 function applyWorldTheme(){document.body.dataset.world=String(currentWorldIndex())}
 function startBossEntrance(){
  if(!isBossLevel())return;
@@ -1453,6 +1477,7 @@ function update(){
   el('level').textContent=level;el('score').textContent=score;
   el('moves').textContent=moves;el('coins').textContent=coins;
   applyWorldTheme();
+  renderDiamondBossArena();
   const goal=target(),progress=Math.min(100,score/goal*100),remaining=Math.max(0,goal-score);
   const bossBadge=el('bossLevelBadge');if(bossBadge){bossBadge.style.display=isBossLevel()?'block':'none';bossBadge.textContent='👑 BOSS LEVEL '+level+' • TREASURE CHEST: +'+bossChestReward()+' COINS';}
   el('bar').style.width=progress+'%';
