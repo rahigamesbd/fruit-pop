@@ -37,8 +37,11 @@ IMPORTANT
 - App icon: final 512×512 PNG.
 - Feature graphic: 1024×500.
 - At least two phone screenshots; prepare tablet screenshots if targeting tablets.
-- Support email: [owner must provide a monitored support email].
+- Support email: owner must provide a monitored support email; do not publish until verified.
 - Developer website: https://rahigamesbd.github.io/fruit-pop/
 - Privacy policy: https://rahigamesbd.github.io/fruit-pop/privacy.html
-- Package ID: proposed `com.rahigamesbd.royalorchard`; owner must approve and reserve in Play Console.
+- Package ID: `com.rahigamesbd.royalorchard` (approved by owner on 23 December 2026; still must be created/reserved in Play Console).
 - Content rating, target audience, Data safety, app access, ads declaration and all policy declarations must be completed by the account owner based on the final app and actual data flows.
+
+## Publication status
+Draft only. No Play Console app creation, store submission, review approval or publication has been confirmed.
