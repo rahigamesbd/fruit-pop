@@ -193,6 +193,83 @@
 @keyframes rewardEntrance{0%{opacity:0;transform:translateY(22px) scale(.86) rotate(-2deg)}70%{transform:translateY(-4px) scale(1.025) rotate(1deg)}100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
 @keyframes rewardSparkle{0%,100%{filter:brightness(1);transform:scale(1)}50%{filter:brightness(1.35);transform:scale(1.04)}}
 @keyframes rewardFruitBounce{from{transform:translateY(2px) rotate(-3deg)}to{transform:translateY(-6px) rotate(3deg)}}
+
+/* Premium Victory Celebration: 3D trophy, falling confetti and flying coin shower. */
+.victory-hero,.victory-kicker,.victory-summary{display:none}
+#modal.victory-mode{background:radial-gradient(circle at 50% 18%,#7e3766aa,#29152fcf 70%);backdrop-filter:blur(7px)}
+#modal.victory-mode .dialog{
+  width:min(100%,380px);max-height:calc(100dvh - 28px);overflow-y:auto;
+  border:2px solid #fff7c7;
+  background:radial-gradient(circle at 50% 5%,#fff9df 0%,transparent 34%),linear-gradient(155deg,#fff 0%,#fff5fa 52%,#fff0c9 100%);
+  box-shadow:0 0 0 4px #f6c95b55,0 10px 0 #cf913c,0 28px 70px #160b2b99,inset 0 2px 0 #fff;
+  scrollbar-width:thin;
+}
+#modal.victory-mode .dialog:before{content:"✦  ✨  🏆  ✨  ✦";color:#d99a25;letter-spacing:6px}
+#modal.victory-mode .dialog h2{
+  margin:3px 0 5px;color:#b66c14;font-size:clamp(25px,7vw,31px);
+  background:linear-gradient(180deg,#ffd76a,#b96b13 88%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  text-shadow:none;filter:drop-shadow(0 2px 0 #fff);
+}
+#modal.victory-mode .dialog p{margin:5px 0 12px}
+#modal.victory-mode .victory-hero{display:flex;position:relative;align-items:center;justify-content:center;height:100px;margin:-5px auto 0;gap:13px}
+.victory-trophy{display:grid;place-items:center;width:86px;height:86px;border-radius:50%;font-size:58px;
+  background:radial-gradient(circle at 35% 25%,#fff 0%,#fff4b2 26%,#ffcf56 58%,#d78a19 100%);
+  border:3px solid #fff5bd;box-shadow:0 0 0 5px #f4c65a55,0 8px 0 #ad6a18,0 13px 23px #91531d55,inset 0 3px 8px #fff;
+  animation:victoryTrophyPop .78s cubic-bezier(.16,.85,.25,1) both,victoryTrophyFloat 2s ease-in-out .8s infinite}
+.victory-orbit{font-size:28px;filter:drop-shadow(0 3px 3px #a86a3e55);animation:victoryOrbit .9s ease-in-out infinite alternate}
+.victory-orbit.left{transform:rotate(-12deg)}.victory-orbit.right{animation-delay:.22s}
+.victory-kicker{display:none;margin:1px 0 3px;color:#a66a24;font-size:10px;font-weight:1000;letter-spacing:2px}
+#modal.victory-mode .victory-kicker{display:block}
+#modal.victory-mode .victory-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:11px 0 12px}
+.victory-summary>div{min-width:0;padding:9px 4px 8px;border:1px solid #fff;border-radius:14px;background:linear-gradient(145deg,#fff,#fff2d7);box-shadow:0 3px 0 #edcf91,0 6px 12px #9b6a2920}
+.victory-summary small{display:block;color:#986c43;font-size:9px;font-weight:950;letter-spacing:.45px}
+.victory-summary strong{display:block;margin-top:3px;color:#a75b12;font-size:clamp(15px,4vw,20px);font-weight:1000;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#modal.victory-mode .reward-stage{margin:10px 0 15px;border-color:#fff4c7;background:linear-gradient(145deg,#fff8d8,#ffe5a1 52%,#ffd4e7);box-shadow:0 5px 0 #dca94f,0 11px 22px #a76b342b,inset 0 2px 0 #fff}
+.reward-coins-rain{position:relative;height:22px;margin:3px auto 0;overflow:visible}
+.reward-coins-rain span{position:absolute;top:0;left:calc(50% - 9px);font-size:18px;opacity:0;animation:coinRain 1.5s ease-out infinite}
+.reward-coins-rain span:nth-child(1){--coin-x:-90px;animation-delay:0s}
+.reward-coins-rain span:nth-child(2){--coin-x:-46px;animation-delay:.22s}
+.reward-coins-rain span:nth-child(3){--coin-x:0px;animation-delay:.44s}
+.reward-coins-rain span:nth-child(4){--coin-x:46px;animation-delay:.66s}
+.reward-coins-rain span:nth-child(5){--coin-x:90px;animation-delay:.88s}
+.victory-confetti{display:none;position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+#modal.victory-mode .victory-confetti{display:block}
+#modal.victory-mode .dialog>*:not(.victory-confetti){position:relative;z-index:1}
+.victory-confetti i{position:absolute;top:-18px;left:var(--x);width:8px;height:13px;border-radius:2px;background:var(--piece);opacity:.95;animation:victoryConfettiFall 2.8s linear var(--delay) infinite}
+.victory-confetti i:nth-child(1){--x:4%;--piece:#ff6b9a;--delay:-.2s}
+.victory-confetti i:nth-child(2){--x:9%;--piece:#f7c84c;--delay:-1.1s}
+.victory-confetti i:nth-child(3){--x:14%;--piece:#8bd9bc;--delay:-.6s}
+.victory-confetti i:nth-child(4){--x:19%;--piece:#ad8af4;--delay:-1.8s}
+.victory-confetti i:nth-child(5){--x:24%;--piece:#ff9b55;--delay:-.9s}
+.victory-confetti i:nth-child(6){--x:29%;--piece:#ff6b9a;--delay:-2.2s}
+.victory-confetti i:nth-child(7){--x:34%;--piece:#f7c84c;--delay:-.4s}
+.victory-confetti i:nth-child(8){--x:39%;--piece:#8bd9bc;--delay:-1.5s}
+.victory-confetti i:nth-child(9){--x:44%;--piece:#ad8af4;--delay:-.7s}
+.victory-confetti i:nth-child(10){--x:49%;--piece:#ff9b55;--delay:-2.4s}
+.victory-confetti i:nth-child(11){--x:54%;--piece:#ff6b9a;--delay:-1.3s}
+.victory-confetti i:nth-child(12){--x:59%;--piece:#f7c84c;--delay:-.1s}
+.victory-confetti i:nth-child(13){--x:64%;--piece:#8bd9bc;--delay:-1.9s}
+.victory-confetti i:nth-child(14){--x:69%;--piece:#ad8af4;--delay:-.5s}
+.victory-confetti i:nth-child(15){--x:74%;--piece:#ff9b55;--delay:-2.1s}
+.victory-confetti i:nth-child(16){--x:79%;--piece:#ff6b9a;--delay:-1s}
+.victory-confetti i:nth-child(17){--x:84%;--piece:#f7c84c;--delay:-1.7s}
+.victory-confetti i:nth-child(18){--x:89%;--piece:#8bd9bc;--delay:-.8s}
+.victory-confetti i:nth-child(19){--x:94%;--piece:#ad8af4;--delay:-2.5s}
+.victory-confetti i:nth-child(20){--x:97%;--piece:#ff9b55;--delay:-1.4s}
+.victory-confetti i:nth-child(21){--x:12%;--piece:#ffda72;--delay:-2.7s;width:6px;height:9px}
+.victory-confetti i:nth-child(22){--x:38%;--piece:#ffc1d8;--delay:-1.2s;width:6px;height:9px}
+.victory-confetti i:nth-child(23){--x:62%;--piece:#b9a5ff;--delay:-2s;width:6px;height:9px}
+.victory-confetti i:nth-child(24){--x:88%;--piece:#ffe07a;--delay:-.3s;width:6px;height:9px}
+@keyframes victoryConfettiFall{0%{transform:translate3d(0,-15px,0) rotate(0deg)}100%{transform:translate3d(22px,480px,0) rotate(680deg)}}
+@keyframes victoryTrophyPop{0%{transform:scale(.15) rotate(-20deg);opacity:0}65%{transform:scale(1.15) rotate(8deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+@keyframes victoryTrophyFloat{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@keyframes victoryOrbit{from{transform:translateY(4px) rotate(-12deg) scale(.92)}to{transform:translateY(-5px) rotate(12deg) scale(1.08)}}
+@keyframes coinRain{0%{opacity:0;transform:translate(var(--coin-x),-8px) rotate(0) scale(.5)}22%{opacity:1}100%{opacity:0;transform:translate(calc(var(--coin-x) * 1.35),14px) rotate(230deg) scale(1.1)}}
+#modal.victory-replay .dialog{animation:rewardEntrance .55s cubic-bezier(.2,.85,.25,1) both}
+@media(prefers-reduced-motion:reduce){
+  .victory-trophy,.victory-orbit,.victory-confetti i,.reward-coins-rain span{animation:none!important}
+  #modal.victory-replay .dialog{animation:none}
+}
 @media(prefers-reduced-motion:reduce){.dialog,.dialog:before,.reward-stage .reward-fruits{animation:none}}
 
 
@@ -321,7 +398,7 @@ body{background-color:#ffe8f0;background-image:radial-gradient(ellipse at 8% 4%,
     <p class="welcome-foot">SWEET MATCH • RAHI GAMES</p>
   </section>
 </div>
-<div class="modal" id="modal"><div class="dialog"><div style="font-size:42px">🎉🍓🏆</div><h2 id="modalTitle">Great job!</h2><p id="modalText">You are ready for the next level!</p><div class="reward-stage" id="rewardStage"><div class="reward-fruits">🍓 🍊 🍇</div><strong class="reward-coins">🪙 +10 BONUS COINS</strong><p class="reward-note">A sweet victory is yours!</p></div><button class="primary" id="next">Next Level ➜</button><button class="secondary" id="close">Close</button></div></div>
+<div class="modal" id="modal"><div class="dialog"><div class="victory-confetti" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="victory-hero"><span class="victory-orbit left">🌟</span><span class="victory-trophy">🏆</span><span class="victory-orbit right">💎</span></div><div class="victory-kicker">RAHI GAMES • VICTORY</div><h2 id="modalTitle">Great job!</h2><p id="modalText">You are ready for the next level!</p><div class="victory-summary"><div><small>LEVEL</small><strong id="victoryLevel">1</strong></div><div><small>FINAL SCORE</small><strong id="victoryScore">0</strong></div><div><small>COINS</small><strong id="victoryWallet">0</strong></div></div><div class="reward-stage" id="rewardStage"><div class="reward-fruits">🍓 🍊 🍇</div><strong class="reward-coins" id="victoryReward">🪙 +10 BONUS COINS</strong><div class="reward-coins-rain" aria-hidden="true"><span>🪙</span><span>🪙</span><span>🪙</span><span>🪙</span><span>🪙</span></div><p class="reward-note">A sweet victory is yours!</p></div><button class="primary" id="next">Next Level ➜</button><button class="secondary" id="close">Close</button></div></div>
 <script>
 const fruits=['🍓','🍊','🍇','🍉','🍍','🍒','🥝'],N=8;
 let board=[],specials=[],swipeStart=null,score=0,moves=25,level=1,coins=0,ctx=null;
@@ -416,6 +493,25 @@ function triggerComboBurst(level){
   void boardEl.offsetWidth;
   boardEl.classList.add('power-burst');
   setTimeout(()=>boardEl.classList.remove('power-burst'),900);
+}
+
+function showVictoryCelebration(){
+  const modal=el('modal');
+  modal.classList.add('victory-mode');
+  el('modalTitle').textContent=level>=100?'ULTIMATE CHAMPION! 👑':'SWEET VICTORY!';
+  el('modalText').textContent=level>=100
+    ?'You conquered all 100 levels. You are a Fruit Pop legend!'
+    :'Fantastic matching! Your next adventure is ready.';
+  el('victoryLevel').textContent=String(level);
+  el('victoryScore').textContent=score.toLocaleString();
+  el('victoryWallet').textContent=coins.toLocaleString();
+  el('victoryReward').textContent='🪙 +10 BONUS COINS';
+  el('rewardStage').style.display='block';
+  el('next').style.display=level>=100?'none':'inline-block';
+  el('next').textContent=level>=100?'Champion!':'Next Level ➜';
+  modal.classList.remove('victory-replay');
+  void modal.offsetWidth;
+  modal.classList.add('victory-replay');
 }
 function playRewardSound(){
   if(!soundOn)return;
@@ -605,10 +701,15 @@ function loadGame(){
     el('music').textContent=musicOn?'🎵 Music ON':'🎵 Music OFF';
     render();update();
     if(finished){
-      el('modalTitle').textContent=score>=target()?'Level Complete! 🌟':'Game Over 💗';
-      el('modalText').textContent=score>=target()?(level>=100?'You are a Fruit Pop Champion! All 100 levels completed. 👑':'Amazing! You earned 10 bonus coins. The next level starts with 5 extra moves.'):'Try again! Your coins and level are saved.';
-      el('rewardStage').style.display=score>=target()?'block':'none';
-      el('next').style.display=score>=target()&&level<100?'inline-block':'none';
+      if(score>=target()){
+        showVictoryCelebration();
+      }else{
+        el('modal').classList.remove('victory-mode');
+        el('modalTitle').textContent='Game Over 💗';
+        el('modalText').textContent='Try again! Your coins and level are saved.';
+        el('rewardStage').style.display='none';
+        el('next').style.display='none';
+      }
       el('modal').classList.add('show');
     }
     return true;
@@ -771,13 +872,12 @@ function resolve(forceSpecials=[],preferredIndex=null,combo=false){
   update();render();
   if(score>=target()){
     coins+=10;finished=true;update();
-    el('modalTitle').textContent='Level Complete! 🌟';
-    el('modalText').textContent=level>=100?'You are a Fruit Pop Champion! All 100 levels completed. 👑':'Amazing! You earned 10 bonus coins. The next level starts with 5 extra moves.';
-    el('rewardStage').style.display='block';
-    el('next').style.display=level>=100?'none':'inline-block';el('modal').classList.add('show');
+    showVictoryCelebration();
+    el('modal').classList.add('show');
     playRewardSound();
   }else if(moves<=0){
-    finished=true;el('modalTitle').textContent='Game Over 💗';
+    finished=true;el('modal').classList.remove('victory-mode');
+    el('modalTitle').textContent='Game Over 💗';
     el('modalText').textContent='Try again! Your coins and level will remain saved for this session.';
     el('rewardStage').style.display='none';
     el('next').style.display='none';el('modal').classList.add('show');
@@ -895,7 +995,7 @@ function hint(){
 function start(){
   score=0;moves=25;finished=false;comboChain=0;makeBoard();
   let tries=0;while(!hasMove()&&tries++<20)makeBoard();
-  el('modal').classList.remove('show');el('message').textContent='Match 3 fruits. Match 4 to create a super rocket 🍓';
+  el('modal').classList.remove('show','victory-mode');el('message').textContent='Match 3 fruits. Match 4 to create a super rocket 🍓';
   render();update();
 }
 el('restart').onclick=()=>{start();tone(500,.12,'triangle',.035)};
@@ -986,11 +1086,11 @@ el('next').onclick=()=>{
   }
   level++;score=0;moves=Math.min(40,moves+5);finished=false;comboChain=0;makeBoard();
   let tries=0;while(!hasMove()&&tries++<20)makeBoard();
-  el('modal').classList.remove('show');
+  el('modal').classList.remove('show','victory-mode');
   el('message').textContent='Level '+level+' unlocked! Start with 5 bonus moves 🍓';
   render();update();
 };
-el('close').onclick=()=>el('modal').classList.remove('show');
+el('close').onclick=()=>el('modal').classList.remove('show','victory-mode');
 
 function showLevelChoices(){
   const grid=el('levelGrid');grid.innerHTML='';
