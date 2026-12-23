@@ -1696,7 +1696,7 @@ function renderDailyGift(){
   const button=el('dailyGift');if(!button)return;
   const today=dateOffsetKey(0),claimedToday=dailyGiftState.lastClaim===today;
   const streakValid=claimedToday||dailyGiftState.lastClaim===dateOffsetKey(-1);
-  const displayDay=claimedToday?dailyGiftState.streak:(streakValid?Math.min(7,dailyGiftState.streak+1):1);
+  const displayDay=claimedToday?dailyGiftState.streak:(streakValid&&dailyGiftState.streak<7?dailyGiftState.streak+1:1);
   button.textContent=claimedToday?'🎁 Gift Claimed':'🎁 Daily Gift • Day '+displayDay+'/7';
   const label=el('dailyGiftStreakLabel'),days=el('dailyGiftDays'),note=el('dailyGiftTrackNote');
   if(label)label.textContent=(claimedToday?'DAY '+displayDay+' CLAIMED':'DAY '+displayDay+' NEXT')+' / 7';
@@ -1719,7 +1719,7 @@ el('dailyGift').onclick=()=>{
     el('message').textContent='🎁 Today’s gift is already claimed. Come back tomorrow!';
     return;
   }
-  const nextStreak=dailyGiftState.lastClaim===dateOffsetKey(-1)?Math.min(7,dailyGiftState.streak+1):1;
+  const nextStreak=dailyGiftState.lastClaim===dateOffsetKey(-1)&&dailyGiftState.streak<7?dailyGiftState.streak+1:1;
   const reward=dailyGiftRewards[nextStreak-1];
   dailyGiftState={lastClaim:today,streak:nextStreak};
   try{localStorage.setItem('fruitPopDailyGiftStreak',JSON.stringify(dailyGiftState))}catch(e){}
