@@ -323,6 +323,21 @@
 .badge-reward{display:block;margin-top:3px;font-size:9px;font-weight:850;color:#9a6512}
 @media(max-width:360px){.badge-grid{gap:4px}.badge-name{font-size:8px}}
 
+/* Premium trophy room */
+.trophy-room{margin:12px 0;padding:14px;border:1px solid #f6df9b;border-radius:21px;background:radial-gradient(circle at 90% 0%,#fff4c9 0,transparent 38%),linear-gradient(145deg,#fffdf5,#fff6dc 55%,#fff);box-shadow:0 5px 0 #e7ce8d,0 12px 22px #87652b18;text-align:left}
+.trophy-head{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#875b16;font-size:14px;font-weight:1000}
+.trophy-count{padding:5px 9px;border-radius:99px;background:#ffedb8;color:#94620e;font-size:10px;white-space:nowrap}
+.trophy-subtitle{margin:5px 0 10px;color:#9a8157;font-size:10px;font-weight:750}
+.trophy-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.trophy-card{min-width:0;min-height:100px;padding:10px 5px 8px;border:1px solid #eadfc5;border-radius:15px;background:linear-gradient(150deg,#fff,#f5f0e5);text-align:center;opacity:.58;filter:saturate(.55)}
+.trophy-card.earned{opacity:1;filter:none;border-color:#e9c46b;background:linear-gradient(150deg,#fffef3,#ffe8a6);box-shadow:0 3px 0 #e5c36e,0 5px 10px #b18a3820}
+.trophy-icon{display:block;font-size:27px;line-height:1.2;filter:grayscale(1)}
+.trophy-card.earned .trophy-icon{filter:drop-shadow(0 2px 2px #9c711a45)}
+.trophy-name{display:block;margin-top:5px;color:#765522;font-size:9px;font-weight:1000;line-height:1.25}
+.trophy-condition{display:block;margin-top:4px;color:#a28a64;font-size:8px;font-weight:800;line-height:1.25}
+.trophy-card.earned .trophy-condition{color:#96620d}
+@media(max-width:360px){.trophy-grid{gap:5px}.trophy-card{padding:8px 3px}.trophy-icon{font-size:24px}}
+
 /* Daily challenge card */
 .daily-challenge{margin:12px 0;padding:13px;border:1px solid #fff;border-radius:19px;background:linear-gradient(145deg,#fff8dc,#fff 55%,#ffeaf3);box-shadow:0 5px 0 #ead6ad,0 10px 18px #8b456b16;text-align:left}
 .daily-challenge-head{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#986018;font-size:13px;font-weight:1000}
@@ -448,6 +463,19 @@ body{background-color:#ffe8f0;background-image:radial-gradient(ellipse at 8% 4%,
     <div class="badge-card"><span class="badge-icon">👑</span><span class="badge-name">Level Explorer</span><span class="badge-reward">+50 coins</span></div>
   </div>
 </div>
+
+<section class="trophy-room" aria-label="Player trophy room">
+  <div class="trophy-head"><span>🏆 PREMIUM TROPHY ROOM</span><span class="trophy-count" id="trophyCount">0 / 6 EARNED</span></div>
+  <p class="trophy-subtitle">Your greatest milestones, displayed with pride.</p>
+  <div class="trophy-grid" id="trophyGrid">
+    <div class="trophy-card"><span class="trophy-icon">🥉</span><span class="trophy-name">RISING STAR</span><span class="trophy-condition">Reach Level 5</span></div>
+    <div class="trophy-card"><span class="trophy-icon">⭐</span><span class="trophy-name">STAR COLLECTOR</span><span class="trophy-condition">Earn 10 stars</span></div>
+    <div class="trophy-card"><span class="trophy-icon">👑</span><span class="trophy-name">PERFECT ROYAL</span><span class="trophy-condition">Complete 5 perfect levels</span></div>
+    <div class="trophy-card"><span class="trophy-icon">🔥</span><span class="trophy-name">COMBO LEGEND</span><span class="trophy-condition">Reach a 5× combo</span></div>
+    <div class="trophy-card"><span class="trophy-icon">💎</span><span class="trophy-name">XP MASTER</span><span class="trophy-condition">Reach Player Level 5</span></div>
+    <div class="trophy-card"><span class="trophy-icon">🌟</span><span class="trophy-name">STAR LEGEND</span><span class="trophy-condition">Earn 100 stars</span></div>
+  </div>
+</section>
 
 <div class="hall-of-fame"><div class="hall-title"><span>🏆 PLAYER HALL OF FAME</span><small>YOUR RECORDS</small></div><div class="hall-records"><div class="hall-record"><span>⭐</span><strong id="recordScore">0</strong><small>BEST SCORE</small></div><div class="hall-record"><span>🔥</span><strong id="recordCombo">0x</strong><small>BEST COMBO</small></div><div class="hall-record"><span>👑</span><strong id="recordLevel">1</strong><small>TOP LEVEL</small></div></div></div>
 <section class="personal-leaderboard" aria-label="Personal leaderboard">
@@ -669,6 +697,7 @@ function renderPlayerXP(){
   if(label)label.textContent='✨ XP '+current+' / '+needed;
   if(levelLabel)levelLabel.textContent='PLAYER LV '+playerLevel;
   if(fill)fill.style.width=Math.round(current/needed*100)+'%';
+  renderTrophyRoom();
 }
 function awardPlayerXP(stars){
   if(xpAwarded)return {gained:0,levelsGained:0,bonusCoins:0,milestoneCoins:0,milestones:[]};
@@ -1046,6 +1075,28 @@ function checkAchievements(){
   }
   if(earned)el('message').textContent='🏅 Achievement unlocked! +'+earned+' bonus coins!';
 }
+function renderTrophyRoom(){
+  const stats=starCollectionStats();
+  const trophies=[
+    {ok:highestLevel>=5},
+    {ok:stats.total>=10},
+    {ok:stats.perfect>=5},
+    {ok:bestCombo>=5},
+    {ok:playerLevel>=5},
+    {ok:stats.total>=100}
+  ];
+  const grid=el('trophyGrid');
+  if(!grid)return;
+  let earned=0;
+  grid.querySelectorAll('.trophy-card').forEach((card,index)=>{
+    const yes=!!trophies[index].ok;
+    if(yes)earned++;
+    card.classList.toggle('earned',yes);
+    card.setAttribute('aria-label',card.querySelector('.trophy-name').textContent+(yes?' earned':' locked'));
+  });
+  const count=el('trophyCount');
+  if(count)count.textContent=earned+' / '+trophies.length+' EARNED';
+}
 function starCollectionStats(){
   const values=Object.values(levelStars);
   const total=values.reduce((sum,n)=>sum+Math.max(0,Math.min(3,Number(n)||0)),0);
@@ -1088,6 +1139,7 @@ function update(){
   el('recordCombo').textContent=bestCombo+'x';
   el('recordLevel').textContent=highestLevel;
   renderDailyChallenge();
+  renderTrophyRoom();
   checkStarMilestones();
   renderStarCollection();
   el('level').textContent=level;el('score').textContent=score;
