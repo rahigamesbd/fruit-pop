@@ -744,7 +744,7 @@ body[data-world="9"]::before{background:radial-gradient(ellipse at 50% 12%,#ffe6
  <div style="display:flex;justify-content:space-between;gap:8px;font-size:10px;color:#79536a"><span id="rlNext">500 pts to Silver</span><span id="rlBest">Best: Gold</span></div><p style="margin:9px 0 0;font-size:10px;color:#876d7c">Earn league points from your daily tournament score. Climb from Gold to Silver, then Diamond!</p>
 </section>
 <section id="royalWorldCup" aria-label="Royal World Cup divisions" style="margin:14px 0;padding:15px;border:1px solid #d7bd82;border-radius:21px;background:radial-gradient(circle at 100% 0%,#fff0c8 0,transparent 40%),linear-gradient(145deg,#fffaf0,#eee9ff);box-shadow:0 5px 0 #c6a86b55;text-align:left">
- <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong style="font-size:14px;color:#79501e">🏆 ROYAL WORLD CUP</strong><span id="rwcSeason" style="font-size:9px;font-weight:950;color:#84648b">SEASON TRACK</span></div>
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong style="font-size:14px;color:#79501e">🏆 ROYAL WORLD CUP</strong><span id="rwcSeason" style="font-size:9px;font-weight:950;color:#84648b">DIVISION TRACK</span></div>
  <p style="margin:6px 0 11px;font-size:10px;color:#775e73">Rise through three royal divisions. Your Royal League points determine your current cup division.</p>
  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px">
   <div id="rwcGold" style="padding:10px 5px;border:1px solid #d9b45c;border-radius:13px;background:linear-gradient(145deg,#fff4c8,#e9c56d);text-align:center"><div style="font-size:22px">🥇</div><strong style="display:block;font-size:10px;color:#76501a">GOLD</strong><small id="rwcGoldState" style="font-size:9px;color:#76501a">START</small></div>
@@ -752,6 +752,7 @@ body[data-world="9"]::before{background:radial-gradient(ellipse at 50% 12%,#ffe6
   <div id="rwcDiamond" style="padding:10px 5px;border:1px solid #a99be9;border-radius:13px;background:linear-gradient(145deg,#f7f3ff,#cfc6ff);text-align:center"><div style="font-size:22px">💎</div><strong style="display:block;font-size:10px;color:#55418d">DIAMOND</strong><small id="rwcDiamondState" style="font-size:9px;color:#55418d">1,500 PTS</small></div>
  </div>
  <div style="height:8px;margin-top:12px;border-radius:20px;background:#e4dce8;overflow:hidden"><div id="rwcBar" style="height:100%;width:0;background:linear-gradient(90deg,#e8b94e,#a99be9);transition:width .3s"></div></div>
+ <div style="margin-top:10px;padding:9px 10px;border:1px solid #dfd1b5;border-radius:12px;background:#ffffffa8;font-size:9px;line-height:1.65;color:#725b43"><strong style="display:block;color:#79501e;font-size:10px;margin-bottom:2px">🎁 DIVISION PROMOTION REWARDS</strong>🥈 Silver at 500 points: <b>+100 coins</b><br>💎 Diamond at 1,500 points: <b>+250 coins</b><br><span style="color:#927e69">Each promotion reward is awarded once on this device.</span></div>
  <div id="rwcStatus" aria-live="polite" style="margin-top:7px;font-size:10px;font-weight:850;color:#805b27">Gold division active • Earn league points to advance.</div>
 </section>
 <section id="royalQuest" aria-label="Royal Daily Quest" style="margin:14px 0;padding:14px;border:1px solid #e8c77b;border-radius:20px;background:linear-gradient(145deg,#fff9e8,#fff0f7);box-shadow:0 5px 0 #d8b66b55,0 10px 22px #28162b22;text-align:left">
@@ -2172,7 +2173,7 @@ function renderRoyalWorldCup(){
  const bar=el('rwcBar'),status=el('rwcStatus');
  if(bar)bar.style.width=Math.max(0,Math.min(100,progress))+'%';
  const states=[el('rwcGoldState'),el('rwcSilverState'),el('rwcDiamondState')];
- states.forEach((node,index)=>{if(node)node.textContent=index<=tier?'✓ UNLOCKED':(index===1?'500 PTS':'1,500 PTS')});
+ states.forEach((node,index)=>{if(node)node.textContent=index===0?'✓ STARTER':index===1?(tier>=1?'✓ +100 COINS':'500 PTS'):(tier>=2?'✓ +250 COINS':'1,500 PTS')});
  ['rwcGold','rwcSilver','rwcDiamond'].forEach((id,index)=>{const node=el(id);if(node){node.style.transform=index===tier?'translateY(-3px)':'none';node.style.boxShadow=index===tier?'0 4px 12px #8b6b5833':'none';node.style.outline=index===tier?'2px solid #9b7540':'none'}});
  if(status)status.textContent=(tier===0?'🥇 GOLD':tier===1?'🥈 SILVER':'💎 DIAMOND')+' DIVISION ACTIVE • '+(next===null?'Top division reached!':(next-points).toLocaleString()+' points to '+(tier===0?'Silver':'Diamond')+'.');
 }
