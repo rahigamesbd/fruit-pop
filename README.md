@@ -49,7 +49,9 @@ The online account, profile, save, score, tournament and room systems use the Su
 
 The official score/championship lists are moderation-based: new submissions are queued as `pending_review` and are not official ranking entries until approved. This is intentional to reduce leaderboard cheating.
 
-The live release has been checked against the Supabase Security, Performance and Health advisors. Guest IDs depend on Supabase anonymous sign-in, so do not disable anonymous sign-ins or remove the ownership-scoped profile/save policies. Seven RLS-enabled tables intentionally have no direct client policies or `anon`/`authenticated` SELECT grants; privileged access is handled by server-side Edge Functions. Do not add broad policies merely to silence informational linter notices.\n\nSupabase currently reports leaked-password protection as disabled. Supabase makes that Have I Been Pwned check available on Pro plans and above; the connected organization is on the Free plan, so this setting cannot be enabled without an owner-approved paid-plan upgrade. This is a known platform limitation, not evidence that a project password has leaked. Keep this item open until the owner chooses to upgrade and enables the setting.
+The live release has been checked against the Supabase Security, Performance and Health advisors. Guest IDs depend on Supabase anonymous sign-in, so do not disable anonymous sign-ins or remove the ownership-scoped profile/save policies. Seven RLS-enabled tables intentionally have no direct client policies or `anon`/`authenticated` SELECT grants; privileged access is handled by server-side Edge Functions. Do not add broad policies merely to silence informational linter notices.
+
+Supabase currently reports leaked-password protection as disabled. Supabase makes that Have I Been Pwned check available on Pro plans and above; the connected organization is on the Free plan, so this setting cannot be enabled without an owner-approved paid-plan upgrade. This is a known platform limitation, not evidence that a project password has leaked. Keep this item open until the owner chooses to upgrade and enables the setting.
 
 ## Public promotion readiness
 
@@ -75,3 +77,8 @@ The live release has been checked against the Supabase Security, Performance and
 - `sw.js` — app-shell caching and offline support.
 - `icon.svg` — app icon.
 - `supabase/` — exported Edge Function source and project configuration; see `supabase/README.md` for database recreation notes.
+
+
+## Android packaging
+
+The repository now includes a Capacitor Android wrapper and a GitHub Actions workflow that builds a debug APK and a release AAB artifact. See [ANDROID_RELEASE.md](./ANDROID_RELEASE.md). The proposed application ID is `com.rahigamesbd.royalorchard`; it is not yet registered in Play Console. CI output is not automatically a signed, device-tested or Play-approved release.
