@@ -44,6 +44,8 @@ jobs:
         run: npm run prepare:web
       - name: Generate Android project
         run: npx cap add android
+      - name: Set unique Android version code
+        run: node scripts/prepare-android.mjs
       - name: Sync Capacitor assets
         run: npx cap sync android
       - name: Build debug APK and release AAB
