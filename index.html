@@ -542,6 +542,9 @@ body{background-color:#ffe8f0;background-image:radial-gradient(ellipse at 8% 4%,
 .boss-level-node{background:linear-gradient(145deg,#fff0ae,#e5a93e)!important;color:#70410b!important;border:2px solid #fff1a9!important;box-shadow:0 4px 0 #a76d20,0 0 12px #ffc94c88!important}
 .boss-level-node .level-number{font-size:12px}
 .boss-victory-note{display:block;margin:8px 0;padding:9px;border-radius:12px;background:linear-gradient(100deg,#fff0b3,#f7c95d);color:#70410b;font-size:12px;font-weight:1000;box-shadow:0 3px 0 #bd8734}
+.xp-reward-line{display:block;margin:7px 0;padding:8px;border-radius:11px;background:linear-gradient(100deg,#e6f7ee,#c5e8d4);color:#17694c;font-size:11px;font-weight:950}
+.world-map-icon{transition:transform .25s,filter .25s}.world-map-world.world-open .world-map-icon{filter:drop-shadow(0 3px 5px #0005)}
+.world-map-world.world-open:active .world-map-icon{transform:scale(1.12) rotate(-8deg)}
 @keyframes bossGlow{from{filter:brightness(1)}to{filter:brightness(1.09);box-shadow:0 4px 0 #bd8734,0 0 18px #ffc94c77}}
 </style></head>
 <body><main>
@@ -627,6 +630,8 @@ let dailyChallenge={date:'',progress:0,claimed:false};
 let highScore=0,highestLevel=1,levelStars={},claimedStarMilestones=[];
 let playerXP=0,playerLevel=1;let xpAwarded=false,trophyUnlocks=[];
 let claimedBossChests=[];
+let royalRelics=[];
+let royalKeys=0;
 const isBossLevel=()=>level%10===0;
 const bossChestReward=()=>100+Math.floor((level-1)/10)*25;
 const starMilestones=[{stars:10,coins:100},{stars:25,coins:150},{stars:50,coins:250},{stars:100,coins:400},{stars:150,coins:600},{stars:200,coins:800},{stars:250,coins:1000},{stars:300,coins:1500}];
@@ -920,8 +925,12 @@ function showVictoryCelebration(){
   const modal=el('modal');
   const earnedStars=moves>=12?3:moves>=6?2:1;
   let chestBonus=0;
+  let relicEarned=false;
   if(isBossLevel()&&!claimedBossChests.includes(level)){
     chestBonus=bossChestReward();claimedBossChests.push(level);coins+=chestBonus;
+    const relicIndex=currentWorldIndex();
+    if(!royalRelics.includes(relicIndex)){royalRelics.push(relicIndex);relicEarned=true;}
+    royalKeys++;
   }
   const xpReward=awardPlayerXP(earnedStars);
   levelStars[level]=Math.max(levelStars[level]||0,earnedStars);
@@ -942,9 +951,13 @@ function showVictoryCelebration(){
   el('victoryLevel').textContent=String(level);
   el('victoryScore').textContent=score.toLocaleString();
   el('victoryWallet').textContent=coins.toLocaleString();
-  el('victoryReward').textContent='🪙 +10 BONUS COINS'+(chestBonus?' • 👑 TREASURE CHEST +'+chestBonus:'')+(xpReward.bonusCoins?' • +'+xpReward.bonusCoins+' LEVEL-UP COINS':'')+(xpReward.milestoneCoins?' • 🎁 MILESTONE +'+xpReward.milestoneCoins+' COINS':'');
+  el('victoryReward').textContent='🪙 +10 BONUS COINS'+(chestBonus?' • 👑 CHEST +'+chestBonus+' COINS':'')+(xpReward.bonusCoins?' • +'+xpReward.bonusCoins+' LEVEL-UP COINS':'')+(xpReward.milestoneCoins?' • 🎁 MILESTONE +'+xpReward.milestoneCoins+' COINS':'');
+  let relicLine=el('bossRelicReward');
+  if(!relicLine){relicLine=document.createElement('strong');relicLine.id='bossRelicReward';relicLine.className='xp-reward-line';el('rewardStage').insertBefore(relicLine,el('rewardStage').querySelector('.reward-coins-rain'));}
+  relicLine.style.display=isBossLevel()?'block':'none';
+  relicLine.textContent=isBossLevel()?(relicEarned?'🏅 WORLD RELIC: '+worldThemes[currentWorldIndex()][5]+' • 🗝 +1 ROYAL KEY':'🗝 +1 ROYAL KEY • WORLD RELIC ALREADY COLLECTED') : '';
   const bossNote=el('bossVictoryNote');
-  if(bossNote){bossNote.textContent=chestBonus?'👑 BOSS DEFEATED! TREASURE CHEST OPENED!':'🏆 BOSS LEVEL CLEARED!';bossNote.style.display=isBossLevel()?'block':'none';}
+  if(bossNote){bossNote.textContent=chestBonus?'👑 BOSS DEFEATED! ROYAL TREASURE UNLOCKED!':'🏆 BOSS LEVEL CLEARED!';bossNote.style.display=isBossLevel()?'block':'none';}
   let xpLine=el('victoryXPReward');
   if(!xpLine){xpLine=document.createElement('strong');xpLine.id='victoryXPReward';xpLine.className='xp-reward-line';el('rewardStage').insertBefore(xpLine,el('rewardStage').querySelector('.reward-coins-rain'));}
   xpLine.textContent='✨ +'+xpReward.gained+' XP'+(xpReward.levelsGained?' • PLAYER LEVEL UP! 🎉':'')+(xpReward.milestones.length?' • 🏅 LEVEL '+xpReward.milestones.map(item=>item.level).join(', ')+' MILESTONE!':'');
@@ -1141,7 +1154,7 @@ function addDailyProgress(count){
 function saveGame(){
   try{
     localStorage.setItem('fruitPopSaveV1',JSON.stringify({
-      board,specials,score,moves,level,coins,finished,soundOn,musicOn,comboChain,bestCombo,unlockedBadges,highScore,highestLevel,levelStars,claimedStarMilestones,playerXP,playerLevel,xpAwarded,trophyUnlocks,claimedBossChests
+      board,specials,score,moves,level,coins,finished,soundOn,musicOn,comboChain,bestCombo,unlockedBadges,highScore,highestLevel,levelStars,claimedStarMilestones,playerXP,playerLevel,xpAwarded,trophyUnlocks,claimedBossChests,royalRelics,royalKeys
     }));
   }catch(e){}
 }
@@ -1164,6 +1177,8 @@ function loadGame(){
     xpAwarded=!!data.xpAwarded;
     trophyUnlocks=Array.isArray(data.trophyUnlocks)?data.trophyUnlocks.filter(x=>['rising-star','star-collector','perfect-royal','combo-legend','xp-master','star-legend'].includes(x)):[];
     claimedBossChests=Array.isArray(data.claimedBossChests)?data.claimedBossChests.filter(n=>Number.isInteger(n)&&n>=10&&n<=100&&n%10===0):[];
+    royalRelics=Array.isArray(data.royalRelics)?data.royalRelics.filter(n=>Number.isInteger(n)&&n>=0&&n<10).filter((n,i,a)=>a.indexOf(n)===i):[];
+    royalKeys=Number.isFinite(data.royalKeys)?Math.max(0,Math.floor(data.royalKeys)):0;
     finished=!!data.finished;soundOn=data.soundOn!==false;musicOn=data.musicOn!==false;
     comboChain=Number.isFinite(data.comboChain)?Math.max(0,data.comboChain):0;
     bestCombo=Number.isFinite(data.bestCombo)?Math.max(0,data.bestCombo):0;
@@ -1306,6 +1321,7 @@ function update(){
   renderStarCollection();
   el('level').textContent=level;el('score').textContent=score;
   el('moves').textContent=moves;el('coins').textContent=coins;
+  applyWorldTheme();
   const goal=target(),progress=Math.min(100,score/goal*100),remaining=Math.max(0,goal-score);
   const bossBadge=el('bossLevelBadge');if(bossBadge){bossBadge.style.display=isBossLevel()?'block':'none';bossBadge.textContent='👑 BOSS LEVEL '+level+' • TREASURE CHEST: +'+bossChestReward()+' COINS';}
   el('bar').style.width=progress+'%';
@@ -1672,7 +1688,7 @@ el('next').onclick=()=>{
   let tries=0;while(!hasMove()&&tries++<20)makeBoard();
   el('modal').classList.remove('show','victory-mode');
   el('message').textContent='Level '+level+' unlocked! Start with 5 bonus moves 🍓';
-  render();update();
+  render();update();if(isBossLevel())startBossEntrance();
 };
 el('close').onclick=()=>el('modal').classList.remove('show','victory-mode');
 
@@ -1680,32 +1696,22 @@ function showLevelChoices(){
   renderStarCollection();
   const grid=el('levelGrid');grid.innerHTML='';
   const unlocked=Math.max(1,Math.min(level,100));
-  const worlds=[
-    ['🍓','Strawberry Gardens','A bright beginning'],
-    ['🍊','Citrus Coast','Sunny fruit shores'],
-    ['🍇','Grape Vine Valley','Twisting vineyard trails'],
-    ['🍉','Watermelon Oasis','A cool desert escape'],
-    ['🍍','Pineapple Palace','Golden royal courtyards'],
-    ['🍒','Cherry Blossom Hills','Petals and sweet surprises'],
-    ['🥝','Kiwi Emerald Forest','A hidden green kingdom'],
-    ['🫐','Blueberry Moonland','A sparkling night world'],
-    ['💎','Crystal Fruit Kingdom','The jewel-studded realm'],
-    ['👑','Royal Crown Citadel','The ultimate champion quest']
-  ];
+  const worlds=worldThemes;
   const stats=starCollectionStats();
   const intro=document.createElement('div');
   intro.className='world-map-summary';
-  intro.innerHTML='<span class="world-map-crown">👑</span><div><strong>THE ROYAL FRUIT KINGDOM</strong><small>10 magical worlds • 100 levels • 300 stars</small></div><b>⭐ '+stats.total+'/300</b>';
+  intro.innerHTML='<span class="world-map-crown">👑</span><div><strong>THE ROYAL FRUIT KINGDOM</strong><small>10 unique realms • 100 levels • 300 stars</small><small>🏅 Relics '+royalRelics.length+'/10 • 🗝 Royal Keys '+royalKeys+'</small></div><b>⭐ '+stats.total+'/300</b>';
   grid.appendChild(intro);
   worlds.forEach((world,index)=>{
     const first=index*10+1,last=first+9;
     const section=document.createElement('section');
     section.className='world-map-world'+(unlocked>=first?' world-open':' world-locked');
+    section.dataset.world=String(index);
     const heading=document.createElement('div');heading.className='world-map-heading';
     const icon=document.createElement('span');icon.className='world-map-icon';icon.textContent=world[0];
     const details=document.createElement('span');details.className='world-map-details';
     const name=document.createElement('strong');name.textContent='WORLD '+(index+1)+' • '+world[1];
-    const subtitle=document.createElement('small');subtitle.textContent=world[2]+' · Levels '+first+'–'+last;
+    const subtitle=document.createElement('small');subtitle.textContent=world[2]+' · '+world[3].toUpperCase()+' REALM · Levels '+first+'–'+last;
     details.append(name,subtitle);
     const worldStars=Array.from({length:10},(_,i)=>levelStars[first+i]||0).reduce((sum,n)=>sum+n,0);
     const tally=document.createElement('b');tally.className='world-map-tally';tally.textContent=worldStars+'/30 ⭐';
@@ -1730,7 +1736,7 @@ function showLevelChoices(){
         el('modal').classList.remove('show','victory-mode');
         el('welcomeScreen').style.display='none';
         el('message').textContent='World '+(index+1)+' • Level '+level+' — your royal adventure begins! 🍓';
-        render();update();
+        render();update();if(isBossLevel())startBossEntrance();
       };
       path.appendChild(b);
     }
@@ -1743,7 +1749,7 @@ el('levelBack').onclick=()=>el('levelPanel').classList.remove('show');
 el('welcomePlay').onclick=()=>{
   el('welcomeScreen').style.display='none';
   if(finished)el('modal').classList.add('show');
-  ensureAudio();if(musicOn)startMusic();
+  ensureAudio();if(musicOn)startMusic();if(isBossLevel())startBossEntrance();
 };
 loadDailyChallenge();
 loadLeaderboard();
