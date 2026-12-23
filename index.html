@@ -537,12 +537,18 @@ body{background-color:#ffe8f0;background-image:radial-gradient(ellipse at 8% 4%,
 .world-map-path .level-choice.current{outline:2px solid #fff0ad;outline-offset:2px}
 @media(max-width:360px){.world-map-world{padding:8px}.world-map-path{gap:6px}.world-map-path .level-choice{min-height:49px}.world-map-details strong{font-size:9px}}
 
+/* Royal Boss Levels & Treasure Chest rewards */
+.boss-level-badge{margin:5px 0 9px;padding:10px 12px;border:1px solid #f8d77c;border-radius:14px;background:linear-gradient(120deg,#fff1b8,#f6c76b 48%,#ffe7a1);color:#70410b;font-size:11px;font-weight:1000;letter-spacing:.35px;text-shadow:0 1px #fff;box-shadow:0 4px 0 #bd8734,0 8px 15px #6a431c22;animation:bossGlow 1.8s ease-in-out infinite alternate}
+.boss-level-node{background:linear-gradient(145deg,#fff0ae,#e5a93e)!important;color:#70410b!important;border:2px solid #fff1a9!important;box-shadow:0 4px 0 #a76d20,0 0 12px #ffc94c88!important}
+.boss-level-node .level-number{font-size:12px}
+.boss-victory-note{display:block;margin:8px 0;padding:9px;border-radius:12px;background:linear-gradient(100deg,#fff0b3,#f7c95d);color:#70410b;font-size:12px;font-weight:1000;box-shadow:0 3px 0 #bd8734}
+@keyframes bossGlow{from{filter:brightness(1)}to{filter:brightness(1.09);box-shadow:0 4px 0 #bd8734,0 0 18px #ffc94c77}}
 </style></head>
 <body><main>
 <div class="top"><div class="brand">🍓 Fruit Pop</div><div style="display:flex;gap:6px"><button class="pill" id="music">🎵 Music ON</button><button class="pill" id="sound">🔊 Sound ON</button></div></div>
 <h1>Sweet Match by Rahi Games 🍊</h1><p class="sub">Match fruits, earn points and coins, and unlock new levels!</p>
 <div class="stats"><div class="stat"><small>⭐ LEVEL</small><strong id="level">1</strong></div><div class="stat"><small>🏆 SCORE</small><strong id="score">0</strong></div><div class="stat"><small>👣 MOVES</small><strong id="moves">25</strong></div></div>
-<div class="goal-line"><span>🎯 LEVEL GOAL</span><strong id="goalText">0 / 350</strong></div><div class="progress" role="progressbar" aria-label="Level goal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="goalProgress"><div class="bar" id="bar"></div></div><div class="goal-remaining" id="goalRemaining">350 points to win!</div><div class="star-goal" aria-live="polite"><div class="star-goal-top"><span>⭐ 3-STAR CHALLENGE</span><strong id="starPreview">★★★</strong></div><div class="star-goal-note" id="starHint">Keep 12 or more moves to earn all 3 stars!</div></div><section class="star-collection" aria-label="Total star collection"><div class="star-collection-head"><span>👑 STAR COLLECTION</span><strong id="starTotal">0 / 300</strong></div><div class="star-collection-track"><div class="star-collection-fill" id="starCollectionFill"></div></div><div class="star-collection-foot"><span id="starCollectionNote">Earn stars across 100 levels!</span><span>300 ⭐</span></div><div class="star-milestone-next" id="starMilestoneNext">Next reward: 10 ⭐ → +100 coins</div></section><div><span class="coins">🪙 Coins: <span id="coins">0</span></span><span class="reward-chip" id="specialInfo">⚡ Super Fruits: 0</span></div>
+<div class="goal-line"><span>🎯 LEVEL GOAL</span><strong id="goalText">0 / 350</strong></div><div id="bossLevelBadge" class="boss-level-badge" style="display:none"></div><div class="progress" role="progressbar" aria-label="Level goal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="goalProgress"><div class="bar" id="bar"></div></div><div class="goal-remaining" id="goalRemaining">350 points to win!</div><div class="star-goal" aria-live="polite"><div class="star-goal-top"><span>⭐ 3-STAR CHALLENGE</span><strong id="starPreview">★★★</strong></div><div class="star-goal-note" id="starHint">Keep 12 or more moves to earn all 3 stars!</div></div><section class="star-collection" aria-label="Total star collection"><div class="star-collection-head"><span>👑 STAR COLLECTION</span><strong id="starTotal">0 / 300</strong></div><div class="star-collection-track"><div class="star-collection-fill" id="starCollectionFill"></div></div><div class="star-collection-foot"><span id="starCollectionNote">Earn stars across 100 levels!</span><span>300 ⭐</span></div><div class="star-milestone-next" id="starMilestoneNext">Next reward: 10 ⭐ → +100 coins</div></section><div><span class="coins">🪙 Coins: <span id="coins">0</span></span><span class="reward-chip" id="specialInfo">⚡ Super Fruits: 0</span></div>
 <div class="combo-panel"><div class="combo-head"><span>🔥 CASCADE COMBO</span><strong id="comboText">Ready to chain!</strong></div><div class="combo-track"><div class="combo-fill" id="comboFill"></div></div><div class="combo-foot"><span id="bestComboText">🏅 Best: 0x</span><span>2x+ earns bonus coins</span></div></div>
 
  <div class="daily-challenge"><div class="daily-challenge-head"><span>🌟 DAILY CHALLENGE</span><strong id="dailyChallengeCount">0 / 30 fruits</strong></div><p>Clear 30 fruits today and earn 50 bonus coins!</p><div class="daily-challenge-track"><div class="daily-challenge-fill" id="dailyChallengeFill"></div></div><div class="daily-challenge-note" id="dailyChallengeNote">Your daily quest is ready. Let’s play!</div></div>
@@ -612,7 +618,7 @@ body{background-color:#ffe8f0;background-image:radial-gradient(ellipse at 8% 4%,
     <p class="welcome-foot">SWEET MATCH • RAHI GAMES</p>
   </section>
 </div>
-<div class="modal" id="modal"><div class="dialog"><div class="victory-confetti" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="victory-hero"><span class="victory-orbit left">🌟</span><span class="victory-trophy">🏆</span><span class="victory-orbit right">💎</span></div><div class="victory-kicker">RAHI GAMES • VICTORY</div><h2 id="modalTitle">Great job!</h2><p id="modalText">You are ready for the next level!</p><div class="victory-star-rating"><div class="victory-stars" id="victoryStars" aria-label="Three star rating">☆☆☆</div><small class="victory-stars-note" id="victoryStarsNote">LEVEL RATING</small></div><div class="victory-summary"><div><small>LEVEL</small><strong id="victoryLevel">1</strong></div><div><small>FINAL SCORE</small><strong id="victoryScore">0</strong></div><div><small>COINS</small><strong id="victoryWallet">0</strong></div></div><div class="reward-stage" id="rewardStage"><div class="reward-fruits">🍓 🍊 🍇</div><strong class="reward-coins" id="victoryReward">🪙 +10 BONUS COINS</strong><div class="reward-coins-rain" aria-hidden="true"><span>🪙</span><span>🪙</span><span>🪙</span><span>🪙</span><span>🪙</span></div><p class="reward-note">A sweet victory is yours!</p></div><button class="primary" id="next">Next Level ➜</button><button class="secondary" id="close">Close</button></div></div>
+<div class="modal" id="modal"><div class="dialog"><div class="victory-confetti" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="victory-hero"><span class="victory-orbit left">🌟</span><span class="victory-trophy">🏆</span><span class="victory-orbit right">💎</span></div><div class="victory-kicker">RAHI GAMES • VICTORY</div><h2 id="modalTitle">Great job!</h2><p id="modalText">You are ready for the next level!</p><div class="victory-star-rating"><div class="victory-stars" id="victoryStars" aria-label="Three star rating">☆☆☆</div><small class="victory-stars-note" id="victoryStarsNote">LEVEL RATING</small></div><div class="victory-summary"><div><small>LEVEL</small><strong id="victoryLevel">1</strong></div><div><small>FINAL SCORE</small><strong id="victoryScore">0</strong></div><div><small>COINS</small><strong id="victoryWallet">0</strong></div></div><div class="reward-stage" id="rewardStage"><div class="reward-fruits">🍓 🍊 🍇</div><strong class="reward-coins" id="victoryReward">🪙 +10 BONUS COINS</strong><strong id="bossVictoryNote" class="boss-victory-note" style="display:none"></strong><div class="reward-coins-rain" aria-hidden="true"><span>🪙</span><span>🪙</span><span>🪙</span><span>🪙</span><span>🪙</span></div><p class="reward-note">A sweet victory is yours!</p></div><button class="primary" id="next">Next Level ➜</button><button class="secondary" id="close">Close</button></div></div>
 <script>
 const fruits=['🍓','🍊','🍇','🍉','🍍','🍒','🥝'],N=8;
 let board=[],specials=[],swipeStart=null,score=0,moves=25,level=1,coins=0,ctx=null;
@@ -620,8 +626,11 @@ let soundOn=true,musicOn=true,musicTimer=null,musicStep=0,finished=false,comboCh
 let dailyChallenge={date:'',progress:0,claimed:false};
 let highScore=0,highestLevel=1,levelStars={},claimedStarMilestones=[];
 let playerXP=0,playerLevel=1;let xpAwarded=false,trophyUnlocks=[];
+let claimedBossChests=[];
+const isBossLevel=()=>level%10===0;
+const bossChestReward=()=>100+Math.floor((level-1)/10)*25;
 const starMilestones=[{stars:10,coins:100},{stars:25,coins:150},{stars:50,coins:250},{stars:100,coins:400},{stars:150,coins:600},{stars:200,coins:800},{stars:250,coins:1000},{stars:300,coins:1500}];
-const el=id=>document.getElementById(id),target=()=>350+(level-1)*150;
+const el=id=>document.getElementById(id),target=()=>350+(level-1)*150+(isBossLevel()?250:0);
 
 function ensureAudio(){
   try{
@@ -910,6 +919,10 @@ function recordLeaderboardRun(stars){
 function showVictoryCelebration(){
   const modal=el('modal');
   const earnedStars=moves>=12?3:moves>=6?2:1;
+  let chestBonus=0;
+  if(isBossLevel()&&!claimedBossChests.includes(level)){
+    chestBonus=bossChestReward();claimedBossChests.push(level);coins+=chestBonus;
+  }
   const xpReward=awardPlayerXP(earnedStars);
   levelStars[level]=Math.max(levelStars[level]||0,earnedStars);
   recordLeaderboardRun(earnedStars);
@@ -929,7 +942,9 @@ function showVictoryCelebration(){
   el('victoryLevel').textContent=String(level);
   el('victoryScore').textContent=score.toLocaleString();
   el('victoryWallet').textContent=coins.toLocaleString();
-  el('victoryReward').textContent='🪙 +10 BONUS COINS'+(xpReward.bonusCoins?' • +'+xpReward.bonusCoins+' LEVEL-UP COINS':'')+(xpReward.milestoneCoins?' • 🎁 MILESTONE +'+xpReward.milestoneCoins+' COINS':'');
+  el('victoryReward').textContent='🪙 +10 BONUS COINS'+(chestBonus?' • 👑 TREASURE CHEST +'+chestBonus:'')+(xpReward.bonusCoins?' • +'+xpReward.bonusCoins+' LEVEL-UP COINS':'')+(xpReward.milestoneCoins?' • 🎁 MILESTONE +'+xpReward.milestoneCoins+' COINS':'');
+  const bossNote=el('bossVictoryNote');
+  if(bossNote){bossNote.textContent=chestBonus?'👑 BOSS DEFEATED! TREASURE CHEST OPENED!':'🏆 BOSS LEVEL CLEARED!';bossNote.style.display=isBossLevel()?'block':'none';}
   let xpLine=el('victoryXPReward');
   if(!xpLine){xpLine=document.createElement('strong');xpLine.id='victoryXPReward';xpLine.className='xp-reward-line';el('rewardStage').insertBefore(xpLine,el('rewardStage').querySelector('.reward-coins-rain'));}
   xpLine.textContent='✨ +'+xpReward.gained+' XP'+(xpReward.levelsGained?' • PLAYER LEVEL UP! 🎉':'')+(xpReward.milestones.length?' • 🏅 LEVEL '+xpReward.milestones.map(item=>item.level).join(', ')+' MILESTONE!':'');
@@ -1111,7 +1126,7 @@ function addDailyProgress(count){
 function saveGame(){
   try{
     localStorage.setItem('fruitPopSaveV1',JSON.stringify({
-      board,specials,score,moves,level,coins,finished,soundOn,musicOn,comboChain,bestCombo,unlockedBadges,highScore,highestLevel,levelStars,claimedStarMilestones,playerXP,playerLevel,xpAwarded,trophyUnlocks
+      board,specials,score,moves,level,coins,finished,soundOn,musicOn,comboChain,bestCombo,unlockedBadges,highScore,highestLevel,levelStars,claimedStarMilestones,playerXP,playerLevel,xpAwarded,trophyUnlocks,claimedBossChests
     }));
   }catch(e){}
 }
@@ -1133,6 +1148,7 @@ function loadGame(){
     playerLevel=Number.isFinite(data.playerLevel)?Math.max(1,Math.floor(data.playerLevel)):Math.floor(playerXP/250)+1;
     xpAwarded=!!data.xpAwarded;
     trophyUnlocks=Array.isArray(data.trophyUnlocks)?data.trophyUnlocks.filter(x=>['rising-star','star-collector','perfect-royal','combo-legend','xp-master','star-legend'].includes(x)):[];
+    claimedBossChests=Array.isArray(data.claimedBossChests)?data.claimedBossChests.filter(n=>Number.isInteger(n)&&n>=10&&n<=100&&n%10===0):[];
     finished=!!data.finished;soundOn=data.soundOn!==false;musicOn=data.musicOn!==false;
     comboChain=Number.isFinite(data.comboChain)?Math.max(0,data.comboChain):0;
     bestCombo=Number.isFinite(data.bestCombo)?Math.max(0,data.bestCombo):0;
@@ -1276,6 +1292,7 @@ function update(){
   el('level').textContent=level;el('score').textContent=score;
   el('moves').textContent=moves;el('coins').textContent=coins;
   const goal=target(),progress=Math.min(100,score/goal*100),remaining=Math.max(0,goal-score);
+  const bossBadge=el('bossLevelBadge');if(bossBadge){bossBadge.style.display=isBossLevel()?'block':'none';bossBadge.textContent='👑 BOSS LEVEL '+level+' • TREASURE CHEST: +'+bossChestReward()+' COINS';}
   el('bar').style.width=progress+'%';
   el('goalText').textContent=score.toLocaleString()+' / '+goal.toLocaleString();
   el('goalRemaining').textContent=remaining===0?'🏆 Goal reached!':remaining.toLocaleString()+' points to win!';
@@ -1686,7 +1703,8 @@ function showLevelChoices(){
       b.className='level-choice'+(n===level?' current':'')+(!isUnlocked?' locked':'');
       b.disabled=!isUnlocked;
       const number=document.createElement('span');number.className='level-number';
-      number.textContent=isUnlocked?String(n):'🔒';
+      number.textContent=isUnlocked?(n%10===0?'👑 '+n:String(n)):'🔒';
+      if(n%10===0)b.classList.add('boss-level-node');
       const stars=document.createElement('span');stars.className='level-stars'+(bestStars?'':' unrated');
       stars.textContent=isUnlocked?'★'.repeat(bestStars)+'☆'.repeat(3-bestStars):'LOCKED';
       b.append(number,stars);
