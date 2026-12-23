@@ -1,13 +1,13 @@
 {
-  "name": "Fruit Pop — Sweet Match by Rahi Games",
+  "name": "Fruit Pop — Royal Edition by Rahi Games",
   "short_name": "Fruit Pop",
-  "description": "A sweet and colorful fruit matching game.",
+  "description": "A royal fruit-matching adventure. Match fruits, conquer ten worlds, defeat bosses and earn three stars. Play online or offline.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#fff0f5",
-  "theme_color": "#fff0f5",
+  "background_color": "#210817",
+  "theme_color": "#4a0b25",
   "icons": [
     {
       "src": "./icon.svg",
@@ -16,4 +16,4 @@
       "purpose": "any maskable"
     }
   ]
-}
+}\n
