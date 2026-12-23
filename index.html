@@ -137,6 +137,29 @@
   .stat,.stat:before{animation:none;transition:none}
 }
 
+
+/* Premium welcome and level selection screens */
+.welcome-screen{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 20% 12%,#fff 0 5%,transparent 28%),linear-gradient(145deg,#ffb6cd 0%,#ffe7b8 52%,#bcebd9 100%);overflow:auto}
+.welcome-card{position:relative;width:min(100%,410px);padding:30px 22px 25px;text-align:center;border:2px solid #ffffffd9;border-radius:32px;background:linear-gradient(155deg,#ffffffed,#fff6fbeb);box-shadow:0 22px 60px #7a315344,inset 0 2px 0 #fff;overflow:hidden}
+.welcome-card:before{content:"";position:absolute;width:230px;height:230px;top:-150px;right:-90px;border-radius:50%;background:#ffd0e2;opacity:.55}
+.welcome-logo{font-size:clamp(62px,18vw,86px);line-height:1.2;filter:drop-shadow(0 9px 7px #a53b6944);animation:logoFloat 2.8s ease-in-out infinite}
+.welcome-title{position:relative;margin:4px 0 0;font-size:clamp(34px,10vw,45px);font-weight:1000;letter-spacing:-1.5px;color:#d52d75;text-shadow:0 2px #fff,0 5px 0 #f4c3d6}
+.welcome-tag{margin:7px 0 18px;color:#87546a;font-size:14px;font-weight:700}
+.welcome-fruits{font-size:27px;letter-spacing:5px;margin:12px 0 19px;filter:drop-shadow(0 4px 3px #75445a33)}
+.welcome-play{width:100%;max-width:270px;padding:15px 24px;font-size:18px;border-radius:17px;box-shadow:0 6px 0 #a91f59,0 12px 20px #d9367a33}
+.welcome-level{display:block;margin:16px auto 0;border:0;background:transparent;color:#a72b63;font-weight:900;text-decoration:underline;text-underline-offset:4px;padding:9px 14px}
+.welcome-foot{margin:18px 0 0;color:#a4778b;font-size:11px;font-weight:750}
+.level-panel{display:none;margin:16px 0 0;padding:14px;border-radius:19px;background:#fff0f6;border:1px solid #f6c9dc}
+.level-panel.show{display:block}
+.level-panel strong{display:block;margin-bottom:10px;color:#a72b63}
+.level-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.level-choice{border:0;border-radius:12px;padding:11px 3px;background:linear-gradient(145deg,#fff,#f8dce9);color:#a72b63;font-weight:950;box-shadow:0 3px 0 #e6b6cb}
+.level-choice.current{background:linear-gradient(145deg,#ff80aa,#dc3478);color:white;box-shadow:0 3px 0 #a91f59}
+.level-choice:disabled{opacity:.35;filter:grayscale(1)}
+.level-back{margin-top:12px;border:0;background:transparent;color:#8d5870;font-weight:800;padding:7px}
+@keyframes logoFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){.welcome-logo{animation:none}}
+
 </style></head>
 <body><main>
 <div class="top"><div class="brand">🍓 Fruit Pop</div><div style="display:flex;gap:6px"><button class="pill" id="music">🎵 Music ON</button><button class="pill" id="sound">🔊 Sound ON</button></div></div>
@@ -146,6 +169,22 @@
 <div id="board" aria-label="Fruit matching game"></div><div class="message" id="message">Swipe a fruit toward an adjacent fruit 🍇</div>
 <div class="actions"><button class="secondary" id="hint">💡 Hint</button><button class="primary" id="restart">↻ New Game</button></div>
 <p class="hint">Match 3 fruits to score. Match 4 to create a rocket, match 5 for a rainbow 🌈, and combine special fruits to clear the whole board!</p><footer>Made with sweetness ♥ Rahi Games</footer></main>
+<div class="welcome-screen" id="welcomeScreen">
+  <section class="welcome-card" aria-label="Fruit Pop welcome screen">
+    <div class="welcome-logo">🍓🍊</div>
+    <div class="welcome-title">Fruit Pop</div>
+    <p class="welcome-tag">A juicy little match adventure!</p>
+    <div class="welcome-fruits">🍇 🍉 🍍 🍒 🥝</div>
+    <button class="primary welcome-play" id="welcomePlay">▶ PLAY NOW</button>
+    <button class="welcome-level" id="openLevels">🏆 Choose Level</button>
+    <div class="level-panel" id="levelPanel">
+      <strong>Select an unlocked level</strong>
+      <div class="level-grid" id="levelGrid"></div>
+      <button class="level-back" id="levelBack">← Back</button>
+    </div>
+    <p class="welcome-foot">SWEET MATCH • RAHI GAMES</p>
+  </section>
+</div>
 <div class="modal" id="modal"><div class="dialog"><div style="font-size:42px">🎉🍓🏆</div><h2 id="modalTitle">Great job!</h2><p id="modalText">You are ready for the next level!</p><button class="primary" id="next">Next Level ➜</button><button class="secondary" id="close">Close</button></div></div>
 <script>
 const fruits=['🍓','🍊','🍇','🍉','🍍','🍒','🥝'],N=8;
@@ -580,7 +619,36 @@ el('next').onclick=()=>{
   render();update();
 };
 el('close').onclick=()=>el('modal').classList.remove('show');
+
+function showLevelChoices(){
+  const grid=el('levelGrid');grid.innerHTML='';
+  const unlocked=Math.max(1,Math.min(level,40));
+  for(let n=1;n<=unlocked;n++){
+    const b=document.createElement('button');
+    b.className='level-choice'+(n===level?' current':'');
+    b.textContent=n===level?'★ '+n:String(n);
+    b.setAttribute('aria-label','Start level '+n);
+    b.onclick=()=>{
+      level=n;score=0;moves=25;finished=false;makeBoard();
+      let tries=0;while(!hasMove()&&tries++<20)makeBoard();
+      el('modal').classList.remove('show');
+      el('welcomeScreen').style.display='none';
+      el('message').textContent='Level '+level+' — ready, set, match! 🍓';
+      render();update();
+    };
+    grid.appendChild(b);
+  }
+  el('levelPanel').classList.add('show');
+}
+el('openLevels').onclick=showLevelChoices;
+el('levelBack').onclick=()=>el('levelPanel').classList.remove('show');
+el('welcomePlay').onclick=()=>{
+  el('welcomeScreen').style.display='none';
+  if(finished)el('modal').classList.add('show');
+  ensureAudio();if(musicOn)startMusic();
+};
 if(!loadGame())start();
+
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
