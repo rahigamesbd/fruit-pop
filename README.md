@@ -42,12 +42,21 @@ The official score/championship lists are moderation-based: new submissions are 
 
 The Supabase project also has Auth password-protection and anonymous-access advisories that should be reviewed in the Supabase dashboard before a public launch. Anonymous Auth is used for Guest IDs; policies must continue to scope each player's profile/save to their own authenticated user ID. Do not loosen row-level security to silence an advisory.
 
+## Public promotion readiness
+
+- Public game URL: https://rahigamesbd.github.io/fruit-pop/
+- Public privacy policy: https://rahigamesbd.github.io/fruit-pop/privacy.html
+- Public terms: https://rahigamesbd.github.io/fruit-pop/terms.html
+- Social sharing metadata (Open Graph and Twitter summary) is included in the game page.
+- Support and issue reporting: https://github.com/rahigamesbd/fruit-pop/issues
+
 ## Before store release
 
 - Test the deployed build on current iOS Safari and Android Chrome.
 - Verify Guest ID creation, sign-in, profile/save sync, score submission, tournament submission and room multiplayer using real test accounts.
 - Confirm offline play after the first successful online load.
-- Configure the app-store listing, privacy policy, support contact, age rating and required screenshots.
+- Confirm the public privacy policy accurately reflects all current data processing and add a monitored support email/contact if desired.
+- Configure the app-store listing, age rating and required screenshots.
 - Review Supabase Auth settings, RLS policies, Edge Function logs, abuse limits and moderation workflow.
 
 ## Project files
