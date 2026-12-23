@@ -2589,7 +2589,7 @@ function spinRoyalWheel(){
  button.disabled=true;button.textContent='🎡 SPINNING...';
  const prizeIndex=Math.floor(Math.random()*royalWheelPrizes.length);
  const prize=royalWheelPrizes[prizeIndex],segment=360/royalWheelPrizes.length;
- const targetAngle=360-(prizeIndex*segment+segment/2);
+ const targetAngle=360-prizeIndex*segment;
  royalWheelRotation+=360*6+((targetAngle-(royalWheelRotation%360)+360)%360);
  wheel.style.transform='rotate('+royalWheelRotation+'deg)';
  const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
