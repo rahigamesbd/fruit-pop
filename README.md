@@ -16,9 +16,16 @@ A mobile-friendly, installable match-3 fruit puzzle game with a royal palace the
 - Daily challenges, trophy room and Royal Tournament tiers.
 - Personal leaderboard saved on the device.
 - Guest and email account flows, player profiles and cloud game-save support.
-- Online score submissions and championship rankings through Supabase Edge Functions.\n- Secure Royal Reward Wallet with server-verified daily streak claims and an append-only reward ledger.
+- Online score submissions and championship rankings through Supabase Edge Functions.
+- Secure Royal Reward Wallet with server-verified daily streak claims and an append-only reward ledger.
 - Royal Match room multiplayer support.
 - Responsive mobile layout, installable PWA manifest and service-worker offline caching.
+
+## Rewarded ads readiness
+
+Fruit Pop is currently a static web/PWA game. For browser-based rewarded ads, use Google Ad Manager rewarded ads for web through Google Publisher Tag (GPT), not the native AdMob SDK. Before enabling ads, the publisher must own an approved Google Ad Manager account, create a rewarded web ad unit and line items, configure the rewarded-web SSV callback, and provide the network code and ad-unit path. The client must never award coins from a button click or client-only event; only a verified server callback may credit the wallet. Until those account-specific values and SSV configuration are supplied and tested, rewarded ads remain disabled. Native Android/iOS wrappers would use the respective AdMob SDKs separately.
+
+See ADS_SETUP.md for the release checklist.
 
 ## Run locally
 
