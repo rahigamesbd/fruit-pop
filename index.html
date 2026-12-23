@@ -709,7 +709,7 @@ function start(){
 el('restart').onclick=()=>{start();tone(500,.12,'triangle',.035)};
 el('hint').onclick=hint;
 el('dailyGift').onclick=()=>{
-  const today=new Date().toISOString().slice(0,10);
+  const now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
   let claimed='';
   try{claimed=localStorage.getItem('fruitPopDailyGift')||''}catch(e){}
   if(claimed===today){
