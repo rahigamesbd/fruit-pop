@@ -1111,7 +1111,7 @@ function updateGlobalRank(rows){
   }
   const index=rows.findIndex(entry=>(entry.nickname||'').trim().toLowerCase()===globalPlayerNickname.toLowerCase());
   if(badge)badge.textContent=index>=0?'🏆 RANK #'+(index+1):'🏆 OUTSIDE TOP 100';
-  if(champion)champion.textContent=index===0?(globalLeaderboardCountry==='WORLD'?'👑 WORLD CHAMPION':'👑 COUNTRY CHAMPION'):index===1?'🥈 ELITE RUNNER-UP':index===2?'🥉 TOP 3 CHAMPION':index>=3?'🌟 TOP 100 ELITE':'🚀 RISING PLAYER';
+  if(champion)champion.textContent=index===0?(globalLeaderboardCountry==='WORLD'?'👑 GLOBAL #1':'👑 COUNTRY #1'):index===1?'🥈 ELITE RUNNER-UP':index===2?'🥉 TOP 3 CHAMPION':index>=3?'🌟 TOP 100 ELITE':'🚀 RISING PLAYER';
 }
 async function submitGlobalScore(stars){
   if(!globalPlayerNickname){
