@@ -19,6 +19,17 @@
 .special-mark{position:absolute;right:1px;bottom:0px;width:23px;height:23px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ff6d9f,#d92f75);border:2px solid white;color:white;font-size:13px;font-weight:1000;line-height:1;box-shadow:0 2px 5px #6a294455}
 .cell.activating{animation:rocketFlash .42s ease-in-out}
 @keyframes rocketFlash{50%{transform:scale(1.22) rotate(9deg);filter:brightness(1.65) drop-shadow(0 0 12px #ffcf46)}}
+#board.power-burst{isolation:isolate}
+#board.power-burst:after{
+  content:attr(data-burst-label);position:absolute;z-index:5;inset:0;display:grid;place-items:center;
+  border-radius:22px;pointer-events:none;text-align:center;font-size:clamp(27px,8vw,48px);font-weight:1000;
+  color:white;text-shadow:0 3px 0 #6b3278,0 7px 18px #3a174dcc;
+  background:radial-gradient(circle,#ffffffa8 0%,#ffe78b55 30%,transparent 72%);
+  animation:powerBurst .72s cubic-bezier(.16,.8,.3,1) both;
+}
+#board[data-burst="rainbow"].power-burst:after{background:radial-gradient(circle,#fff8 0%,#ff9edb99 22%,#9b8bff55 48%,transparent 74%);filter:saturate(1.4)}
+#board[data-burst="bomb"].power-burst:after{background:radial-gradient(circle,#fff9 0%,#ff9b4dcc 28%,#ff477755 52%,transparent 76%)}
+@keyframes powerBurst{0%{opacity:0;transform:scale(.35)}28%{opacity:1;transform:scale(1.08)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.18)}}
 .reward-chip{display:inline-block;margin:0 0 8px 5px;padding:7px 11px;border-radius:99px;background:#fff1c9;color:#8d5710;font-size:12px;font-weight:900}
 
 
@@ -269,6 +280,31 @@ function playMatchSound(fruit,count){
   if(count>=4){setTimeout(()=>tone(note*2,.22,'triangle',.045),115)}
 }
 
+function playPowerSound(kind){
+  if(!soundOn)return;
+  const a=ensureAudio();if(!a)return;
+  const now=a.currentTime;
+  if(kind==='rainbow'){
+    [523.25,659.25,783.99,1046.5,1318.51,1567.98].forEach((n,i)=>guitarPluck(n,now+i*.055,.052));
+    setTimeout(()=>tone(1760,.28,'triangle',.06),260);
+  }else if(kind==='bomb'){
+    tone(92,.42,'sawtooth',.085);
+    setTimeout(()=>tone(185,.28,'square',.055),65);
+    setTimeout(()=>tone(740,.2,'triangle',.045),130);
+  }else{
+    [392,523.25,659.25].forEach((n,i)=>guitarPluck(n,now+i*.045,.045));
+  }
+}
+function triggerPowerBurst(kind){
+  const boardEl=el('board');
+  const labels={rainbow:'🌈 RAINBOW BLAST!',bomb:'💥 SUPER BOMB!',row:'🚀 ROCKET BLAST!',col:'🚀 ROCKET BLAST!'};
+  boardEl.dataset.burst=kind;
+  boardEl.dataset.burstLabel=labels[kind]||'✨ POWER UP!';
+  boardEl.classList.remove('power-burst');
+  void boardEl.offsetWidth;
+  boardEl.classList.add('power-burst');
+  setTimeout(()=>boardEl.classList.remove('power-burst'),760);
+}
 function playRewardSound(){
   if(!soundOn)return;
   const a=ensureAudio();if(!a)return;
@@ -454,11 +490,11 @@ function resolve(forceSpecials=[],preferredIndex=null,combo=false){
     matched.forEach(i=>{if(specials[i])pending.push(i)});
     forced.forEach(i=>{if(i>=0&&i<N*N&&specials[i])pending.push(i)});
     forced=[];
-    const activated=new Set(),blast=new Set();
+    const activated=new Set(),blast=new Set(),activatedKinds=new Set();
     while(pending.length){
       const idx=pending.shift();
       if(activated.has(idx)||!specials[idx])continue;
-      activated.add(idx);
+      activated.add(idx);activatedKinds.add(specials[idx]);
       if(specials[idx]==='row'){
         const r=Math.floor(idx/N);for(let c=0;c<N;c++)blast.add(r*N+c);
       }else if(specials[idx]==='col'){
@@ -494,7 +530,11 @@ function resolve(forceSpecials=[],preferredIndex=null,combo=false){
     const fruitCounts=new Map();
     groups.forEach(g=>fruitCounts.set(g.fruit,Math.max(fruitCounts.get(g.fruit)||0,g.indices.length)));
     fruitCounts.forEach((count,fruit)=>playMatchSound(fruit,count));
-    if(activated.size)playRewardSound();
+    if(activated.size){
+      const powerKind=activatedKinds.has('rainbow')?'rainbow':
+        activatedKinds.has('bomb')?'bomb':'rocket';
+      playPowerSound(powerKind);triggerPowerBurst(powerKind);
+    }
 
     clearSet.forEach(i=>{board[i]=null;specials[i]=null});
     const removed=clearSet.size;
