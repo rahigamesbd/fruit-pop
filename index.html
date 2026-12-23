@@ -681,6 +681,17 @@ main>*{position:relative;z-index:1}
   text-shadow:none;
 }
 @media(max-width:390px){.brand{font-size:clamp(23px,6.5vw,28px);letter-spacing:-.9px}.top{gap:5px}.pill{padding:8px 9px;font-size:11px}}
+/* Animated 3D Fruit Pop lettering and friendly royal bird mascot */
+.brand{display:flex;align-items:center;justify-content:flex-start;gap:clamp(3px,1.2vw,8px);flex:1;min-width:0;white-space:nowrap;text-align:left}
+.brand-fruit{display:inline-block;font-size:clamp(23px,6vw,32px);line-height:1;filter:drop-shadow(0 3px 2px #16050b99);animation:fruitLogoBob 2.2s ease-in-out infinite}
+.brand-words{display:inline-block;font-size:clamp(27px,7vw,39px);line-height:1.12;font-weight:1000;letter-spacing:-1.25px;color:#fff0b8;background:linear-gradient(180deg,#fffde8 0%,#ffe9a5 22%,#f4c65d 48%,#c17b28 72%,#fff0b0 100%);background-size:100% 220%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 0 #8a4818) drop-shadow(0 4px 0 #4a1b17) drop-shadow(0 7px 6px #08020bcc) drop-shadow(0 0 11px #f5d27b99);animation:royalTitleFloat 2.8s ease-in-out infinite,royalTitleGleam 4.5s linear infinite;transform-origin:50% 70%}
+.fruit-mascot{display:inline-block;flex:0 0 auto;font-size:clamp(30px,8vw,43px);line-height:1;margin-left:1px;filter:drop-shadow(0 4px 2px #16050b99);transform-origin:50% 85%;animation:royalBirdBounce 1.8s ease-in-out infinite}
+@keyframes royalTitleFloat{0%,100%{transform:perspective(420px) rotateX(7deg) translateY(0) scale(1)}50%{transform:perspective(420px) rotateX(-5deg) translateY(-3px) scale(1.035)}}
+@keyframes royalTitleGleam{0%,72%,100%{background-position:0% 0%;filter:drop-shadow(0 2px 0 #8a4818) drop-shadow(0 4px 0 #4a1b17) drop-shadow(0 7px 6px #08020bcc) drop-shadow(0 0 8px #f5d27b66)}84%{background-position:0% 100%;filter:drop-shadow(0 2px 0 #8a4818) drop-shadow(0 4px 0 #4a1b17) drop-shadow(0 7px 6px #08020bcc) drop-shadow(0 0 15px #fff0b8)}}
+@keyframes royalBirdBounce{0%,100%{transform:translateY(0) rotate(-7deg) scale(1)}28%{transform:translateY(-6px) rotate(7deg) scale(1.06)}52%{transform:translateY(-2px) rotate(-3deg) scale(1.02)}72%{transform:translateY(-5px) rotate(5deg)}}
+@keyframes fruitLogoBob{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-4px) rotate(5deg)}}
+@media(max-width:390px){.brand{gap:3px}.brand-words{font-size:clamp(23px,6.2vw,29px);letter-spacing:-.9px}.brand-fruit{font-size:23px}.fruit-mascot{font-size:29px}.top{gap:5px}.pill{padding:8px 9px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){.brand-words,.fruit-mascot,.brand-fruit{animation:none}}
 
 h1,.sub,.hint,.welcome-tag,.welcome-foot{color:#f2d8bd}
 .pill,.secondary,.stat,.dialog,.level-panel{
@@ -727,7 +738,7 @@ button:focus-visible{outline:3px solid #ffe59b;outline-offset:3px}
 </style></head>
 <body><main>
 <div id="connectionStatus" role="status" aria-live="polite" style="margin:0 0 10px;padding:8px 12px;border:1px solid #d8c18a;border-radius:999px;background:#fff8e8;color:#6b4b25;font-size:10px;font-weight:950;letter-spacing:.35px">🌐 ONLINE MODE • CLOUD FEATURES AVAILABLE</div>
-<div class="top"><div class="brand">🍓 Fruit Pop</div><div style="display:flex;gap:6px"><button class="pill" id="music">🎵 Music ON</button><button class="pill" id="sound">🔊 Sound ON</button></div></div>
+<div class="top"><div class="brand"><span class="brand-fruit" aria-hidden="true">🍓</span><span class="brand-words">Fruit Pop</span><span class="fruit-mascot" role="img" aria-label="Cute royal parrot cartoon">🦜</span></div><div style="display:flex;gap:6px"><button class="pill" id="music">🎵 Music ON</button><button class="pill" id="sound">🔊 Sound ON</button></div></div>
 <h1>Sweet Match by Rahi Games 🍊</h1><p class="sub">Match fruits, earn points and coins, and unlock new levels!</p>
 <div class="stats"><div class="stat"><small>⭐ LEVEL</small><strong id="level">1</strong></div><div class="stat"><small>🏆 SCORE</small><strong id="score">0</strong></div><div class="stat"><small>👣 MOVES</small><strong id="moves">25</strong></div></div>
 <div class="goal-line"><span>🎯 LEVEL GOAL</span><strong id="goalText">0 / 350</strong></div><div id="bossLevelBadge" class="boss-level-badge" style="display:none"></div>
