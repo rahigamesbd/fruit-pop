@@ -384,6 +384,22 @@ main{width:min(100%,490px);text-align:center;position:relative;padding:12px 10px
 @media(max-width:360px){.daily-login{padding:10px}.daily-login-days{gap:3px}.daily-login-day{padding:6px 0}.daily-login-day span{font-size:14px}.daily-login-day b{font-size:10px}.daily-login-day small{font-size:6px}}
 @media(prefers-reduced-motion:reduce){.daily-login-claim{transition:none}}
 
+/* Royal daily fortune wheel */
+.royal-wheel-card{margin:12px 0;padding:14px;border:1px solid #e8c77b;border-radius:21px;background:radial-gradient(circle at 50% 35%,#fff7d6 0,transparent 45%),linear-gradient(145deg,#fffaf0,#fff0f5);box-shadow:0 5px 0 #d8b66b55,0 10px 22px #28162b18;text-align:center}
+.royal-wheel-heading{display:flex;justify-content:space-between;align-items:center;gap:6px;color:#98601c;font-size:12px;font-weight:1000}
+.royal-wheel-heading span{padding:4px 7px;border-radius:20px;background:#ffedbd;color:#a36b1b;font-size:8px;white-space:nowrap}
+.royal-wheel-card>p{margin:6px 0 8px;color:#936d7c;font-size:10px;font-weight:750}
+.royal-wheel-stage{position:relative;width:194px;height:194px;margin:12px auto 10px;display:grid;place-items:center}
+.royal-wheel{position:relative;width:176px;height:176px;border:7px solid #d9a83f;border-radius:50%;background:conic-gradient(from -22.5deg,#f5c85c 0deg 45deg,#e77c9c 45deg 90deg,#8e78ce 90deg 135deg,#62b9ad 135deg 180deg,#f5c85c 180deg 225deg,#e77c9c 225deg 270deg,#8e78ce 270deg 315deg,#62b9ad 315deg 360deg);box-shadow:0 0 0 4px #fff1c7,0 7px 15px #6e4a272c;transition:transform 4s cubic-bezier(.12,.72,.12,1);will-change:transform}
+.wheel-label{position:absolute;left:50%;top:50%;width:30px;margin-left:-15px;margin-top:-9px;color:#fff;font-size:12px;font-weight:1000;text-shadow:0 1px 3px #4b345a;transform:rotate(var(--a)) translateY(-64px) rotate(calc(-1 * var(--a)));pointer-events:none}
+.w1{--a:0deg}.w2{--a:45deg}.w3{--a:90deg}.w4{--a:135deg}.w5{--a:180deg}.w6{--a:225deg}.w7{--a:270deg}.w8{--a:315deg}
+.royal-wheel-pointer{position:absolute;z-index:3;top:-5px;left:50%;transform:translateX(-50%);color:#a34d3d;font-size:27px;line-height:1;text-shadow:0 2px 2px #fff}
+.royal-wheel-hub{position:absolute;z-index:2;display:grid;place-items:center;width:43px;height:43px;border:4px solid #fff2c6;border-radius:50%;background:linear-gradient(145deg,#ffe48b,#c98724);box-shadow:0 3px 7px #67451b55;font-size:21px}
+.royal-wheel-spin{width:100%;padding:11px;border:0;border-radius:13px;background:linear-gradient(135deg,#e8b94e,#bd7620);color:white;font:inherit;font-size:12px;font-weight:1000;box-shadow:0 4px 0 #895616}
+.royal-wheel-spin:disabled{background:linear-gradient(135deg,#9ccda8,#62a978);box-shadow:0 4px 0 #49845a;opacity:1}
+.royal-wheel-result{min-height:18px;margin-top:9px;color:#94601e;font-size:11px;font-weight:950}
+@media(max-width:360px){.royal-wheel-stage{transform:scale(.92);margin-top:4px;margin-bottom:2px}}
+@media(prefers-reduced-motion:reduce){.royal-wheel{transition:none}}
 /* Player Hall of Fame */
 .hall-of-fame{margin:12px 0;padding:13px;border:1px solid #fff;border-radius:20px;background:linear-gradient(145deg,#edf8ff,#fff 52%,#f4edff);box-shadow:0 5px 0 #c9dce9,0 10px 20px #456b8b18;text-align:left}
 .hall-title{display:flex;justify-content:space-between;align-items:center;color:#426b91;font-size:13px;font-weight:1000}
@@ -786,6 +802,18 @@ button:focus-visible{outline:3px solid #ffe59b;outline-offset:3px}
   </div>
   <button class="daily-login-claim" id="dailyLoginClaim" type="button">🎁 CLAIM TODAY'S GIFT</button>
   <small class="daily-login-foot">Your 7-day reward streak repeats. Saved on this device.</small>
+ </section>
+ <section class="royal-wheel-card" aria-label="Royal fortune wheel">
+  <div class="royal-wheel-heading"><strong>🎡 ROYAL FORTUNE WHEEL</strong><span>FREE DAILY SPIN</span></div>
+  <p>Spin once a day and win bonus coins for your royal journey!</p>
+  <div class="royal-wheel-stage">
+   <div class="royal-wheel-pointer" aria-hidden="true">▼</div>
+   <div class="royal-wheel" id="royalWheel" role="img" aria-label="Prize wheel with coin rewards">
+    <span class="wheel-label w1">20</span><span class="wheel-label w2">30</span><span class="wheel-label w3">40</span><span class="wheel-label w4">50</span><span class="wheel-label w5">75</span><span class="wheel-label w6">100</span><span class="wheel-label w7">150</span><span class="wheel-label w8">200</span>
+   </div><div class="royal-wheel-hub">👑</div>
+  </div>
+  <button class="royal-wheel-spin" id="royalWheelSpin" type="button">✨ SPIN THE WHEEL</button>
+  <div class="royal-wheel-result" id="royalWheelResult" aria-live="polite">Your royal prize is waiting!</div>
  </section>
  <div class="shop">
   <div class="shop-title"><span>🛍️ BOOSTER SHOP</span><span>Spend your coins</span></div>
@@ -2540,6 +2568,41 @@ function claimRoyalLogin(){
 }
 el('dailyLoginClaim')?.addEventListener('click',claimRoyalLogin);
 loadRoyalLogin();
+
+/* ROYAL FORTUNE WHEEL — one free coin prize per local calendar day. */
+const royalWheelKey='fruitPopRoyalWheelV1';
+const royalWheelPrizes=[20,30,40,50,75,100,150,200];
+let royalWheelLastSpin='';
+let royalWheelRotation=0;
+function loadRoyalWheel(){
+ try{royalWheelLastSpin=localStorage.getItem(royalWheelKey)||''}catch(e){}
+ const button=el('royalWheelSpin'),result=el('royalWheelResult');
+ if(royalWheelLastSpin===royalLoginDate()){
+  if(button){button.disabled=true;button.textContent='✓ DAILY SPIN USED'}
+  if(result)result.textContent='👑 Your daily spin is complete. Come back tomorrow!';
+ }
+}
+function spinRoyalWheel(){
+ if(royalWheelLastSpin===royalLoginDate())return;
+ const button=el('royalWheelSpin'),wheel=el('royalWheel'),result=el('royalWheelResult');
+ if(!button||!wheel||button.disabled)return;
+ button.disabled=true;button.textContent='🎡 SPINNING...';
+ const prizeIndex=Math.floor(Math.random()*royalWheelPrizes.length);
+ const prize=royalWheelPrizes[prizeIndex],segment=360/royalWheelPrizes.length;
+ const targetAngle=360-(prizeIndex*segment+segment/2);
+ royalWheelRotation+=360*6+((targetAngle-(royalWheelRotation%360)+360)%360);
+ wheel.style.transform='rotate('+royalWheelRotation+'deg)';
+ const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ setTimeout(()=>{
+  coins+=prize;royalWheelLastSpin=royalLoginDate();
+  try{localStorage.setItem(royalWheelKey,royalWheelLastSpin)}catch(e){}
+  update();button.textContent='✓ DAILY SPIN USED';
+  if(result)result.textContent='🎉 JACKPOT! You won '+prize+' bonus coins!';
+  playRewardSound();
+ },reduced?30:4100);
+}
+el('royalWheelSpin')?.addEventListener('click',spinRoyalWheel);
+loadRoyalWheel();
 
 /* ROYAL PLAYER ACCOUNT — Supabase Auth + owner-only profile sync. */
 const fpAccountSessionKey='fruitPopAccountSessionV1';
