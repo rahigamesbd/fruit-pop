@@ -1307,7 +1307,7 @@ function playRewardSound(){
   setTimeout(()=>tone(1567.98,.32,'triangle',.05),330);
 }
 
-/* Original Royal Palace soundtrack: regal strings, harp-like arpeggios and bell accents. */
+/* Original Royal Palace soundtrack: soft finger-picked guitar and warm melodic arpeggios. */
 const chords=[
   [146.83,185,220,293.66],
   [110,146.83,185,220],
@@ -1315,18 +1315,6 @@ const chords=[
   [98,123.47,146.83,196]
 ];
 const royalMelody=[587.33,null,659.25,739.99,880,null,739.99,659.25,587.33,null,493.88,587.33,659.25,null,739.99,880];
-function royalBell(freq,when,volume=.018){
-  if(!ctx)return;
-  const now=when||ctx.currentTime;
-  [1,2.756,4.1].forEach((ratio,i)=>{
-    const o=ctx.createOscillator(),g=ctx.createGain();
-    o.type='sine';o.frequency.setValueAtTime(freq*ratio,now);
-    g.gain.setValueAtTime(.0001,now);
-    g.gain.exponentialRampToValueAtTime(volume/(i+1),now+.009);
-    g.gain.exponentialRampToValueAtTime(.0001,now+1.05-i*.18);
-    o.connect(g);g.connect(ctx.destination);o.start(now);o.stop(now+1.08);
-  });
-}
 function musicTick(){
   if(!musicOn||!ctx||ctx.state!=='running')return;
   const step=musicStep%16,ci=Math.floor(step/4),chord=chords[ci],now=ctx.currentTime;
