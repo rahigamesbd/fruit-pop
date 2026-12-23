@@ -671,7 +671,7 @@ function renderPlayerXP(){
   if(fill)fill.style.width=Math.round(current/needed*100)+'%';
 }
 function awardPlayerXP(stars){
-  if(xpAwarded)return {gained:0,levelsGained:0,bonusCoins:0};
+  if(xpAwarded)return {gained:0,levelsGained:0,bonusCoins:0,milestoneCoins:0,milestones:[]};
   xpAwarded=true;
   const gained=60+Math.max(1,Math.min(3,stars))*20;
   const oldLevel=playerLevel;
@@ -679,9 +679,15 @@ function awardPlayerXP(stars){
   playerLevel=Math.floor(playerXP/xpForNextPlayerLevel())+1;
   const levelsGained=playerLevel-oldLevel;
   const bonusCoins=levelsGained*25;
-  if(bonusCoins)coins+=bonusCoins;
+  const milestones=[];
+  for(let reached=oldLevel+1;reached<=playerLevel;reached++){
+    if(reached>1&&reached%10===0)milestones.push({level:reached,coins:250});
+    else if(reached>1&&reached%5===0)milestones.push({level:reached,coins:100});
+  }
+  const milestoneCoins=milestones.reduce((sum,item)=>sum+item.coins,0);
+  if(bonusCoins+milestoneCoins)coins+=bonusCoins+milestoneCoins;
   renderPlayerXP();
-  return {gained,levelsGained,bonusCoins};
+  return {gained,levelsGained,bonusCoins:bonusCoins+milestoneCoins,milestoneCoins,milestones};
 }
 function editGlobalPlayer(){
   const next=(prompt('Choose your leaderboard nickname (1–20 characters):',globalPlayerNickname||'Player')||'').trim().slice(0,20);
@@ -792,10 +798,10 @@ function showVictoryCelebration(){
   el('victoryLevel').textContent=String(level);
   el('victoryScore').textContent=score.toLocaleString();
   el('victoryWallet').textContent=coins.toLocaleString();
-  el('victoryReward').textContent='🪙 +10 BONUS COINS'+(xpReward.bonusCoins?' • +'+xpReward.bonusCoins+' LEVEL-UP COINS':'');
+  el('victoryReward').textContent='🪙 +10 BONUS COINS'+(xpReward.bonusCoins?' • +'+xpReward.bonusCoins+' LEVEL-UP COINS':'')+(xpReward.milestoneCoins?' • 🎁 MILESTONE +'+xpReward.milestoneCoins+' COINS':'');
   let xpLine=el('victoryXPReward');
   if(!xpLine){xpLine=document.createElement('strong');xpLine.id='victoryXPReward';xpLine.className='xp-reward-line';el('rewardStage').insertBefore(xpLine,el('rewardStage').querySelector('.reward-coins-rain'));}
-  xpLine.textContent='✨ +'+xpReward.gained+' XP'+(xpReward.levelsGained?' • PLAYER LEVEL UP! 🎉':'');
+  xpLine.textContent='✨ +'+xpReward.gained+' XP'+(xpReward.levelsGained?' • PLAYER LEVEL UP! 🎉':'')+(xpReward.milestones.length?' • 🏅 LEVEL '+xpReward.milestones.map(item=>item.level).join(', ')+' MILESTONE!':'');
   el('rewardStage').style.display='block';
   el('next').style.display=level>=100?'none':'inline-block';
   el('next').textContent=level>=100?'Champion!':'Next Level ➜';
