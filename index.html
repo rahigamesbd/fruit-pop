@@ -373,12 +373,13 @@ body{background-color:#ffe8f0;background-image:radial-gradient(ellipse at 8% 4%,
 .star-collection-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#f7c64d,#e99b26,#d97821);box-shadow:0 0 8px #e8ad3c88;transition:width .35s ease}
 .star-collection-foot{color:#8c7048;font-size:9px;font-weight:800}
 .level-progress-summary{margin:0 0 10px;padding:8px;border-radius:11px;background:linear-gradient(135deg,#fff8e4,#ffe9b7);color:#95601b;font-size:11px;font-weight:950;text-align:center}
+.star-milestone-next{margin-top:7px;padding:6px 8px;border-radius:9px;background:#fff9e9;color:#96621d;font-size:10px;font-weight:900;text-align:center;border:1px solid #f2dfb8}
 </style></head>
 <body><main>
 <div class="top"><div class="brand">🍓 Fruit Pop</div><div style="display:flex;gap:6px"><button class="pill" id="music">🎵 Music ON</button><button class="pill" id="sound">🔊 Sound ON</button></div></div>
 <h1>Sweet Match by Rahi Games 🍊</h1><p class="sub">Match fruits, earn points and coins, and unlock new levels!</p>
 <div class="stats"><div class="stat"><small>⭐ LEVEL</small><strong id="level">1</strong></div><div class="stat"><small>🏆 SCORE</small><strong id="score">0</strong></div><div class="stat"><small>👣 MOVES</small><strong id="moves">25</strong></div></div>
-<div class="goal-line"><span>🎯 LEVEL GOAL</span><strong id="goalText">0 / 350</strong></div><div class="progress" role="progressbar" aria-label="Level goal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="goalProgress"><div class="bar" id="bar"></div></div><div class="goal-remaining" id="goalRemaining">350 points to win!</div><div class="star-goal" aria-live="polite"><div class="star-goal-top"><span>⭐ 3-STAR CHALLENGE</span><strong id="starPreview">★★★</strong></div><div class="star-goal-note" id="starHint">Keep 12 or more moves to earn all 3 stars!</div></div><section class="star-collection" aria-label="Total star collection"><div class="star-collection-head"><span>👑 STAR COLLECTION</span><strong id="starTotal">0 / 300</strong></div><div class="star-collection-track"><div class="star-collection-fill" id="starCollectionFill"></div></div><div class="star-collection-foot"><span id="starCollectionNote">Earn stars across 100 levels!</span><span>300 ⭐</span></div></section><div><span class="coins">🪙 Coins: <span id="coins">0</span></span><span class="reward-chip" id="specialInfo">⚡ Super Fruits: 0</span></div>
+<div class="goal-line"><span>🎯 LEVEL GOAL</span><strong id="goalText">0 / 350</strong></div><div class="progress" role="progressbar" aria-label="Level goal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="goalProgress"><div class="bar" id="bar"></div></div><div class="goal-remaining" id="goalRemaining">350 points to win!</div><div class="star-goal" aria-live="polite"><div class="star-goal-top"><span>⭐ 3-STAR CHALLENGE</span><strong id="starPreview">★★★</strong></div><div class="star-goal-note" id="starHint">Keep 12 or more moves to earn all 3 stars!</div></div><section class="star-collection" aria-label="Total star collection"><div class="star-collection-head"><span>👑 STAR COLLECTION</span><strong id="starTotal">0 / 300</strong></div><div class="star-collection-track"><div class="star-collection-fill" id="starCollectionFill"></div></div><div class="star-collection-foot"><span id="starCollectionNote">Earn stars across 100 levels!</span><span>300 ⭐</span></div><div class="star-milestone-next" id="starMilestoneNext">Next reward: 10 ⭐ → +100 coins</div></section><div><span class="coins">🪙 Coins: <span id="coins">0</span></span><span class="reward-chip" id="specialInfo">⚡ Super Fruits: 0</span></div>
 <div class="combo-panel"><div class="combo-head"><span>🔥 CASCADE COMBO</span><strong id="comboText">Ready to chain!</strong></div><div class="combo-track"><div class="combo-fill" id="comboFill"></div></div><div class="combo-foot"><span id="bestComboText">🏅 Best: 0x</span><span>2x+ earns bonus coins</span></div></div>
 
  <div class="daily-challenge"><div class="daily-challenge-head"><span>🌟 DAILY CHALLENGE</span><strong id="dailyChallengeCount">0 / 30 fruits</strong></div><p>Clear 30 fruits today and earn 50 bonus coins!</p><div class="daily-challenge-track"><div class="daily-challenge-fill" id="dailyChallengeFill"></div></div><div class="daily-challenge-note" id="dailyChallengeNote">Your daily quest is ready. Let’s play!</div></div>
@@ -429,7 +430,8 @@ const fruits=['🍓','🍊','🍇','🍉','🍍','🍒','🥝'],N=8;
 let board=[],specials=[],swipeStart=null,score=0,moves=25,level=1,coins=0,ctx=null;
 let soundOn=true,musicOn=true,musicTimer=null,musicStep=0,finished=false,comboChain=0,bestCombo=0,unlockedBadges=[];
 let dailyChallenge={date:'',progress:0,claimed:false};
-let highScore=0,highestLevel=1,levelStars={};
+let highScore=0,highestLevel=1,levelStars={},claimedStarMilestones=[];
+const starMilestones=[{stars:10,coins:100},{stars:25,coins:150},{stars:50,coins:250},{stars:100,coins:400},{stars:150,coins:600},{stars:200,coins:800},{stars:250,coins:1000},{stars:300,coins:1500}];
 const el=id=>document.getElementById(id),target=()=>350+(level-1)*150;
 
 function ensureAudio(){
@@ -524,6 +526,7 @@ function showVictoryCelebration(){
   const modal=el('modal');
   const earnedStars=moves>=12?3:moves>=6?2:1;
   levelStars[level]=Math.max(levelStars[level]||0,earnedStars);
+  checkStarMilestones();
   renderStarCollection();
   saveGame();
   el('victoryStars').textContent='★'.repeat(earnedStars)+'☆'.repeat(3-earnedStars);
@@ -705,7 +708,7 @@ function addDailyProgress(count){
 function saveGame(){
   try{
     localStorage.setItem('fruitPopSaveV1',JSON.stringify({
-      board,specials,score,moves,level,coins,finished,soundOn,musicOn,comboChain,bestCombo,unlockedBadges,highScore,highestLevel,levelStars
+      board,specials,score,moves,level,coins,finished,soundOn,musicOn,comboChain,bestCombo,unlockedBadges,highScore,highestLevel,levelStars,claimedStarMilestones
     }));
   }catch(e){}
 }
@@ -729,6 +732,7 @@ function loadGame(){
     unlockedBadges=Array.isArray(data.unlockedBadges)?data.unlockedBadges.filter(x=>['combo3','combo5','coins100','level5'].includes(x)):[];
     highScore=Number.isFinite(data.highScore)?Math.max(0,data.highScore):0;
     highestLevel=Number.isFinite(data.highestLevel)?Math.max(1,data.highestLevel):level;
+    claimedStarMilestones=Array.isArray(data.claimedStarMilestones)?data.claimedStarMilestones.filter(n=>starMilestones.some(m=>m.stars===n)):[];
     levelStars={};
     if(data.levelStars&&typeof data.levelStars==='object'&&!Array.isArray(data.levelStars)){
       Object.keys(data.levelStars).forEach(key=>{
@@ -783,6 +787,22 @@ function starCollectionStats(){
   const total=values.reduce((sum,n)=>sum+Math.max(0,Math.min(3,Number(n)||0)),0);
   return {total,perfect:values.filter(n=>Number(n)===3).length};
 }
+function checkStarMilestones(){
+  const total=starCollectionStats().total;
+  let earned=0;
+  starMilestones.forEach(m=>{
+    if(total>=m.stars&&!claimedStarMilestones.includes(m.stars)){
+      claimedStarMilestones.push(m.stars);
+      coins+=m.coins;
+      earned+=m.coins;
+    }
+  });
+  if(earned){
+    el("message").textContent="🎉 STAR MILESTONE REWARD! +"+earned+" bonus coins!";
+    playRewardSound();
+  }
+  return earned;
+}
 function renderStarCollection(){
   const stats=starCollectionStats();
   const count=el("starTotal");
@@ -792,6 +812,9 @@ function renderStarCollection(){
   if(count)count.textContent=stats.total+" / 300";
   if(fill)fill.style.width=(stats.total/300*100)+"%";
   if(note)note.textContent=stats.perfect+" / 100 perfect levels completed";
+  const next=starMilestones.find(m=>!claimedStarMilestones.includes(m.stars));
+  const nextLabel=el("starMilestoneNext");
+  if(nextLabel)nextLabel.textContent=next?"Next reward: "+next.stars+" ⭐ → +"+next.coins+" coins": "🏆 All star milestone rewards claimed!";
   if(summary)summary.textContent="⭐ "+stats.total+" / 300 stars • 👑 "+stats.perfect+" / 100 perfect levels";
 }
 function update(){
@@ -801,6 +824,7 @@ function update(){
   el('recordCombo').textContent=bestCombo+'x';
   el('recordLevel').textContent=highestLevel;
   renderDailyChallenge();
+  checkStarMilestones();
   renderStarCollection();
   el('level').textContent=level;el('score').textContent=score;
   el('moves').textContent=moves;el('coins').textContent=coins;
