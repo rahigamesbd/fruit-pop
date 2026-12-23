@@ -667,6 +667,21 @@ main:before{
 }
 main>*{position:relative;z-index:1}
 .brand,.welcome-title{color:#ffe4a0;text-shadow:0 2px 0 #8a4b16,0 4px 14px #f6c65b77}
+/* Extra-clear royal 3D game wordmark */
+.top{gap:10px;min-width:0}
+.brand{
+  flex:1;min-width:0;white-space:nowrap;text-align:left;
+  font-size:clamp(27px,7.2vw,39px);line-height:1.12;
+  font-weight:1000;letter-spacing:-1.25px;
+  color:#fff0b8;
+  background:linear-gradient(180deg,#fffbe0 0%,#ffe39a 28%,#e9b84f 62%,#b97925 100%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 2px 0 #7b3d13) drop-shadow(0 4px 0 #4a1b17) drop-shadow(0 7px 7px #08020bcc) drop-shadow(0 0 10px #f5d27b88);
+  text-shadow:none;
+}
+@media(max-width:390px){.brand{font-size:clamp(23px,6.5vw,28px);letter-spacing:-.9px}.top{gap:5px}.pill{padding:8px 9px;font-size:11px}}
+
 h1,.sub,.hint,.welcome-tag,.welcome-foot{color:#f2d8bd}
 .pill,.secondary,.stat,.dialog,.level-panel{
  color:#542039;border:1px solid #e7c477;background:linear-gradient(145deg,#fff8e9,#f4dfb7 58%,#e8c78e);
