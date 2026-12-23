@@ -442,6 +442,25 @@ body{background-color:#ffe8f0;background-image:radial-gradient(ellipse at 8% 4%,
 
 .global-player-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding:8px 10px;border-radius:12px;background:#e9efff;color:#465b91;font-size:11px;font-weight:850}
 .global-player-bar button{border:0;border-radius:999px;padding:6px 10px;background:#fff;color:#5267a1;font-size:10px;font-weight:900}
+/* Royal profile polish and championship podium */
+.global-player-bar{position:relative;overflow:hidden;border:1px solid #d9bd7b;background:radial-gradient(circle at 8% 0%,#fff7d8 0,transparent 42%),linear-gradient(120deg,#fff9e9,#f0eaff 58%,#e5efff);box-shadow:0 4px 0 #d8c18a,0 9px 18px #3b28501c}
+.global-player-bar:after{content:"";position:absolute;right:74px;top:-27px;width:90px;height:90px;border:1px solid #d7b45b55;border-radius:50%;box-shadow:0 0 0 9px #d7b45b12,0 0 0 18px #d7b45b0a;pointer-events:none}
+.global-avatar{position:relative;z-index:1;flex:0 0 44px;border:2px solid #fff3c8;background:linear-gradient(145deg,#fff7d8,#e7c36f);box-shadow:0 3px 0 #b68c45,0 0 0 3px #d8b65b55;transition:transform .2s ease,box-shadow .2s ease}
+.global-avatar:active{transform:scale(.94)}
+.global-profile-info{position:relative;z-index:1;flex:1}
+.global-profile-meta span{border:1px solid #e4d4a7;box-shadow:0 1px 3px #6e55201a}
+.global-level-badge{background:linear-gradient(110deg,#fff4c9,#f3d17c)}
+.global-rank-badge{background:linear-gradient(110deg,#fff,#e8eaff);color:#4b538e}
+.global-champion-badge{background:linear-gradient(110deg,#fff0bd,#e8bd55);color:#68430c}
+.global-player-actions{position:relative;z-index:1}
+.global-player-actions button{border:1px solid #e6d5a8;box-shadow:0 2px 0 #d8c18a}
+#rgcList .royal-podium-1{background:linear-gradient(110deg,#fff0b9,#b98a3c)!important;border:1px solid #ffe7a0!important;box-shadow:0 3px 0 #9e7132,0 6px 14px #d7ae5540}
+#rgcList .royal-podium-2{background:linear-gradient(110deg,#f6f8ff,#9eabc9)!important;border:1px solid #dce5ff!important;box-shadow:0 3px 0 #7c89a8}
+#rgcList .royal-podium-3{background:linear-gradient(110deg,#fff0e7,#c88d6d)!important;border:1px solid #f3c6a9!important;box-shadow:0 3px 0 #a56a4c}
+#rgcList .royal-podium-1 strong,#rgcList .royal-podium-2 strong,#rgcList .royal-podium-3 strong{color:#382746!important}
+#rgcList .royal-podium-1 small,#rgcList .royal-podium-2 small,#rgcList .royal-podium-3 small{color:#493b55!important}
+@media(hover:hover){.global-avatar:hover{transform:translateY(-2px) rotate(-4deg);box-shadow:0 5px 0 #b68c45,0 0 0 4px #d8b65b66}.global-player-actions button:hover{transform:translateY(-1px);filter:brightness(1.04)}}
+@media(prefers-reduced-motion:reduce){.global-avatar{transition:none}}
 
 .global-leaderboard{margin:12px 0;padding:14px;border:1px solid #fff;border-radius:20px;background:linear-gradient(145deg,#eef8ff,#fff 55%,#f3edff);box-shadow:0 5px 0 #d5d9ed,0 10px 20px #52618b18;text-align:left}
 .global-leaderboard-head{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#435b9a;font-size:13px;font-weight:1000}
@@ -2255,11 +2274,11 @@ async function loadRoyalChampionship(){
   const rows=await response.json();list.innerHTML='';
   if(!rows.length)list.innerHTML='<div style="color:#d8cbe7;font-size:11px;text-align:center;padding:12px">No approved entries yet. Be the first champion! 👑</div>';
   rows.forEach((entry,index)=>{
-   const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:9px;padding:9px;border:1px solid #d8bb7b44;border-radius:11px;background:#ffffff0d';
-   const rank=document.createElement('strong');rank.style.cssText='width:25px;color:#ffdf91;font-size:14px';rank.textContent=['🥇','🥈','🥉'][index]||String(index+1);
+   const row=document.createElement('div');row.className=index<3?'royal-podium-'+(index+1):'';row.style.cssText='display:flex;align-items:center;gap:9px;padding:'+(index<3?'12px':'9px')+';border:1px solid #d8bb7b44;border-radius:12px;background:#ffffff0d;transition:transform .2s ease';
+   const rank=document.createElement('strong');rank.style.cssText='width:29px;color:'+(index<3?'#382746':'#ffdf91')+';font-size:'+(index<3?'20px':'14px')+';text-align:center';rank.textContent=['🥇','🥈','🥉'][index]||String(index+1);
    const main=document.createElement('div');main.style.cssText='min-width:0;flex:1';
    const name=document.createElement('strong');name.style.cssText='display:block;color:#fff5dc;font-size:11px';name.textContent=(countryFlags[entry.country_code]||'🌍')+' '+entry.nickname;
-   const detail=document.createElement('small');detail.style.cssText='display:block;color:#d8cbe7;font-size:9px';detail.textContent=(countryNames[entry.country_code]||entry.country_code||'World')+' • Best combo '+Number(entry.best_combo||0)+'×';
+   const detail=document.createElement('small');detail.style.cssText='display:block;color:#d8cbe7;font-size:9px';detail.textContent=(index===0?'👑 ROYAL CHAMPION • ':index===1?'⚔️ ELITE RUNNER-UP • ':index===2?'🏆 TOP 3 CHAMPION • ':'')+(countryNames[entry.country_code]||entry.country_code||'World')+' • Best combo '+Number(entry.best_combo||0)+'×';
    main.append(name,detail);
    const score=document.createElement('strong');score.style.cssText='color:#ffdf91;font-size:12px';score.textContent=Number(entry.score).toLocaleString();
    row.append(rank,main,score);list.append(row);
