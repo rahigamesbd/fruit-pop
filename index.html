@@ -729,6 +729,7 @@ body[data-world="9"]::before{background:radial-gradient(ellipse at 50% 12%,#ffe6
  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong style="font-size:14px;color:#f7d98e">🌍 ROYAL GLOBAL CHAMPIONSHIP</strong><span id="rgcSeason" style="font-size:10px;font-weight:950;color:#bcebd8">SEASON</span></div>
  <p style="margin:7px 0 10px;font-size:11px;color:#e2d8ef">Your best 60-second Royal Tournament score can compete with champions worldwide. Guest Account or email account required for official entry.</p>
  <div id="rgcStatus" aria-live="polite" style="margin:0 0 10px;padding:9px;border:1px solid #d8bb7b66;border-radius:11px;background:#ffffff10;color:#ffe4a3;font-size:10px">🏆 Monthly championship standings • Scores are reviewed before publication.</div>
+ <div id="rgcMyEntryStatus" aria-live="polite" style="margin:0 0 10px;padding:9px;border:1px solid #bcebd855;border-radius:11px;background:#bcebd811;color:#d7f6e8;font-size:10px">Checking your personal entry…</div>
  <div id="rgcList" style="display:grid;gap:7px"><div style="color:#d8cbe7;font-size:11px;text-align:center;padding:12px">Connecting to the championship…</div></div>
  <button id="rgcRefresh" type="button" style="width:100%;margin-top:10px;border:1px solid #e4ca8b;border-radius:11px;padding:10px;background:#55406d;color:#fff5dc;font-weight:950">↻ REFRESH WORLD RANKINGS</button>
  <p style="margin:8px 0 0;color:#d8cbe7;font-size:9px">Official ranks show approved entries only. Unregistered offline scores stay on this device and are not submitted.</p>
@@ -2215,6 +2216,24 @@ function royalChampionshipSeason(){
  const now=new Date();
  return now.getUTCFullYear()+'-'+String(now.getUTCMonth()+1).padStart(2,'0');
 }
+async function loadMyRoyalChampionshipEntry(){
+ const box=el('rgcMyEntryStatus');if(!box)return;
+ const token=await fpAccountAccessToken();
+ if(!token){box.textContent='🔐 Sign in with a Guest Account or email account to track your official entry.';return}
+ try{
+  const season=royalChampionshipSeason();
+  const response=await fetch(FP_SUPABASE_URL+'/functions/v1/get-my-championship-entry?season='+encodeURIComponent(season),{
+   method:'GET',headers:{apikey:FP_SUPABASE_KEY,Authorization:'Bearer '+token}
+  });
+  if(!response.ok)throw new Error('Entry status unavailable');
+  const data=await response.json(),entry=data.entry;
+  if(!entry){box.textContent='🎮 No entry submitted this season yet. Finish a 60-second Royal Tournament while signed in to enter.';return}
+  const score=Number(entry.score||0).toLocaleString();
+  if(entry.status==='approved')box.textContent='🏆 Your '+score+'-point entry is APPROVED and included in the official rankings.';
+  else if(entry.status==='rejected')box.textContent='⚠️ Your '+score+'-point entry was not approved. You can submit a new tournament result.';
+  else box.textContent='🛡️ Your '+score+'-point entry is PENDING REVIEW. It will appear in official rankings after approval.';
+ }catch(error){box.textContent='Could not check your entry status right now. Tap refresh to try again.'}
+}
 async function loadRoyalChampionship(){
  const list=el('rgcList'),status=el('rgcStatus'),seasonLabel=el('rgcSeason');
  if(!list)return;
@@ -2239,6 +2258,7 @@ async function loadRoyalChampionship(){
    row.append(rank,main,score);list.append(row);
   });
   if(status)status.textContent='🌐 '+season+' season • Top '+rows.length+' approved champions • Official results';
+  await loadMyRoyalChampionshipEntry();
  }catch(error){
   list.innerHTML='<div style="color:#ffd5df;font-size:11px;text-align:center;padding:12px">Could not load rankings. Check your connection and refresh.</div>';
   if(status)status.textContent='Championship connection unavailable.';
@@ -2258,6 +2278,7 @@ async function submitRoyalChampionshipScore(points,bestCombo){
   const result=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(result.error||'Entry submission failed');
   if(status)status.textContent='🛡️ '+result.season+' championship entry received for review. It will appear in official rankings after approval.';
+  await loadMyRoyalChampionshipEntry();
  }catch(error){if(status)status.textContent='Entry not submitted: '+(error.message||'check your connection and try again.')}
 }
 el('rgcRefresh')?.addEventListener('click',loadRoyalChampionship);
