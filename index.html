@@ -453,6 +453,66 @@ body{background-color:#ffe8f0;background-image:radial-gradient(ellipse at 8% 4%,
 .global-leaderboard-score{font-size:15px;font-weight:1000;color:#425a9a}
 .global-leaderboard-empty{padding:10px;color:#7c88a8;font-size:11px;text-align:center}
 .global-submit{border:0;border-radius:999px;padding:8px 12px;background:linear-gradient(135deg,#5578d8,#7854bd);color:white;font-size:10px;font-weight:900}
+
+/* Royal Palace Edition — premium welcome and level-map polish */
+.welcome-screen{
+  background:
+    radial-gradient(ellipse at 50% 12%,#f7d98b55 0%,transparent 34%),
+    linear-gradient(90deg,#d7b56a18 0 2%,transparent 2.5% 11%,#d7b56a12 11.5% 12%,transparent 12.5% 87%,#d7b56a12 87.5% 88%,transparent 88.5% 98%,#d7b56a18 98%),
+    linear-gradient(180deg,#10172d 0%,#282044 58%,#11172b 100%);
+}
+.welcome-screen:before{
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.8;
+  background:
+    radial-gradient(ellipse 36% 30% at 50% 17%,transparent 60%,#e8c47788 61%,#9d713b44 63%,transparent 66%),
+    radial-gradient(ellipse 48% 42% at 50% 22%,transparent 70%,#d9b36b55 71%,transparent 73%),
+    linear-gradient(90deg,transparent 5%,#d9b36b25 5.2% 5.7%,transparent 6% 94%,#d9b36b25 94.2% 94.7%,transparent 95%);
+}
+.welcome-card{
+  color:#fff5d9;border:1px solid #f0d18b99;border-radius:30px;
+  background:linear-gradient(155deg,#28304bea 0%,#171d36f2 58%,#382747ee 100%);
+  box-shadow:0 0 0 4px #e7c47712,0 24px 70px #05081799,inset 0 1px 0 #fff5d955;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+.welcome-card:before{background:radial-gradient(circle,#f5d58b55,transparent 68%);opacity:.55}
+.welcome-title{color:#ffe09a;text-shadow:0 2px #6f4b27,0 5px 0 #8c632f,0 9px 20px #0009}
+.welcome-tag,.welcome-foot{color:#e5d4b0}
+.welcome-fruits{filter:drop-shadow(0 5px 5px #0008)}
+.welcome-play{
+  color:#4b2b21;background:linear-gradient(180deg,#fff0b5 0%,#edc46b 48%,#c9913e 100%);
+  border:1px solid #fff0bd;box-shadow:0 5px 0 #805324,0 10px 22px #0006,inset 0 2px 0 #fff9;
+}
+.welcome-level{color:#ffe3a1;text-decoration-color:#d5ae62}
+.level-panel{
+  background:linear-gradient(145deg,#202944,#302442);border:1px solid #d8b66d88;
+  box-shadow:inset 0 1px 0 #fff2,0 8px 22px #0005;color:#fff1ce;
+}
+.level-panel strong{color:#ffdf91}
+.level-progress-summary{color:#e9d8b1}
+.level-grid{gap:9px}
+.level-choice{
+  min-height:57px;display:grid;place-items:center;gap:2px;padding:7px 3px;
+  color:#51351d;border:1px solid #fff0bd;
+  background:linear-gradient(150deg,#fff4c9 0%,#e8c77c 58%,#b98743 100%);
+  box-shadow:0 4px 0 #78502b,0 7px 12px #0004,inset 0 1px 0 #fff;
+  transition:transform .18s ease,filter .18s ease,box-shadow .18s ease;
+}
+.level-choice .level-number{font-size:15px;font-weight:1000}
+.level-choice .level-stars{font-size:9px;letter-spacing:0;color:#7a4d16;white-space:nowrap}
+.level-choice .level-stars.unrated{color:#a77d45}
+.level-choice.current{
+  color:#fff8df;border-color:#fff0b5;
+  background:linear-gradient(150deg,#ffdf8d,#d89a43 65%,#a96b2d);
+  box-shadow:0 4px 0 #74451f,0 0 0 2px #ffe29b55,0 0 17px #f3ca6c66;
+}
+.level-choice.current .level-stars{color:#fff4c7}
+.level-choice:disabled{opacity:.32}
+@media(hover:hover){.level-choice:not(:disabled):hover{transform:translateY(-3px) scale(1.035);filter:brightness(1.08);box-shadow:0 7px 0 #78502b,0 12px 17px #0005}}
+.level-choice:active{transform:translateY(2px) scale(.97)}
+.level-back{color:#f3dcae}
+@media(max-width:380px){.welcome-card{padding:25px 15px 21px}.level-grid{gap:7px}.level-choice{min-height:52px}}
+@media(prefers-reduced-motion:reduce){.level-choice{transition:none}}
+
 </style></head>
 <body><main>
 <div class="top"><div class="brand">🍓 Fruit Pop</div><div style="display:flex;gap:6px"><button class="pill" id="music">🎵 Music ON</button><button class="pill" id="sound">🔊 Sound ON</button></div></div>
