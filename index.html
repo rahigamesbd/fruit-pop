@@ -39,6 +39,97 @@
   border-color:#ffffffc9;
 }
 
+
+/* Premium 3D score dashboard */
+.stats{
+  perspective:900px;
+  gap:10px;
+  margin:13px 0;
+}
+.stat{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  min-width:0;
+  padding:12px 7px 11px;
+  border:1px solid #ffffff;
+  border-radius:19px;
+  background:linear-gradient(150deg,#ffffff 0%,#fff8fc 42%,#f9e6f1 100%);
+  box-shadow:0 3px 0 #e7bfd2,0 7px 13px #8b456b20,0 13px 22px #8b456b16,inset 0 2px 0 #fff;
+  transform:translateY(0) rotateX(2deg);
+  transform-style:preserve-3d;
+  transition:transform .22s ease,box-shadow .22s ease;
+  animation:scoreCardIn .65s cubic-bezier(.2,.8,.2,1) both;
+}
+.stat:nth-child(2){animation-delay:.08s}
+.stat:nth-child(3){animation-delay:.16s}
+.stat:before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  top:-45%;left:-35%;
+  width:75%;height:180%;
+  background:linear-gradient(105deg,transparent 35%,#ffffffc9 49%,transparent 63%);
+  transform:translateX(-120%) rotate(12deg);
+  animation:scoreShine 5.5s ease-in-out infinite;
+}
+.stat:after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:auto 10px 0;
+  height:3px;
+  border-radius:99px;
+  background:linear-gradient(90deg,#ff9abb,#f4c66d,#a8dfcb);
+  opacity:.9;
+}
+.stat small{
+  font-weight:850;
+  letter-spacing:.35px;
+  color:#98647c;
+  text-shadow:0 1px #fff;
+}
+.stat strong{
+  display:block;
+  margin-top:3px;
+  font-size:clamp(22px,6vw,27px);
+  line-height:1.12;
+  font-weight:950;
+  color:#d9367a;
+  background:linear-gradient(180deg,#ff75a7 0%,#d52d75 72%,#a91e5c 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 2px 1px #a72b6330);
+  font-variant-numeric:tabular-nums;
+}
+.stat:nth-child(2) strong{
+  background:linear-gradient(180deg,#ffb64e,#dc7b1e 80%,#a95112);
+  -webkit-background-clip:text;background-clip:text;
+}
+.stat:nth-child(3) strong{
+  background:linear-gradient(180deg,#70cdb2,#26977e 80%,#176b5c);
+  -webkit-background-clip:text;background-clip:text;
+}
+@keyframes scoreCardIn{
+  0%{opacity:0;transform:translateY(12px) rotateX(-12deg) scale(.96)}
+  100%{opacity:1;transform:translateY(0) rotateX(2deg) scale(1)}
+}
+@keyframes scoreShine{
+  0%,65%{transform:translateX(-120%) rotate(12deg)}
+  88%,100%{transform:translateX(260%) rotate(12deg)}
+}
+@media(hover:hover){
+  .stat:hover{
+    transform:translateY(-4px) rotateX(0) scale(1.025);
+    box-shadow:0 5px 0 #e7bfd2,0 12px 20px #8b456b28,0 18px 28px #8b456b18,inset 0 2px 0 #fff;
+  }
+}
+.stat:active{transform:translateY(2px) scale(.98)}
+@media(prefers-reduced-motion:reduce){
+  .stat,.stat:before{animation:none;transition:none}
+}
+
 </style></head>
 <body><main>
 <div class="top"><div class="brand">🍓 Fruit Pop</div><div style="display:flex;gap:6px"><button class="pill" id="music">🎵 Music ON</button><button class="pill" id="sound">🔊 Sound ON</button></div></div>
