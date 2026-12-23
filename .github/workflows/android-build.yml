@@ -48,6 +48,8 @@ jobs:
         run: npm run prepare:web
       - name: Generate Android project
         run: npx cap add android
+      - name: Install Royal Orchard launcher icon
+        run: node scripts/install-android-icon.mjs
       - name: Set unique Android version code
         run: node scripts/prepare-android.mjs
       - name: Sync Capacitor assets
