@@ -396,6 +396,10 @@ body{background-color:#ffe8f0;background-image:radial-gradient(ellipse at 8% 4%,
 .global-profile-meta{display:flex;flex-wrap:wrap;gap:5px}
 .global-level-badge,.global-rank-badge{display:inline-flex;align-items:center;border-radius:999px;padding:3px 7px;background:#fff;color:#596ba4;font-size:9px;font-weight:1000}
 .global-level-badge{background:linear-gradient(110deg,#fff2c8,#ffe09b);color:#93621a}
+.global-champion-badge{display:inline-flex;align-items:center;border-radius:999px;padding:3px 7px;background:linear-gradient(110deg,#fff0c2,#ffd66f);color:#805014;font-size:9px;font-weight:1000;box-shadow:inset 0 0 0 1px #efc96b}
+.global-leaderboard-row.is-champion{background:linear-gradient(110deg,#fff5d8,#fff 78%);border:1px solid #f1d58a}
+.global-leaderboard-row.is-runner-up{background:linear-gradient(110deg,#edf2ff,#fff 78%)}
+.global-leaderboard-row.is-third{background:linear-gradient(110deg,#fff0e5,#fff 78%)}
 .global-player-actions{display:grid;gap:5px}
 .global-player-actions button{border:0;border-radius:999px;padding:6px 9px;background:#fff;color:#5267a1;font-size:9px;font-weight:950;white-space:nowrap}
 .global-leaderboard-row.is-player{outline:2px solid #8b77dc;background:linear-gradient(110deg,#f1edff,#fff)}
@@ -453,7 +457,7 @@ body{background-color:#ffe8f0;background-image:radial-gradient(ellipse at 8% 4%,
 
 <section class="global-leaderboard" aria-label="Global online leaderboard">
   <div class="global-leaderboard-head"><span>🌍 GLOBAL LEADERBOARD</span><div class="global-leaderboard-head-actions"><div class="global-leaderboard-filters" role="group" aria-label="Leaderboard period"><button class="global-filter" id="globalAllTime" type="button" aria-pressed="true">ALL TIME</button><button class="global-filter" id="globalThisWeek" type="button" aria-pressed="false">THIS WEEK</button></div><button class="global-submit" id="globalRefresh" type="button">↻ REFRESH</button></div></div>
-  <div class="global-player-bar"><button class="global-avatar" id="globalAvatarButton" type="button" aria-label="Change profile avatar">🍓</button><div class="global-profile-info"><strong id="globalPlayerName">Player: not set</strong><div class="global-profile-meta"><span class="global-level-badge" id="globalLevelBadge">🌱 ROOKIE • LV 1</span><span class="global-rank-badge" id="globalRankBadge">🏆 GLOBAL: —</span></div></div><div class="global-player-actions"><button id="globalEditName" type="button">EDIT NAME</button><button id="globalAvatarNext" type="button">AVATAR ↻</button></div></div>
+  <div class="global-player-bar"><button class="global-avatar" id="globalAvatarButton" type="button" aria-label="Change profile avatar">🍓</button><div class="global-profile-info"><strong id="globalPlayerName">Player: not set</strong><div class="global-profile-meta"><span class="global-level-badge" id="globalLevelBadge">🌱 ROOKIE • LV 1</span><span class="global-rank-badge" id="globalRankBadge">🏆 GLOBAL: —</span><span class="global-champion-badge" id="globalChampionBadge">🚀 RISING PLAYER</span></div></div><div class="global-player-actions"><button id="globalEditName" type="button">EDIT NAME</button><button id="globalAvatarNext" type="button">AVATAR ↻</button></div></div>
   <div class="global-leaderboard-list" id="globalLeaderboardList"><div class="global-leaderboard-empty">Connecting to the global leaderboard…</div></div>
   <p class="leaderboard-foot" id="globalLeaderboardStatus">Worldwide scores • Internet connection required</p>
 </section>
@@ -611,7 +615,7 @@ async function loadGlobalLeaderboard(){
     updateGlobalRank(rows);
     if(!rows.length){list.innerHTML='<div class="global-leaderboard-empty">No global scores yet. Be the first champion! 🍓</div>'}
     rows.forEach((entry,index)=>{
-      const row=document.createElement('div');row.className='global-leaderboard-row';
+      const row=document.createElement('div');row.className='global-leaderboard-row'+(index===0?' is-champion':index===1?' is-runner-up':index===2?' is-third':'');
       const rank=document.createElement('span');rank.className='global-rank-number';rank.textContent=['🥇','🥈','🥉'][index]||String(index+1);
       if(globalPlayerNickname&&(entry.nickname||'').toLowerCase()===globalPlayerNickname.toLowerCase())row.classList.add('is-player');
       const main=document.createElement('div'),name=document.createElement('strong'),detail=document.createElement('small');
@@ -671,10 +675,15 @@ function cycleGlobalAvatar(){
   renderGlobalPlayer();
 }
 function updateGlobalRank(rows){
-  const badge=el('globalRankBadge');if(!badge)return;
-  if(!globalPlayerNickname){badge.textContent='🏆 SET YOUR NAME';return}
-  const index=rows.findIndex(entry=>(entry.nickname||'').toLowerCase()===globalPlayerNickname.toLowerCase());
-  badge.textContent=index>=0?'🏆 GLOBAL RANK #'+(index+1):'🏆 OUTSIDE TOP 10';
+  const badge=el('globalRankBadge'),champion=el('globalChampionBadge');
+  if(!globalPlayerNickname){
+    if(badge)badge.textContent='🏆 SET YOUR NAME';
+    if(champion)champion.textContent='🌱 NEW PLAYER';
+    return;
+  }
+  const index=rows.findIndex(entry=>(entry.nickname||'').trim().toLowerCase()===globalPlayerNickname.toLowerCase());
+  if(badge)badge.textContent=index>=0?'🏆 GLOBAL RANK #'+(index+1):'🏆 OUTSIDE TOP 10';
+  if(champion)champion.textContent=index===0?'👑 WORLD CHAMPION':index===1?'🥈 ELITE RUNNER-UP':index===2?'🥉 TOP 3 CHAMPION':index>=3?'🌟 TOP 10 ELITE':'🚀 RISING PLAYER';
 }
 async function submitGlobalScore(stars){
   if(!globalPlayerNickname){
