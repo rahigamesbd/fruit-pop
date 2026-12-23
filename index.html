@@ -14,6 +14,31 @@
 @keyframes rocketFlash{50%{transform:scale(1.22) rotate(9deg);filter:brightness(1.65) drop-shadow(0 0 12px #ffcf46)}}
 .reward-chip{display:inline-block;margin:0 0 8px 5px;padding:7px 11px;border-radius:99px;background:#fff1c9;color:#8d5710;font-size:12px;font-weight:900}
 
+
+/* Soft chessboard tiles: alternating pale shades, with special fruits untouched. */
+#board .cell:not(.special):nth-child(16n+1),
+#board .cell:not(.special):nth-child(16n+3),
+#board .cell:not(.special):nth-child(16n+5),
+#board .cell:not(.special):nth-child(16n+7),
+#board .cell:not(.special):nth-child(16n+10),
+#board .cell:not(.special):nth-child(16n+12),
+#board .cell:not(.special):nth-child(16n+14),
+#board .cell:not(.special):nth-child(16n+16){
+  background:linear-gradient(145deg,#f8f5ee,#e9e5dc);
+  border-color:#ffffffc9;
+}
+#board .cell:not(.special):nth-child(16n+2),
+#board .cell:not(.special):nth-child(16n+4),
+#board .cell:not(.special):nth-child(16n+6),
+#board .cell:not(.special):nth-child(16n+8),
+#board .cell:not(.special):nth-child(16n+9),
+#board .cell:not(.special):nth-child(16n+11),
+#board .cell:not(.special):nth-child(16n+13),
+#board .cell:not(.special):nth-child(16n+15){
+  background:linear-gradient(145deg,#e9f1ed,#dce9e3);
+  border-color:#ffffffc9;
+}
+
 </style></head>
 <body><main>
 <div class="top"><div class="brand">🍓 Fruit Pop</div><div style="display:flex;gap:6px"><button class="pill" id="music">🎵 Music ON</button><button class="pill" id="sound">🔊 Sound ON</button></div></div>
