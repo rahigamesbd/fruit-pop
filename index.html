@@ -728,6 +728,10 @@ body[data-world="9"]::before{background:radial-gradient(ellipse at 50% 12%,#ffe6
 <section id="royalGlobalChampionship" aria-label="Royal Global Championship" style="margin:14px 0;padding:16px;border:1px solid #d8c18a;border-radius:22px;background:radial-gradient(circle at 90% 0%,#fff0c7 0,transparent 38%),linear-gradient(145deg,#171d38,#34254d 60%,#211d3d);box-shadow:0 7px 0 #b58c4b55,0 12px 24px #17132a33;color:#fff5dc;text-align:left">
  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong style="font-size:14px;color:#f7d98e">🌍 ROYAL GLOBAL CHAMPIONSHIP</strong><span id="rgcSeason" style="font-size:10px;font-weight:950;color:#bcebd8">SEASON</span></div>
  <p style="margin:7px 0 10px;font-size:11px;color:#e2d8ef">Your best 60-second Royal Tournament score can compete with champions worldwide. Guest Account or email account required for official entry.</p>
+ <label for="rgcCountryFilter" style="display:block;text-align:left;margin:10px 0 5px;color:#f7d98e;font-size:10px;font-weight:900">🌐 RANKING REGION</label>
+ <select id="rgcCountryFilter" aria-label="Championship country filter" style="width:100%;border:1px solid #d8bb7b88;border-radius:10px;padding:10px;background:#392b50;color:#fff5dc;font-weight:850">
+  <option value="WORLD">🌍 Worldwide</option><option value="BD">🇧🇩 Bangladesh</option><option value="IN">🇮🇳 India</option><option value="PK">🇵🇰 Pakistan</option><option value="NP">🇳🇵 Nepal</option><option value="LK">🇱🇰 Sri Lanka</option><option value="US">🇺🇸 United States</option><option value="GB">🇬🇧 United Kingdom</option><option value="CA">🇨🇦 Canada</option><option value="AU">🇦🇺 Australia</option><option value="SA">🇸🇦 Saudi Arabia</option><option value="AE">🇦🇪 UAE</option><option value="MY">🇲🇾 Malaysia</option><option value="ID">🇮🇩 Indonesia</option><option value="JP">🇯🇵 Japan</option><option value="NG">🇳🇬 Nigeria</option><option value="ZA">🇿🇦 South Africa</option><option value="BR">🇧🇷 Brazil</option>
+ </select>
  <div id="rgcStatus" aria-live="polite" style="margin:0 0 10px;padding:9px;border:1px solid #d8bb7b66;border-radius:11px;background:#ffffff10;color:#ffe4a3;font-size:10px">🏆 Monthly championship standings • Scores are reviewed before publication.</div>
  <div id="rgcMyEntryStatus" aria-live="polite" style="margin:0 0 10px;padding:9px;border:1px solid #bcebd855;border-radius:11px;background:#bcebd811;color:#d7f6e8;font-size:10px">Checking your personal entry…</div>
  <div id="rgcList" style="display:grid;gap:7px"><div style="color:#d8cbe7;font-size:11px;text-align:center;padding:12px">Connecting to the championship…</div></div>
@@ -2240,10 +2244,11 @@ async function loadRoyalChampionship(){
  const list=el('rgcList'),status=el('rgcStatus'),seasonLabel=el('rgcSeason');
  if(!list)return;
  const season=royalChampionshipSeason();
+ const country=el('rgcCountryFilter')?.value||'WORLD';
  if(seasonLabel)seasonLabel.textContent='SEASON '+season;
- list.innerHTML='<div style="color:#d8cbe7;font-size:11px;text-align:center;padding:12px">Loading world rankings…</div>';
+ list.innerHTML='<div style="color:#d8cbe7;font-size:11px;text-align:center;padding:12px">Loading '+(country==='WORLD'?'world':(countryNames[country]||country))+' rankings…</div>';
  try{
-  const response=await fetch(FP_SUPABASE_URL+'/functions/v1/get-championship-rankings?season='+encodeURIComponent(season),{
+  const response=await fetch(FP_SUPABASE_URL+'/functions/v1/get-championship-rankings?season='+encodeURIComponent(season)+'&country='+encodeURIComponent(country),{
    method:'GET',headers:{apikey:FP_SUPABASE_KEY}
   });
   if(!response.ok)throw new Error('Rankings unavailable');
@@ -2259,7 +2264,7 @@ async function loadRoyalChampionship(){
    const score=document.createElement('strong');score.style.cssText='color:#ffdf91;font-size:12px';score.textContent=Number(entry.score).toLocaleString();
    row.append(rank,main,score);list.append(row);
   });
-  if(status)status.textContent='🌐 '+season+' season • Top '+rows.length+' approved champions • Official results';
+  if(status)status.textContent=(country==='WORLD'?'🌐 Worldwide':(countryFlags[country]||'🌍')+' '+(countryNames[country]||country))+' • '+season+' season • Top '+rows.length+' approved champions • Official results';
   await loadMyRoyalChampionshipEntry();
  }catch(error){
   list.innerHTML='<div style="color:#ffd5df;font-size:11px;text-align:center;padding:12px">Could not load rankings. Check your connection and refresh.</div>';
@@ -2284,6 +2289,7 @@ async function submitRoyalChampionshipScore(points,bestCombo){
  }catch(error){if(status)status.textContent='Entry not submitted: '+(error.message||'check your connection and try again.')}
 }
 el('rgcRefresh')?.addEventListener('click',loadRoyalChampionship);
+el('rgcCountryFilter')?.addEventListener('change',loadRoyalChampionship);
 
 function finishRoyalTournament(){
  if(!royalTournamentActive)return;
