@@ -4,7 +4,7 @@
 
 - Wrapper: Capacitor Android, with the game bundled locally for offline-first launch.
 - Display name: Royal Orchard: Match & Conquer.
-- Proposed Android application ID: `com.rahigamesbd.royalorchard` (not yet reserved in Play Console; owner must approve before creating the Play listing because package IDs are permanent).
+- Proposed Android application ID: `com.rahigamesbd.royalorchard` (approved by the project owner on 23 December 2026; it still must be created/reserved in Play Console because package IDs are permanent).
 - Target SDK: the CI build should be reviewed against Google Play's current target API requirement before every upload.
 - Workflow: `.github/workflows/android-build.yml` builds a debug APK and a release AAB artifact.
 
