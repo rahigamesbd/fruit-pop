@@ -920,8 +920,10 @@ async function joinRoyalMatchRoom(){
   const rooms=await royalMatchRequest(royalMatchUrl('royal_match_rooms','room_code=eq.'+code+'&select=room_code,status,started_at,host_id'));
   if(!rooms||!rooms.length)throw new Error('Room not found');
   if(rooms[0].status==='finished')throw new Error('This match has already finished');
+  const existingPlayers=await royalMatchRequest(royalMatchUrl('royal_match_players','room_code=eq.'+code+'&select=player_id'));
+  if(existingPlayers.length>=2&&!existingPlayers.some(p=>p.player_id===royalMatchPlayerId))throw new Error('This room is full');
   await royalMatchUpsertPlayer(0);royalMatchShowRoom(rooms[0].status==='playing');el('royalMatchStatus').textContent=rooms[0].status==='playing'?'MATCH LIVE':'ROOM JOINED';royalMatchNote('Joined successfully! Waiting for the host to start.');await refreshRoyalMatchRoom();startRoyalMatchPolling();if(rooms[0].status==='playing')beginRoyalMatch(rooms[0].started_at,false);
- }catch(e){royalMatchRoomCode='';royalMatchShowRoom();royalMatchNote(e.message==='Room not found'?'Room not found. Check the code.':'Could not join this room. Check the code and try again.')}
+ }catch(e){royalMatchRoomCode='';royalMatchShowRoom();royalMatchNote(e.message==='Room not found'?'Room not found. Check the code.':e.message==='This room is full'?'This room already has two players.':'Could not join this room. Check the code and try again.')}
 }
 async function royalMatchUpsertPlayer(playerScore){
  const body={room_code:royalMatchRoomCode,player_id:royalMatchPlayerId,nickname:globalPlayerNickname||'Player',score:Math.max(0,Math.min(10000000,Math.floor(playerScore||0))),updated_at:new Date().toISOString()};
@@ -943,7 +945,7 @@ async function refreshRoyalMatchRoom(){
  }catch(e){royalMatchNote('Reconnecting to your room…')}
 }
 function renderRoyalMatchPlayers(players){
- const box=el(royalMatchActive?'royalMatchLiveScores':'royalMatchPlayers');if(!box)return;box.innerHTML='';
+ const box=el((royalMatchActive||royalMatchFinished)?'royalMatchLiveScores':'royalMatchPlayers');if(!box)return;box.innerHTML='';
  players.forEach((p,i)=>{const row=document.createElement('div');row.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:'+(i===0?'#f8e4a9':'#ffffff18')+';color:'+(i===0?'#3c2b42':'#fff5dc');const name=document.createElement('strong');name.style.fontSize='12px';name.textContent=(i===0?'👑 ':'')+p.nickname+(p.player_id===royalMatchPlayerId?' (YOU)':'');const value=document.createElement('b');value.style.fontSize='14px';value.textContent=Number(p.score||0).toLocaleString()+' pts';row.append(name,value);box.appendChild(row)});
 }
 async function startRoyalMatch(){
