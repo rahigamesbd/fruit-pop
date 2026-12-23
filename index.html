@@ -192,7 +192,7 @@
 <div class="goal-line"><span>🎯 LEVEL GOAL</span><strong id="goalText">0 / 350</strong></div><div class="progress" role="progressbar" aria-label="Level goal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="goalProgress"><div class="bar" id="bar"></div></div><div class="goal-remaining" id="goalRemaining">350 points to win!</div><div><span class="coins">🪙 Coins: <span id="coins">0</span></span><span class="reward-chip" id="specialInfo">⚡ Super Fruits: 0</span></div>
 <div id="board" aria-label="Fruit matching game"></div><div class="message" id="message">Swipe a fruit toward an adjacent fruit 🍇</div>
 <div class="actions"><button class="secondary" id="hint">💡 Hint</button><button class="primary" id="restart">↻ New Game</button></div>
-<p class="hint">Match 3 fruits to score. Match 4 to create a rocket, match 5 for a rainbow 🌈, and combine special fruits to clear the whole board!</p><footer>Made with sweetness ♥ Rahi Games</footer></main>
+<p class="hint">Match 3 fruits to score. Match 4 creates a rocket 🚀, match 5 creates a rainbow 🌈, and T/L matches create a Super Bomb 💣!</p><footer>Made with sweetness ♥ Rahi Games</footer></main>
 <div class="welcome-screen" id="welcomeScreen">
   <section class="welcome-card" aria-label="Fruit Pop welcome screen">
     <div class="welcome-logo">🍓🍊</div>
@@ -368,15 +368,15 @@ function render(){
   const boardEl=el('board');boardEl.innerHTML='';
   board.forEach((v,i)=>{
     const b=document.createElement('button');
-    b.className='cell'+(specials[i]?' special':'');
+    b.className='cell'+(specials[i]?' special '+specials[i]:'');
     b.setAttribute('aria-label',specials[i]?
       ('Special fruit: '+specials[i]):
       ('Fruit '+(i+1)));
     const face=document.createElement('span');face.className='fruit-face';face.textContent=fruits[v]||'🍓';b.appendChild(face);
     if(specials[i]){
       const mark=document.createElement('span');mark.className='special-mark';
-      mark.textContent=specials[i]==='row'?'↔':'↕';b.appendChild(mark);
-      b.title=specials[i]==='row'?'Swipe to clear a row':'Swipe to clear a column';
+      mark.textContent=specials[i]==='row'?'↔':specials[i]==='col'?'↕':specials[i]==='rainbow'?'🌈':'💣';b.appendChild(mark);
+      b.title=specials[i]==='row'?'Swipe to clear a row':specials[i]==='col'?'Swipe to clear a column':specials[i]==='rainbow'?'Swipe to clear all matching fruits':'Swipe to blast nearby fruits';
     }
     boardEl.appendChild(b);
   });
@@ -396,7 +396,7 @@ function loadGame(){
     if(!data||!Array.isArray(data.board)||data.board.length!==N*N||
       !Array.isArray(data.specials)||data.specials.length!==N*N||
       !data.board.every(v=>Number.isInteger(v)&&v>=0&&v<fruits.length)||
-      !data.specials.every(v=>v===null||v==='row'||v==='col')||
+      !data.specials.every(v=>v===null||v==='row'||v==='col'||v==='rainbow'||v==='bomb')||
       !Number.isFinite(data.score)||!Number.isFinite(data.moves)||
       !Number.isFinite(data.level)||!Number.isFinite(data.coins))return false;
     board=data.board.slice();specials=data.specials.slice();
@@ -461,21 +461,32 @@ function resolve(forceSpecials=[],preferredIndex=null,combo=false){
       activated.add(idx);
       if(specials[idx]==='row'){
         const r=Math.floor(idx/N);for(let c=0;c<N;c++)blast.add(r*N+c);
-      }else{
+      }else if(specials[idx]==='col'){
         const c=idx%N;for(let r=0;r<N;r++)blast.add(r*N+c);
+      }else if(specials[idx]==='rainbow'){
+        const targetFruit=board[idx];
+        for(let j=0;j<N*N;j++)if(board[j]===targetFruit)blast.add(j);
+      }else if(specials[idx]==='bomb'){
+        const row=Math.floor(idx/N),col=idx%N;
+        for(let r=Math.max(0,row-1);r<=Math.min(N-1,row+1);r++)
+          for(let c=Math.max(0,col-1);c<=Math.min(N-1,col+1);c++)blast.add(r*N+c);
       }
       blast.forEach(j=>{if(specials[j]&&!activated.has(j))pending.push(j)});
     }
     const clearSet=new Set([...matched,...blast]);
     const create=[];
+    const overlaps=new Map();
+    groups.forEach(g=>g.indices.forEach(i=>overlaps.set(i,(overlaps.get(i)||0)+1)));
     groups.forEach(g=>{
       if(g.indices.length<4)return;
+      const kind=g.indices.length>=5?'rainbow':
+        g.indices.some(i=>(overlaps.get(i)||0)>1)?'bomb':g.kind;
       let candidates=g.indices.slice();
       if(preferredIndex!==null&&g.indices.includes(preferredIndex)){
         candidates=[preferredIndex,...candidates.filter(x=>x!==preferredIndex)];
       }
       const pos=candidates.find(x=>!blast.has(x)&&!activated.has(x)&&!create.some(c=>c.index===x));
-      if(pos!==undefined)create.push({index:pos,fruit:g.fruit,kind:g.kind});
+      if(pos!==undefined)create.push({index:pos,fruit:g.fruit,kind});
     });
     create.forEach(c=>clearSet.delete(c.index));
     if(!clearSet.size&&!create.length)break;
