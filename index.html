@@ -529,7 +529,6 @@ function showVictoryCelebration(){
   el('victoryStars').textContent='★'.repeat(earnedStars)+'☆'.repeat(3-earnedStars);
   el('victoryStars').setAttribute('aria-label',earnedStars+' out of 3 stars earned');
   el('victoryStarsNote').textContent=earnedStars===3?'PERFECT CLEAR • 3 STARS!':earnedStars===2?'GREAT JOB • 2 STARS':'LEVEL CLEARED • 1 STAR';
-  const modal=el('modal');
   modal.classList.add('victory-mode');
   el('modalTitle').textContent=level>=100?'ULTIMATE CHAMPION! 👑':'SWEET VICTORY!';
   el('modalText').textContent=level>=100
