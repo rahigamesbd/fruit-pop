@@ -678,7 +678,7 @@ body[data-world="9"]::before{background:radial-gradient(ellipse at 50% 12%,#ffe6
 </section>
 <section id="playerAccountPanel" aria-label="Royal player account" style="margin:14px 0;padding:16px;border:1px solid #d8c18a;border-radius:22px;background:radial-gradient(circle at 90% 0%,#fff0c7 0,transparent 38%),linear-gradient(145deg,#171d38,#34254d 60%,#211d3d);box-shadow:0 7px 0 #b58c4b55,0 12px 24px #17132a33;color:#fff5dc;text-align:left">
  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong style="font-size:15px;color:#f7d98e">👤 ROYAL PLAYER ACCOUNT</strong><span id="accountBadge" style="font-size:10px;font-weight:950;color:#bcebd8">GUEST</span></div>
- <p style="margin:7px 0 12px;font-size:11px;color:#e2d8ef">Create an account to keep your royal player profile available when you return on another device.</p>
+ <p style="margin:7px 0 12px;font-size:11px;color:#e2d8ef">OPTIONAL ACCOUNT ONLY — you can play the full game without an ID, email address, password or sign-in. A free account is only for cloud profile and progress sync across devices.</p>
  <div id="accountForm" style="display:grid;gap:8px">
   <input id="accountNickname" maxlength="20" autocomplete="nickname" placeholder="Player nickname (1–20 characters)" aria-label="Player nickname" style="width:100%;border:1px solid #a99bc8;border-radius:11px;padding:10px;background:#fff;color:#302343;font-weight:800">
   <input id="accountEmail" type="email" autocomplete="email" placeholder="Email address" aria-label="Email address" style="width:100%;border:1px solid #a99bc8;border-radius:11px;padding:10px;background:#fff;color:#302343">
@@ -686,7 +686,7 @@ body[data-world="9"]::before{background:radial-gradient(ellipse at 50% 12%,#ffe6
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button id="accountSignUp" type="button" style="border:0;border-radius:12px;padding:11px;background:linear-gradient(135deg,#f6d98b,#c78b38);color:#342344;font-weight:1000">CREATE ACCOUNT</button><button id="accountSignIn" type="button" style="border:1px solid #e4ca8b;border-radius:12px;padding:11px;background:#55406d;color:#fff5dc;font-weight:950">SIGN IN</button></div>
  </div>
  <div id="accountSignedIn" style="display:none;gap:8px;align-items:center;justify-content:space-between"><strong id="accountSignedInName" style="font-size:13px;color:#fff">Royal player</strong><button id="accountSignOut" type="button" style="border:1px solid #e4ca8b;border-radius:11px;padding:9px 12px;background:#55406d;color:#fff5dc;font-weight:950">SIGN OUT</button></div>
- <p id="accountStatus" aria-live="polite" style="margin:10px 0 0;font-size:11px;line-height:1.5;color:#f7d98e">Guest play is still available. Sign in to sync your profile.</p>
+ <p id="accountStatus" aria-live="polite" style="margin:10px 0 0;font-size:11px;line-height:1.5;color:#f7d98e">🎮 GUEST MODE is ready. No account or email needed. Your progress saves on this device; sign-in is optional for cloud sync.</p>
 </section>
 <section id="royalMatchPanel" aria-label="Live Royal Championship" style="margin:14px 0;padding:16px;border:1px solid #d8c18a;border-radius:22px;background:radial-gradient(circle at 90% 0%,#fff0c7 0,transparent 38%),linear-gradient(145deg,#171d38,#34254d 60%,#211d3d);box-shadow:0 7px 0 #b58c4b55,0 12px 24px #17132a33;color:#fff5dc;text-align:left">
  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong style="font-size:15px;color:#f7d98e">👑 LIVE ROYAL CHAMPIONSHIP</strong><span id="royalMatchStatus" style="font-size:10px;font-weight:950;color:#bcebd8">READY</span></div>
@@ -749,8 +749,9 @@ body[data-world="9"]::before{background:radial-gradient(ellipse at 50% 12%,#ffe6
     <div class="welcome-logo">🍓🍊</div>
     <div class="welcome-title">Fruit Pop</div>
     <p class="welcome-tag">A juicy little match adventure!</p>
+    <p style="margin:0 auto 12px;max-width:290px;color:#87546a;font-size:12px;font-weight:750">No ID • No email • No sign-up required. Play instantly as a guest!</p>
     <div class="welcome-fruits">🍇 🍉 🍍 🍒 🥝</div>
-    <button class="primary welcome-play" id="welcomePlay">▶ PLAY NOW</button>
+    <button class="primary welcome-play" id="welcomePlay">▶ PLAY AS GUEST</button>
     <button class="welcome-level" id="openLevels">🏆 Choose Level</button>
     <div class="level-panel" id="levelPanel">
       <strong>Select an unlocked level</strong>
