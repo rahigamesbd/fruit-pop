@@ -1,4 +1,4 @@
-const CACHE_NAME = "fruit-pop-v12";
+const CACHE_NAME = "fruit-pop-v13";
 const APP_FILES = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", event => {
