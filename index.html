@@ -546,6 +546,32 @@ body{background-color:#ffe8f0;background-image:radial-gradient(ellipse at 8% 4%,
 .world-map-icon{transition:transform .25s,filter .25s}.world-map-world.world-open .world-map-icon{filter:drop-shadow(0 3px 5px #0005)}
 .world-map-world.world-open:active .world-map-icon{transform:scale(1.12) rotate(-8deg)}
 @keyframes bossGlow{from{filter:brightness(1)}to{filter:brightness(1.09);box-shadow:0 4px 0 #bd8734,0 0 18px #ffc94c77}}
+/* Ten distinct royal realms and dramatic boss arrival */
+body[data-world="0"]::before{background:radial-gradient(ellipse at 50% 18%,#ff9fca66,transparent 45%),linear-gradient(155deg,#32152f,#67264c 52%,#21162f)}
+body[data-world="1"]::before{background:radial-gradient(ellipse at 50% 12%,#ffe48b66,transparent 42%),linear-gradient(155deg,#123a50,#17677a 52%,#172a49)}
+body[data-world="2"]::before{background:radial-gradient(ellipse at 50% 15%,#c89aff66,transparent 43%),linear-gradient(155deg,#24183e,#49316d 55%,#17172f)}
+body[data-world="3"]::before{background:radial-gradient(ellipse at 50% 15%,#ff8d7a55,transparent 43%),linear-gradient(155deg,#44252b,#795044 55%,#1f2634)}
+body[data-world="4"]::before{background:radial-gradient(ellipse at 50% 12%,#ffe08a77,transparent 42%),linear-gradient(155deg,#4b2c17,#80501f 55%,#251a24)}
+body[data-world="5"]::before{background:radial-gradient(ellipse at 50% 12%,#ffc4dc66,transparent 43%),linear-gradient(155deg,#48203d,#85456e 55%,#25172f)}
+body[data-world="6"]::before{background:radial-gradient(ellipse at 50% 12%,#a8efb477,transparent 42%),linear-gradient(155deg,#123b34,#23684d 55%,#142c32)}
+body[data-world="7"]::before{background:radial-gradient(ellipse at 50% 12%,#9bbcff77,transparent 42%),linear-gradient(155deg,#111d49,#293c78 55%,#17162f)}
+body[data-world="8"]::before{background:radial-gradient(ellipse at 50% 12%,#c7f4ff77,transparent 42%),linear-gradient(155deg,#172d52,#354b82 55%,#17172f)}
+body[data-world="9"]::before{background:radial-gradient(ellipse at 50% 12%,#ffe69a88,transparent 42%),linear-gradient(155deg,#34213b,#64402e 55%,#17152c)}
+.world-map-world[data-world="0"]{background:linear-gradient(130deg,#f08bb51c,#54213e66)}
+.world-map-world[data-world="1"]{background:linear-gradient(130deg,#75e6e31e,#123f5866)}
+.world-map-world[data-world="2"]{background:linear-gradient(130deg,#c49aff22,#39235c66)}
+.world-map-world[data-world="3"]{background:linear-gradient(130deg,#ff9a7022,#60372d66)}
+.world-map-world[data-world="4"]{background:linear-gradient(130deg,#ffdc7b25,#5a351b66)}
+.world-map-world[data-world="5"]{background:linear-gradient(130deg,#ffb9d82a,#612b5066)}
+.world-map-world[data-world="6"]{background:linear-gradient(130deg,#9de6a322,#16463366)}
+.world-map-world[data-world="7"]{background:linear-gradient(130deg,#9bbcff22,#1c285c66)}
+.world-map-world[data-world="8"]{background:linear-gradient(130deg,#c3f2ff22,#243d6c66)}
+.world-map-world[data-world="9"]{background:linear-gradient(130deg,#ffe08a2b,#4d302666)}
+#board.boss-arena{animation:bossBoardPulse 2.5s ease both}
+#board.boss-arena::before{content:attr(data-boss-icon) "\A" attr(data-boss-title);white-space:pre;position:absolute;z-index:9;inset:0;display:grid;place-content:center;text-align:center;border-radius:22px;background:radial-gradient(circle,#fff4cddd 0%,#dba64de8 48%,#21162fef 100%);color:#fff4c7;font-size:clamp(23px,7vw,38px);font-weight:1000;letter-spacing:2px;text-shadow:0 3px #704319,0 8px 20px #1b1025;pointer-events:none;animation:bossGate 2.5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes bossGate{0%{opacity:0;transform:scale(.3) rotate(-8deg)}18%{opacity:1;transform:scale(1.08) rotate(2deg)}35%,70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.35) rotate(5deg)}}
+@keyframes bossBoardPulse{0%,100%{box-shadow:inset 0 1px 18px #ffffff80,0 18px 38px #7c456b30}25%,65%{box-shadow:inset 0 1px 18px #fff,0 0 0 4px #f5ce6b99,0 0 32px #ffca55}}
+@media(prefers-reduced-motion:reduce){#board.boss-arena,#board.boss-arena::before{animation:none}}
 </style></head>
 <body><main>
 <div class="top"><div class="brand">🍓 Fruit Pop</div><div style="display:flex;gap:6px"><button class="pill" id="music">🎵 Music ON</button><button class="pill" id="sound">🔊 Sound ON</button></div></div>
@@ -634,6 +660,32 @@ let royalRelics=[];
 let royalKeys=0;
 const isBossLevel=()=>level%10===0;
 const bossChestReward=()=>100+Math.floor((level-1)/10)*25;
+const worldThemes=[
+ ['🍓','Strawberry Gardens','Rose-gold fountains and candy-pink flower arches','rose','🌺','Rose Crown'],
+ ['🍊','Citrus Coast','Sunlit marble terraces beside a sparkling sea','sun','🦁','Sunfire Emblem'],
+ ['🍇','Grape Vine Valley','Amethyst vineyards and velvet-purple towers','vine','🦄','Amethyst Scepter'],
+ ['🍉','Watermelon Oasis','Emerald palms, ruby pools and desert stars','oasis','🐉','Ruby Oasis Gem'],
+ ['🍍','Pineapple Palace','Golden halls, gilded pillars and royal chandeliers','gold','🦚','Golden Royal Seal'],
+ ['🍒','Cherry Blossom Hills','Blush petals drifting through moonlit gardens','blossom','🦋','Blossom Tiara'],
+ ['🥝','Kiwi Emerald Forest','Ancient jade trees and glowing enchanted ruins','emerald','🦌','Emerald Heart'],
+ ['🫐','Blueberry Moonland','Deep sapphire skies, silver moons and stardust','moon','🦉','Moonstone Orb'],
+ ['💎','Crystal Fruit Kingdom','Prismatic crystal halls and diamond waterfalls','crystal','🐲','Crystal Crown'],
+ ['👑','Royal Crown Citadel','The grand imperial palace beneath golden auroras','citadel','👑','Imperial Crown']
+];
+let bossIntroTimer=null;
+function currentWorldIndex(){return Math.max(0,Math.min(9,Math.floor((level-1)/10)))}
+function applyWorldTheme(){document.body.dataset.world=String(currentWorldIndex())}
+function startBossEntrance(){
+ if(!isBossLevel())return;
+ const boardEl=el('board'),world=worldThemes[currentWorldIndex()];
+ if(!boardEl)return;
+ clearTimeout(bossIntroTimer);
+ boardEl.dataset.bossIcon=world[4];
+ boardEl.dataset.bossTitle='WORLD '+(currentWorldIndex()+1)+' BOSS';
+ boardEl.classList.remove('boss-arena');void boardEl.offsetWidth;
+ boardEl.classList.add('boss-arena');
+ bossIntroTimer=setTimeout(()=>boardEl.classList.remove('boss-arena'),2600);
+}
 const starMilestones=[{stars:10,coins:100},{stars:25,coins:150},{stars:50,coins:250},{stars:100,coins:400},{stars:150,coins:600},{stars:200,coins:800},{stars:250,coins:1000},{stars:300,coins:1500}];
 const el=id=>document.getElementById(id),target=()=>350+(level-1)*150+(isBossLevel()?250:0);
 
