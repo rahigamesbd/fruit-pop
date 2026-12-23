@@ -680,6 +680,8 @@ body[data-world="9"]::before{background:radial-gradient(ellipse at 50% 12%,#ffe6
  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong style="font-size:15px;color:#f7d98e">👤 ROYAL PLAYER ACCOUNT</strong><span id="accountBadge" style="font-size:10px;font-weight:950;color:#bcebd8">GUEST</span></div>
  <p style="margin:7px 0 12px;font-size:11px;color:#e2d8ef">OPTIONAL ACCOUNT ONLY — you can play the full game without an ID, email address, password or sign-in. A free account is only for cloud profile and progress sync across devices.</p>
  <div id="accountForm" style="display:grid;gap:8px">
+  <button id="accountGuestCreate" type="button" style="border:1px solid #e4ca8b;border-radius:12px;padding:12px;background:linear-gradient(135deg,#fff0c7,#e7bd68);color:#342344;font-weight:1000">🎮 CREATE GUEST ACCOUNT • NO EMAIL</button>
+  <p style="margin:0;font-size:10px;color:#e2d8ef;text-align:center">Guest Account gets a unique player ID for international ranking. Save it on this device; signing out or clearing browser data may lose access.</p>
   <input id="accountNickname" maxlength="20" autocomplete="nickname" placeholder="Player nickname (1–20 characters)" aria-label="Player nickname" style="width:100%;border:1px solid #a99bc8;border-radius:11px;padding:10px;background:#fff;color:#302343;font-weight:800">
   <input id="accountEmail" type="email" autocomplete="email" placeholder="Email address" aria-label="Email address" style="width:100%;border:1px solid #a99bc8;border-radius:11px;padding:10px;background:#fff;color:#302343">
   <input id="accountPassword" type="password" autocomplete="current-password" minlength="8" placeholder="Password (at least 8 characters)" aria-label="Password" style="width:100%;border:1px solid #a99bc8;border-radius:11px;padding:10px;background:#fff;color:#302343">
@@ -1136,7 +1138,7 @@ async function submitGlobalScore(stars){
   try{
     const token=await fpAccountAccessToken();
     if(!token){
-      el('globalLeaderboardStatus').textContent='🔐 Sign in to submit scores for server review. Guest play is still available.';
+      el('globalLeaderboardStatus').textContent='🔐 Create a Guest Account (no email) or sign in to submit scores for international ranking. Unregistered guest scores are not ranked.';
       return;
     }
     const response=await fetch(FP_SUPABASE_URL+'/functions/v1/submit-score',{
@@ -2225,7 +2227,10 @@ const fpAccountSessionKey='fruitPopAccountSessionV1';
 function fpAccountSetStatus(message,isError=false){const n=el('accountStatus');if(n){n.textContent=message;n.style.color=isError?'#ffb6c7':'#f7d98e'}}
 function fpAccountSaveSession(session){
  fpAccountSession=session;
- try{if(session)sessionStorage.setItem(fpAccountSessionKey,JSON.stringify(session));else sessionStorage.removeItem(fpAccountSessionKey)}catch(e){}
+ try{
+  if(session){localStorage.setItem(fpAccountSessionKey,JSON.stringify(session));sessionStorage.removeItem(fpAccountSessionKey)}
+  else{localStorage.removeItem(fpAccountSessionKey);sessionStorage.removeItem(fpAccountSessionKey)}
+ }catch(e){}
 }
 function fpAccountHeaders(token){
  return {apikey:FP_SUPABASE_KEY,Authorization:'Bearer '+(token||FP_SUPABASE_KEY),'Content-Type':'application/json'};
@@ -2299,8 +2304,8 @@ function fpAccountRender(signedIn){
  const form=el('accountForm'),active=el('accountSignedIn'),badge=el('accountBadge');
  if(form)form.style.display=signedIn?'none':'grid';
  if(active)active.style.display=signedIn?'flex':'none';
- if(badge)badge.textContent=signedIn?'SIGNED IN':'GUEST';
- if(signedIn&&el('accountSignedInName'))el('accountSignedInName').textContent=(globalPlayerNickname||'Royal Player')+' • '+(fpAccountUser?.email||'Account active');
+ if(badge)badge.textContent=signedIn?(fpAccountUser?.is_anonymous?'GUEST ACCOUNT':'SIGNED IN'):'NO ACCOUNT';
+ if(signedIn&&el('accountSignedInName'))el('accountSignedInName').textContent=(globalPlayerNickname||'Royal Player')+' • '+(fpAccountUser?.is_anonymous?'Guest ID active':(fpAccountUser?.email||'Account active'));
 }
 async function fpAccountApplyProfile(token){
  if(!fpAccountUser?.id)return;
@@ -2317,6 +2322,21 @@ async function fpAccountApplyProfile(token){
  if(el('globalPlayerCountry'))el('globalPlayerCountry').value=profile.country_code||'BD';
  renderGlobalPlayer();fpAccountRender(true);
 }
+async function fpAccountCreateGuest(){
+ const nickname=(el('accountNickname')?.value||globalPlayerNickname||'').trim();
+ if(!nickname||nickname.length>20){fpAccountSetStatus('Enter a player nickname (1–20 characters) to create your Guest Account.',true);return}
+ if(!navigator.onLine){fpAccountSetStatus('Connect to the internet once to create your Guest Account.',true);return}
+ fpAccountSetStatus('Creating your private Guest ID…');
+ try{
+  const data=await fpAccountAuth('signup',{data:{nickname,account_type:'guest'}});
+  if(!data.access_token||!data.user)throw new Error('Guest Account could not be created. Please try again.');
+  fpAccountSaveSession(data);fpAccountUser=data.user;
+  await fpAccountApplyProfile(data.access_token);
+  await fpAccountSyncGameSave(data.access_token);
+  fpAccountSetStatus('🎮 Guest Account created! Your unique player ID is active. Scores can now be submitted for international review.');
+ }catch(e){fpAccountSetStatus((e.message||'Could not create Guest Account.')+' If anonymous sign-in is disabled, enable it in Supabase Auth settings.',true)}
+}
+el('accountGuestCreate')?.addEventListener('click',fpAccountCreateGuest);
 async function fpAccountSignUp(){
  const email=(el('accountEmail')?.value||'').trim(),password=el('accountPassword')?.value||'',nickname=(el('accountNickname')?.value||'').trim();
  if(!nickname||nickname.length>20){fpAccountSetStatus('Please enter a nickname from 1 to 20 characters.',true);return}
@@ -2348,7 +2368,7 @@ async function fpAccountSignIn(){
 }
 async function fpAccountRestore(){
  try{
-  const saved=sessionStorage.getItem(fpAccountSessionKey);if(!saved)return;
+  const saved=localStorage.getItem(fpAccountSessionKey)||sessionStorage.getItem(fpAccountSessionKey);if(!saved)return;
   fpAccountSession=JSON.parse(saved);const token=await fpAccountAccessToken();if(!token)return;
   const response=await fetch(FP_SUPABASE_URL+'/auth/v1/user',{headers:fpAccountHeaders(token)});
   if(!response.ok)throw new Error('Session expired');
