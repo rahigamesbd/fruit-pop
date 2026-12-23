@@ -7,8 +7,10 @@ if (!existsSync(manifest)) throw new Error("Generated Android manifest not found
 
 const adaptiveDir = root + "/mipmap-anydpi-v26";
 const drawableDir = root + "/drawable";
+const valuesDir = root + "/values";
 await mkdir(adaptiveDir, { recursive: true });
 await mkdir(drawableDir, { recursive: true });
+await mkdir(valuesDir, { recursive: true });
 
 const foreground = `<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
