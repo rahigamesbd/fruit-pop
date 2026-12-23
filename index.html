@@ -221,6 +221,16 @@
 .victory-kicker{display:none;margin:1px 0 3px;color:#a66a24;font-size:10px;font-weight:1000;letter-spacing:2px}
 #modal.victory-mode .victory-kicker{display:block}
 #modal.victory-mode .victory-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:11px 0 12px}
+#modal.victory-mode .victory-star-rating{display:block;margin:4px 0 7px;animation:starsReveal .65s cubic-bezier(.2,.8,.2,1) both}
+.victory-stars{font-size:clamp(30px,8vw,38px);line-height:1.1;letter-spacing:5px;font-weight:1000;color:#e5a52d;text-shadow:0 2px 0 #fff,0 4px 8px #a96b2b55}
+.victory-stars-note{display:block;margin-top:2px;color:#a66a24;font-size:9px;font-weight:1000;letter-spacing:1.4px}
+@keyframes starsReveal{0%{opacity:0;transform:translateY(8px) scale(.7)}70%{opacity:1;transform:translateY(-2px) scale(1.08)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.level-choice{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px}
+.level-number{font-size:15px;line-height:1.1}
+.level-stars{font-size:9px;letter-spacing:1px;color:#d99a25;line-height:1.1;white-space:nowrap}
+.level-choice.current .level-stars{color:#fff1a7}
+.level-stars.unrated{opacity:.55;color:#b99ba8}
+
 .victory-summary>div{min-width:0;padding:9px 4px 8px;border:1px solid #fff;border-radius:14px;background:linear-gradient(145deg,#fff,#fff2d7);box-shadow:0 3px 0 #edcf91,0 6px 12px #9b6a2920}
 .victory-summary small{display:block;color:#986c43;font-size:9px;font-weight:950;letter-spacing:.45px}
 .victory-summary strong{display:block;margin-top:3px;color:#a75b12;font-size:clamp(15px,4vw,20px);font-weight:1000;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -398,13 +408,13 @@ body{background-color:#ffe8f0;background-image:radial-gradient(ellipse at 8% 4%,
     <p class="welcome-foot">SWEET MATCH • RAHI GAMES</p>
   </section>
 </div>
-<div class="modal" id="modal"><div class="dialog"><div class="victory-confetti" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="victory-hero"><span class="victory-orbit left">🌟</span><span class="victory-trophy">🏆</span><span class="victory-orbit right">💎</span></div><div class="victory-kicker">RAHI GAMES • VICTORY</div><h2 id="modalTitle">Great job!</h2><p id="modalText">You are ready for the next level!</p><div class="victory-summary"><div><small>LEVEL</small><strong id="victoryLevel">1</strong></div><div><small>FINAL SCORE</small><strong id="victoryScore">0</strong></div><div><small>COINS</small><strong id="victoryWallet">0</strong></div></div><div class="reward-stage" id="rewardStage"><div class="reward-fruits">🍓 🍊 🍇</div><strong class="reward-coins" id="victoryReward">🪙 +10 BONUS COINS</strong><div class="reward-coins-rain" aria-hidden="true"><span>🪙</span><span>🪙</span><span>🪙</span><span>🪙</span><span>🪙</span></div><p class="reward-note">A sweet victory is yours!</p></div><button class="primary" id="next">Next Level ➜</button><button class="secondary" id="close">Close</button></div></div>
+<div class="modal" id="modal"><div class="dialog"><div class="victory-confetti" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="victory-hero"><span class="victory-orbit left">🌟</span><span class="victory-trophy">🏆</span><span class="victory-orbit right">💎</span></div><div class="victory-kicker">RAHI GAMES • VICTORY</div><h2 id="modalTitle">Great job!</h2><p id="modalText">You are ready for the next level!</p><div class="victory-star-rating"><div class="victory-stars" id="victoryStars" aria-label="Three star rating">☆☆☆</div><small class="victory-stars-note" id="victoryStarsNote">LEVEL RATING</small></div><div class="victory-summary"><div><small>LEVEL</small><strong id="victoryLevel">1</strong></div><div><small>FINAL SCORE</small><strong id="victoryScore">0</strong></div><div><small>COINS</small><strong id="victoryWallet">0</strong></div></div><div class="reward-stage" id="rewardStage"><div class="reward-fruits">🍓 🍊 🍇</div><strong class="reward-coins" id="victoryReward">🪙 +10 BONUS COINS</strong><div class="reward-coins-rain" aria-hidden="true"><span>🪙</span><span>🪙</span><span>🪙</span><span>🪙</span><span>🪙</span></div><p class="reward-note">A sweet victory is yours!</p></div><button class="primary" id="next">Next Level ➜</button><button class="secondary" id="close">Close</button></div></div>
 <script>
 const fruits=['🍓','🍊','🍇','🍉','🍍','🍒','🥝'],N=8;
 let board=[],specials=[],swipeStart=null,score=0,moves=25,level=1,coins=0,ctx=null;
 let soundOn=true,musicOn=true,musicTimer=null,musicStep=0,finished=false,comboChain=0,bestCombo=0,unlockedBadges=[];
 let dailyChallenge={date:'',progress:0,claimed:false};
-let highScore=0,highestLevel=1;
+let highScore=0,highestLevel=1,levelStars={};
 const el=id=>document.getElementById(id),target=()=>350+(level-1)*150;
 
 function ensureAudio(){
@@ -496,6 +506,13 @@ function triggerComboBurst(level){
 }
 
 function showVictoryCelebration(){
+  const modal=el('modal');
+  const earnedStars=moves>=12?3:moves>=6?2:1;
+  levelStars[level]=Math.max(levelStars[level]||0,earnedStars);
+  saveGame();
+  el('victoryStars').textContent='★'.repeat(earnedStars)+'☆'.repeat(3-earnedStars);
+  el('victoryStars').setAttribute('aria-label',earnedStars+' out of 3 stars earned');
+  el('victoryStarsNote').textContent=earnedStars===3?'PERFECT CLEAR • 3 STARS!':earnedStars===2?'GREAT JOB • 2 STARS':'LEVEL CLEARED • 1 STAR';
   const modal=el('modal');
   modal.classList.add('victory-mode');
   el('modalTitle').textContent=level>=100?'ULTIMATE CHAMPION! 👑':'SWEET VICTORY!';
@@ -673,7 +690,7 @@ function addDailyProgress(count){
 function saveGame(){
   try{
     localStorage.setItem('fruitPopSaveV1',JSON.stringify({
-      board,specials,score,moves,level,coins,finished,soundOn,musicOn,comboChain,bestCombo,unlockedBadges,highScore,highestLevel
+      board,specials,score,moves,level,coins,finished,soundOn,musicOn,comboChain,bestCombo,unlockedBadges,highScore,highestLevel,levelStars
     }));
   }catch(e){}
 }
@@ -697,6 +714,13 @@ function loadGame(){
     unlockedBadges=Array.isArray(data.unlockedBadges)?data.unlockedBadges.filter(x=>['combo3','combo5','coins100','level5'].includes(x)):[];
     highScore=Number.isFinite(data.highScore)?Math.max(0,data.highScore):0;
     highestLevel=Number.isFinite(data.highestLevel)?Math.max(1,data.highestLevel):level;
+    levelStars={};
+    if(data.levelStars&&typeof data.levelStars==='object'&&!Array.isArray(data.levelStars)){
+      Object.keys(data.levelStars).forEach(key=>{
+        const n=Number(key),stars=Number(data.levelStars[key]);
+        if(Number.isInteger(n)&&n>=1&&n<=100&&Number.isInteger(stars)&&stars>=1&&stars<=3)levelStars[n]=stars;
+      });
+    }
     el('sound').textContent=soundOn?'🔊 Sound ON':'🔇 Sound OFF';
     el('music').textContent=musicOn?'🎵 Music ON':'🎵 Music OFF';
     render();update();
@@ -1097,13 +1121,20 @@ function showLevelChoices(){
   const unlocked=Math.max(1,Math.min(level,100));
   for(let n=1;n<=unlocked;n++){
     const b=document.createElement('button');
+    const bestStars=levelStars[n]||0;
     b.className='level-choice'+(n===level?' current':'');
-    b.textContent=n===level?'★ '+n:String(n);
-    b.setAttribute('aria-label','Start level '+n);
+    const number=document.createElement('span');
+    number.className='level-number';
+    number.textContent=String(n);
+    const stars=document.createElement('span');
+    stars.className='level-stars'+(bestStars?'':' unrated');
+    stars.textContent='★'.repeat(bestStars)+'☆'.repeat(3-bestStars);
+    b.append(number,stars);
+    b.setAttribute('aria-label','Start level '+n+(bestStars?', best rating '+bestStars+' out of 3 stars':''));
     b.onclick=()=>{
       level=n;score=0;moves=25;finished=false;comboChain=0;makeBoard();
       let tries=0;while(!hasMove()&&tries++<20)makeBoard();
-      el('modal').classList.remove('show');
+      el('modal').classList.remove('show','victory-mode');
       el('welcomeScreen').style.display='none';
       el('message').textContent='Level '+level+' — ready, set, match! 🍓';
       render();update();
