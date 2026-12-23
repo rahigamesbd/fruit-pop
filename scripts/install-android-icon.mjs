@@ -56,6 +56,7 @@ for (const entry of await readdir(root, { withFileTypes: true })) {
     if (/^ic_launcher(_round|_foreground)?\\.png$/.test(file)) await unlink(dir + "/" + file);
   }
 }
-\nconst source = await readFile(manifest, "utf8");
+
+const source = await readFile(manifest, "utf8");
 if (!source.includes("@mipmap/ic_launcher")) throw new Error("Expected launcher icon reference not found in Android manifest");
 console.log("Royal Orchard adaptive launcher icon installed (purple/gold crown and ruby apple).");
