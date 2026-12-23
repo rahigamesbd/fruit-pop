@@ -675,6 +675,11 @@ body[data-world="9"]::before{background:radial-gradient(ellipse at 50% 12%,#ffe6
  <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><small id="rtBest" style="font-size:10px;color:#79536a">🏅 Daily best: 0</small><button id="rtStart" type="button" style="border:0;border-radius:999px;padding:10px 16px;background:linear-gradient(110deg,#9c62b5,#e16b9d);color:white;font:inherit;font-size:11px;font-weight:950;box-shadow:0 3px 0 #a44c7e">👑 START TOURNAMENT</button></div>
  <p id="rtReward" aria-live="polite" style="margin:9px 0 0;font-size:11px;font-weight:850;color:#94601c">🥇 3,000 pts = 100 coins • 🥈 2,000 = 60 • 🥉 1,000 = 25</p>
 </section>
+<section id="royalLeague" aria-label="Royal League" style="margin:12px 0;padding:15px;border:1px solid #d9bd78;border-radius:20px;background:linear-gradient(140deg,#fff8e5,#f2e9ff);box-shadow:0 4px 0 #d8b66b55;text-align:left">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong style="font-size:14px;color:#80511c">👑 ROYAL LEAGUE</strong><span style="font-size:10px;font-weight:900;color:#906b86">SEASON 1</span></div>
+ <div style="display:flex;align-items:center;gap:12px;margin:12px 0"><div id="rlEmblem" style="width:62px;height:62px;flex:none;display:grid;place-items:center;border-radius:50%;font-size:30px;background:linear-gradient(145deg,#fff1bd,#e6c36b);box-shadow:0 4px 10px #8b632b33">🥇</div><div style="min-width:0;flex:1"><strong id="rlTier" style="display:block;font-size:19px;color:#9b6a22">GOLD LEAGUE</strong><small id="rlPoints" style="font-size:11px;color:#79536a">0 LEAGUE POINTS</small><div style="height:8px;margin-top:8px;border-radius:20px;background:#e7dce8;overflow:hidden"><div id="rlBar" style="height:100%;width:0;background:linear-gradient(90deg,#e6b84f,#d98ac1);transition:width .3s"></div></div></div></div>
+ <div style="display:flex;justify-content:space-between;gap:8px;font-size:10px;color:#79536a"><span id="rlNext">500 pts to Silver</span><span id="rlBest">Best: Gold</span></div><p style="margin:9px 0 0;font-size:10px;color:#876d7c">Earn league points from your daily tournament score. Climb from Gold to Silver, then Diamond!</p>
+</section>
 <section id="royalQuest" aria-label="Royal Daily Quest" style="margin:14px 0;padding:14px;border:1px solid #e8c77b;border-radius:20px;background:linear-gradient(145deg,#fff9e8,#fff0f7);box-shadow:0 5px 0 #d8b66b55,0 10px 22px #28162b22;text-align:left">
  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong style="color:#98601c">👑 ROYAL DAILY QUEST</strong><span id="royalQuestReward" style="font-size:12px;font-weight:900;color:#a56a18">🎁 +100 coins</span></div>
  <p style="margin:5px 0 10px;font-size:12px;color:#79536a">Complete all three royal missions before the day ends!</p>
@@ -1942,6 +1947,13 @@ if ("serviceWorker" in navigator) {
 const royalTournamentKey='fruitPopRoyalTournamentV1';
 let royalTournament={date:'',best:0,claimed:false};
 let royalTournamentActive=false,royalTournamentTime=60,royalTournamentScore=0,royalTournamentCombo=0,royalTournamentTimer=null;
+const royalLeagueKey='fruitPopRoyalLeagueV1';
+let royalLeague={points:0,bestTier:0};
+const royalLeagueTiers=[{name:'GOLD LEAGUE',emoji:'🥇',floor:0,next:500},{name:'SILVER LEAGUE',emoji:'🥈',floor:500,next:1500},{name:'DIAMOND LEAGUE',emoji:'💎',floor:1500,next:null}];
+function loadRoyalLeague(){try{const v=JSON.parse(localStorage.getItem(royalLeagueKey)||'null');if(v)royalLeague={points:Math.max(0,Number(v.points)||0),bestTier:Math.max(0,Math.min(2,Number(v.bestTier)||0))}}catch(e){}renderRoyalLeague()}
+function saveRoyalLeague(){try{localStorage.setItem(royalLeagueKey,JSON.stringify(royalLeague))}catch(e){}}
+function renderRoyalLeague(){const tierIndex=royalLeague.points>=1500?2:royalLeague.points>=500?1:0,tier=royalLeagueTiers[tierIndex];royalLeague.bestTier=Math.max(royalLeague.bestTier,tierIndex);const emblem=el('rlEmblem'),name=el('rlTier'),points=el('rlPoints'),bar=el('rlBar'),next=el('rlNext'),best=el('rlBest');if(!emblem)return;emblem.textContent=tier.emoji;emblem.style.background=tierIndex===2?'linear-gradient(145deg,#e8e5ff,#a99be9)':tierIndex===1?'linear-gradient(145deg,#fff,#bfc7d4)':'linear-gradient(145deg,#fff1bd,#e6c36b)';name.textContent=tier.name;points.textContent=royalLeague.points.toLocaleString()+' LEAGUE POINTS';bar.style.width=(tier.next===null?100:Math.max(0,Math.min(100,(royalLeague.points-tier.floor)/(tier.next-tier.floor)*100)))+'%';next.textContent=tier.next===null?'🏆 TOP TIER REACHED':(tier.next-royalLeague.points)+' pts to '+(tierIndex===0?'Silver':'Diamond');best.textContent='Best: '+royalLeagueTiers[royalLeague.bestTier].name.replace(' LEAGUE','')}
+function addRoyalLeaguePoints(score){const earned=Math.max(0,Math.floor(score/100));if(!earned)return 0;const oldTier=royalLeague.points>=1500?2:royalLeague.points>=500?1:0;royalLeague.points+=earned;saveRoyalLeague();renderRoyalLeague();const newTier=royalLeague.points>=1500?2:royalLeague.points>=500?1:0;if(newTier>oldTier){el('message').textContent='🎉 PROMOTION! Welcome to '+royalLeagueTiers[newTier].name+'!';playRewardSound()}return earned}
 function royalTournamentDay(){return todayKey()}
 function loadRoyalTournament(){
  try{const v=JSON.parse(localStorage.getItem(royalTournamentKey)||'null');const day=royalTournamentDay();royalTournament=v&&v.date===day?{date:day,best:Math.max(0,Number(v.best)||0),claimed:!!v.claimed}:{date:day,best:0,claimed:false};}catch(e){royalTournament={date:royalTournamentDay(),best:0,claimed:false}}
@@ -1978,15 +1990,17 @@ function finishRoyalTournament(){
  if(!royalTournamentActive)return;
  clearInterval(royalTournamentTimer);royalTournamentTimer=null;royalTournamentActive=false;
  const points=royalTournamentScore;
+ const leaguePoints=addRoyalLeaguePoints(points);
  const reward=points>=3000?100:points>=2000?60:points>=1000?25:points>0?10:0;
  royalTournament.claimed=true;royalTournament.best=Math.max(royalTournament.best,points);
  coins+=reward;saveRoyalTournament();renderRoyalTournament();update();
- const note='🏁 TOURNAMENT OVER! '+points.toLocaleString()+' points • '+(reward?'+'+reward+' coins earned!':'Play again tomorrow for another chance.');
+ const note='🏁 TOURNAMENT OVER! '+points.toLocaleString()+' points • +'+leaguePoints+' league pts • '+(reward?'+'+reward+' coins earned!':'Play again tomorrow for another chance.');
  el('rtReward').textContent=reward?'🎉 '+note:'Keep practicing—your next royal challenge awaits!';
  el('message').textContent=note;playRewardSound();
 }
 el('rtStart').onclick=startRoyalTournament;
 loadRoyalTournament();
+loadRoyalLeague();
 
 /* ROYAL DAILY QUEST — three fresh missions, saved locally each day. */
 const royalQuestKey='fruitPopRoyalQuestV1';
