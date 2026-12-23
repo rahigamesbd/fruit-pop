@@ -1089,23 +1089,23 @@ function musicTick(){
   if(!musicOn||!ctx||ctx.state!=='running')return;
   const step=musicStep%16,ci=Math.floor(step/4),chord=chords[ci],now=ctx.currentTime;
   if(step%4===0){
-    guitarPluck(chord[0]/2,now,.032);
-    chord.forEach((n,i)=>guitarPluck(n,now+i*.045,.021));
-    royalBell(chord[3]*2,now+.08,.012);
+    guitarPluck(chord[0]/2,now,.010);
+    chord.forEach((n,i)=>guitarPluck(n,now+i*.065,.0065));
+    royalBell(chord[3]*2,now+.12,.0045);
   }else{
     const arp=[2,1,3,1][step%4];
-    guitarPluck(chord[arp],now,.032);
+    guitarPluck(chord[arp],now,.009);
   }
   const melody=royalMelody[step];
-  if(melody)royalBell(melody,now+.025,step%4===0?.023:.016);
-  if(step===0||step===8)tone(73.42,.24,'triangle',.025);
+  if(melody)royalBell(melody,now+.04,step%4===0?.007:.005);
+  if(step===0||step===8)tone(73.42,.32,'triangle',.006);
   musicStep++;
 }
 function startMusic(){
   if(!musicOn)return;
   const a=ensureAudio();if(!a)return;
   if(musicTimer)return;
-  musicStep=0;musicTick();musicTimer=setInterval(musicTick,310);
+  musicStep=0;musicTick();musicTimer=setInterval(musicTick,430);
 }
 function stopMusic(){
   if(musicTimer){clearInterval(musicTimer);musicTimer=null}
