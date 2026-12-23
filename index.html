@@ -513,6 +513,30 @@ body{background-color:#ffe8f0;background-image:radial-gradient(ellipse at 8% 4%,
 @media(max-width:380px){.welcome-card{padding:25px 15px 21px}.level-grid{gap:7px}.level-choice{min-height:52px}}
 @media(prefers-reduced-motion:reduce){.level-choice{transition:none}}
 
+
+/* Interactive Royal World Map */
+.level-panel{max-height:min(68vh,690px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d9b66b #25233a}
+.world-map-summary{display:flex;align-items:center;gap:9px;text-align:left;padding:11px;margin:4px 0 12px;border:1px solid #e7c77788;border-radius:15px;background:linear-gradient(115deg,#fff0bd22,#d6a84b18);box-shadow:inset 0 1px #fff2}
+.world-map-crown{font-size:27px;filter:drop-shadow(0 3px 3px #0005)}
+.world-map-summary div{display:grid;gap:3px;flex:1;min-width:0}
+.world-map-summary strong{font-size:10px;letter-spacing:.7px;color:#ffe1a0}
+.world-map-summary small{font-size:9px;color:#e8d7b7}
+.world-map-summary>b{font-size:11px;color:#ffe29b;white-space:nowrap}
+.world-map-world{margin:10px 0 13px;padding:10px;border:1px solid #d9b66b55;border-radius:17px;background:linear-gradient(145deg,#ffffff0d,#00000012);text-align:left}
+.world-map-world.world-locked{opacity:.62}
+.world-map-heading{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.world-map-icon{width:35px;height:35px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(145deg,#fff0bf,#bd8a43);box-shadow:0 3px 0 #79552d;font-size:20px;flex:none}
+.world-map-details{display:grid;gap:2px;min-width:0;flex:1}
+.world-map-details strong{font-size:10px;line-height:1.3;color:#ffe2a4}
+.world-map-details small{font-size:9px;color:#d7c7a8}
+.world-map-tally{font-size:9px;color:#f6d78d;white-space:nowrap}
+.world-map-path{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:3px 2px 7px}
+.world-map-path .level-choice{min-width:0;min-height:53px;border-radius:12px}
+.world-map-path .level-choice.locked{background:linear-gradient(145deg,#4b4b5b,#303347);border:1px solid #858094;color:#aaa;box-shadow:0 3px 0 #202235;cursor:not-allowed}
+.world-map-path .level-choice.locked .level-stars{color:#aaa;font-size:8px}
+.world-map-path .level-choice.current{outline:2px solid #fff0ad;outline-offset:2px}
+@media(max-width:360px){.world-map-world{padding:8px}.world-map-path{gap:6px}.world-map-path .level-choice{min-height:49px}.world-map-details strong{font-size:9px}}
+
 </style></head>
 <body><main>
 <div class="top"><div class="brand">🍓 Fruit Pop</div><div style="display:flex;gap:6px"><button class="pill" id="music">🎵 Music ON</button><button class="pill" id="sound">🔊 Sound ON</button></div></div>
@@ -1624,28 +1648,61 @@ function showLevelChoices(){
   renderStarCollection();
   const grid=el('levelGrid');grid.innerHTML='';
   const unlocked=Math.max(1,Math.min(level,100));
-  for(let n=1;n<=unlocked;n++){
-    const b=document.createElement('button');
-    const bestStars=levelStars[n]||0;
-    b.className='level-choice'+(n===level?' current':'');
-    const number=document.createElement('span');
-    number.className='level-number';
-    number.textContent=String(n);
-    const stars=document.createElement('span');
-    stars.className='level-stars'+(bestStars?'':' unrated');
-    stars.textContent='★'.repeat(bestStars)+'☆'.repeat(3-bestStars);
-    b.append(number,stars);
-    b.setAttribute('aria-label','Start level '+n+(bestStars?', best rating '+bestStars+' out of 3 stars':''));
-    b.onclick=()=>{
-      level=n;score=0;moves=25;finished=false;comboChain=0;makeBoard();
-      let tries=0;while(!hasMove()&&tries++<20)makeBoard();
-      el('modal').classList.remove('show','victory-mode');
-      el('welcomeScreen').style.display='none';
-      el('message').textContent='Level '+level+' — ready, set, match! 🍓';
-      render();update();
-    };
-    grid.appendChild(b);
-  }
+  const worlds=[
+    ['🍓','Strawberry Gardens','A bright beginning'],
+    ['🍊','Citrus Coast','Sunny fruit shores'],
+    ['🍇','Grape Vine Valley','Twisting vineyard trails'],
+    ['🍉','Watermelon Oasis','A cool desert escape'],
+    ['🍍','Pineapple Palace','Golden royal courtyards'],
+    ['🍒','Cherry Blossom Hills','Petals and sweet surprises'],
+    ['🥝','Kiwi Emerald Forest','A hidden green kingdom'],
+    ['🫐','Blueberry Moonland','A sparkling night world'],
+    ['💎','Crystal Fruit Kingdom','The jewel-studded realm'],
+    ['👑','Royal Crown Citadel','The ultimate champion quest']
+  ];
+  const stats=starCollectionStats();
+  const intro=document.createElement('div');
+  intro.className='world-map-summary';
+  intro.innerHTML='<span class="world-map-crown">👑</span><div><strong>THE ROYAL FRUIT KINGDOM</strong><small>10 magical worlds • 100 levels • 300 stars</small></div><b>⭐ '+stats.total+'/300</b>';
+  grid.appendChild(intro);
+  worlds.forEach((world,index)=>{
+    const first=index*10+1,last=first+9;
+    const section=document.createElement('section');
+    section.className='world-map-world'+(unlocked>=first?' world-open':' world-locked');
+    const heading=document.createElement('div');heading.className='world-map-heading';
+    const icon=document.createElement('span');icon.className='world-map-icon';icon.textContent=world[0];
+    const details=document.createElement('span');details.className='world-map-details';
+    const name=document.createElement('strong');name.textContent='WORLD '+(index+1)+' • '+world[1];
+    const subtitle=document.createElement('small');subtitle.textContent=world[2]+' · Levels '+first+'–'+last;
+    details.append(name,subtitle);
+    const worldStars=Array.from({length:10},(_,i)=>levelStars[first+i]||0).reduce((sum,n)=>sum+n,0);
+    const tally=document.createElement('b');tally.className='world-map-tally';tally.textContent=worldStars+'/30 ⭐';
+    heading.append(icon,details,tally);section.appendChild(heading);
+    const path=document.createElement('div');path.className='world-map-path';
+    for(let n=first;n<=last;n++){
+      const isUnlocked=n<=unlocked,bestStars=levelStars[n]||0;
+      const b=document.createElement('button');
+      b.type='button';
+      b.className='level-choice'+(n===level?' current':'')+(!isUnlocked?' locked':'');
+      b.disabled=!isUnlocked;
+      const number=document.createElement('span');number.className='level-number';
+      number.textContent=isUnlocked?String(n):'🔒';
+      const stars=document.createElement('span');stars.className='level-stars'+(bestStars?'':' unrated');
+      stars.textContent=isUnlocked?'★'.repeat(bestStars)+'☆'.repeat(3-bestStars):'LOCKED';
+      b.append(number,stars);
+      b.setAttribute('aria-label',isUnlocked?'Start level '+n+', '+bestStars+' stars earned':'Level '+n+' locked');
+      if(isUnlocked)b.onclick=()=>{
+        level=n;score=0;moves=25;finished=false;comboChain=0;xpAwarded=false;makeBoard();
+        let tries=0;while(!hasMove()&&tries++<20)makeBoard();
+        el('modal').classList.remove('show','victory-mode');
+        el('welcomeScreen').style.display='none';
+        el('message').textContent='World '+(index+1)+' • Level '+level+' — your royal adventure begins! 🍓';
+        render();update();
+      };
+      path.appendChild(b);
+    }
+    section.appendChild(path);grid.appendChild(section);
+  });
   el('levelPanel').classList.add('show');
 }
 el('openLevels').onclick=showLevelChoices;
