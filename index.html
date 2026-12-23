@@ -670,8 +670,8 @@ body[data-world="9"]::before{background:radial-gradient(ellipse at 50% 12%,#ffe6
 </section>
 
 <section class="global-leaderboard" aria-label="Global online leaderboard">
-  <div class="global-leaderboard-head"><span>🌍 INTERNATIONAL ROYAL RANKING</span><button class="global-submit" id="globalRefresh" type="button">↻ REFRESH</button></div><div class="global-leaderboard-head-actions" style="justify-content:space-between;margin-top:9px"><div class="global-leaderboard-filters" role="group" aria-label="Leaderboard period"><button class="global-filter" id="globalAllTime" type="button" aria-pressed="true">ALL TIME</button><button class="global-filter" id="globalThisWeek" type="button" aria-pressed="false">THIS WEEK</button></div><select id="globalCountryFilter" aria-label="Choose leaderboard country" style="max-width:170px;border:1px solid #dce3f8;border-radius:999px;padding:7px 9px;background:#fff;color:#5267a1;font-size:10px;font-weight:900"><option value="WORLD">🌐 WORLDWIDE</option><option value="BD">🇧🇩 BANGLADESH</option><option value="IN">🇮🇳 INDIA</option><option value="PK">🇵🇰 PAKISTAN</option><option value="NP">🇳🇵 NEPAL</option><option value="LK">🇱🇰 SRI LANKA</option><option value="US">🇺🇸 USA</option><option value="GB">🇬🇧 UK</option><option value="CA">🇨🇦 CANADA</option><option value="AU">🇦🇺 AUSTRALIA</option><option value="SA">🇸🇦 SAUDI ARABIA</option><option value="AE">🇦🇪 UAE</option><option value="MY">🇲🇾 MALAYSIA</option><option value="ID">🇮🇩 INDONESIA</option><option value="JP">🇯🇵 JAPAN</option><option value="NG">🇳🇬 NIGERIA</option><option value="ZA">🇿🇦 SOUTH AFRICA</option><option value="BR">🇧🇷 BRAZIL</option><option value="OTHER">🌍 OTHER COUNTRIES</option></select></div>
-  <div class="global-player-bar"><button class="global-avatar" id="globalAvatarButton" type="button" aria-label="Change profile avatar">🍓</button><div class="global-profile-info"><strong id="globalPlayerName">Player: not set</strong><div class="global-profile-meta"><span class="global-level-badge" id="globalLevelBadge">🌱 ROOKIE • LV 1</span><span class="global-rank-badge" id="globalRankBadge">🏆 GLOBAL: —</span><span class="global-champion-badge" id="globalChampionBadge">🚀 RISING PLAYER</span></div><div class="global-xp-wrap"><div class="global-xp-label"><span id="globalXPLabel">✨ XP 0 / 250</span><span id="globalPlayerLevel">PLAYER LV 1</span></div><div class="global-xp-track"><div class="global-xp-fill" id="globalXPFill"></div></div></div></div><div class="global-player-actions"><button id="globalEditName" type="button">EDIT NAME</button><button id="globalAvatarNext" type="button">AVATAR ↻</button></div></div>
+  <div class="global-leaderboard-head"><span>🌍 INTERNATIONAL ROYAL RANKING</span><button class="global-submit" id="globalRefresh" type="button">↻ REFRESH</button></div><div class="global-leaderboard-head-actions" style="justify-content:space-between;margin-top:9px"><div class="global-leaderboard-filters" role="group" aria-label="Leaderboard period"><button class="global-filter" id="globalAllTime" type="button" aria-pressed="true">ALL TIME</button><button class="global-filter" id="globalThisWeek" type="button" aria-pressed="false">THIS WEEK</button><button class="global-filter" id="globalThisMonth" type="button" aria-pressed="false">THIS MONTH</button></div><select id="globalCountryFilter" aria-label="Choose leaderboard country" style="max-width:170px;border:1px solid #dce3f8;border-radius:999px;padding:7px 9px;background:#fff;color:#5267a1;font-size:10px;font-weight:900"><option value="WORLD">🌐 WORLDWIDE</option><option value="BD">🇧🇩 BANGLADESH</option><option value="IN">🇮🇳 INDIA</option><option value="PK">🇵🇰 PAKISTAN</option><option value="NP">🇳🇵 NEPAL</option><option value="LK">🇱🇰 SRI LANKA</option><option value="US">🇺🇸 USA</option><option value="GB">🇬🇧 UK</option><option value="CA">🇨🇦 CANADA</option><option value="AU">🇦🇺 AUSTRALIA</option><option value="SA">🇸🇦 SAUDI ARABIA</option><option value="AE">🇦🇪 UAE</option><option value="MY">🇲🇾 MALAYSIA</option><option value="ID">🇮🇩 INDONESIA</option><option value="JP">🇯🇵 JAPAN</option><option value="NG">🇳🇬 NIGERIA</option><option value="ZA">🇿🇦 SOUTH AFRICA</option><option value="BR">🇧🇷 BRAZIL</option><option value="OTHER">🌍 OTHER COUNTRIES</option></select></div>
+  <div class="global-player-bar"><button class="global-avatar" id="globalAvatarButton" type="button" aria-label="Change profile avatar">🍓</button><div class="global-profile-info"><strong id="globalPlayerName">Player: not set</strong><select id="globalPlayerCountry" aria-label="Your country" style="margin-top:5px;border:1px solid #dce3f8;border-radius:999px;padding:5px 8px;background:#fff;color:#5267a1;font-size:10px;font-weight:900"><option value="BD">🇧🇩 Bangladesh</option><option value="IN">🇮🇳 India</option><option value="PK">🇵🇰 Pakistan</option><option value="NP">🇳🇵 Nepal</option><option value="LK">🇱🇰 Sri Lanka</option><option value="US">🇺🇸 United States</option><option value="GB">🇬🇧 United Kingdom</option><option value="CA">🇨🇦 Canada</option><option value="AU">🇦🇺 Australia</option><option value="SA">🇸🇦 Saudi Arabia</option><option value="AE">🇦🇪 UAE</option><option value="MY">🇲🇾 Malaysia</option><option value="ID">🇮🇩 Indonesia</option><option value="JP">🇯🇵 Japan</option><option value="NG">🇳🇬 Nigeria</option><option value="ZA">🇿🇦 South Africa</option><option value="BR">🇧🇷 Brazil</option><option value="UN">🌍 Other / not listed</option></select><div class="global-profile-meta"><span class="global-level-badge" id="globalLevelBadge">🌱 ROOKIE • LV 1</span><span class="global-rank-badge" id="globalRankBadge">🏆 GLOBAL: —</span><span class="global-champion-badge" id="globalChampionBadge">🚀 RISING PLAYER</span></div><div class="global-xp-wrap"><div class="global-xp-label"><span id="globalXPLabel">✨ XP 0 / 250</span><span id="globalPlayerLevel">PLAYER LV 1</span></div><div class="global-xp-track"><div class="global-xp-fill" id="globalXPFill"></div></div></div></div><div class="global-player-actions"><button id="globalEditName" type="button">EDIT NAME</button><button id="globalAvatarNext" type="button">AVATAR ↻</button></div></div>
   <div class="global-leaderboard-list" id="globalLeaderboardList"><div class="global-leaderboard-empty">Connecting to the global leaderboard…</div></div>
   <p class="leaderboard-foot" id="globalLeaderboardStatus">Worldwide scores • Internet connection required</p>
 </section>
@@ -987,16 +987,18 @@ el('royalMatchCodeInput')?.addEventListener('input',e=>{e.target.value=e.target.
 
 let globalLeaderboardPeriod='all';
 function setGlobalLeaderboardPeriod(period){
-  globalLeaderboardPeriod=period==='week'?'week':'all';
-  const all=el('globalAllTime'),week=el('globalThisWeek');
+  globalLeaderboardPeriod=['week','month'].includes(period)?period:'all';
+  const all=el('globalAllTime'),week=el('globalThisWeek'),month=el('globalThisMonth');
   if(all)all.setAttribute('aria-pressed',String(globalLeaderboardPeriod==='all'));
   if(week)week.setAttribute('aria-pressed',String(globalLeaderboardPeriod==='week'));
+  if(month)month.setAttribute('aria-pressed',String(globalLeaderboardPeriod==='month'));
   loadGlobalLeaderboard();
 }
 let globalLeaderboardCountry='WORLD';
 const countryFlags={BD:'🇧🇩',IN:'🇮🇳',PK:'🇵🇰',NP:'🇳🇵',LK:'🇱🇰',US:'🇺🇸',GB:'🇬🇧',CA:'🇨🇦',AU:'🇦🇺',SA:'🇸🇦',AE:'🇦🇪',MY:'🇲🇾',ID:'🇮🇩',JP:'🇯🇵',NG:'🇳🇬',ZA:'🇿🇦',BR:'🇧🇷',UN:'🌍',OTHER:'🌍'};
 const countryNames={BD:'Bangladesh',IN:'India',PK:'Pakistan',NP:'Nepal',LK:'Sri Lanka',US:'United States',GB:'United Kingdom',CA:'Canada',AU:'Australia',SA:'Saudi Arabia',AE:'United Arab Emirates',MY:'Malaysia',ID:'Indonesia',JP:'Japan',NG:'Nigeria',ZA:'South Africa',BR:'Brazil',UN:'Unknown',OTHER:'Other'};
-function loadGlobalCountry(){try{globalLeaderboardCountry=localStorage.getItem('fruitPopCountry')||'BD'}catch(e){globalLeaderboardCountry='BD'}const select=el('globalCountryFilter');if(select)select.value=globalLeaderboardCountry}
+function loadGlobalCountry(){let playerCountry='BD';try{globalLeaderboardCountry=localStorage.getItem('fruitPopCountry')||'WORLD';playerCountry=localStorage.getItem('fruitPopPlayerCountry')||'BD'}catch(e){globalLeaderboardCountry='WORLD'}const select=el('globalCountryFilter'),player=el('globalPlayerCountry');if(select)select.value=globalLeaderboardCountry;if(player)player.value=playerCountry}
+function setGlobalPlayerCountry(code){try{localStorage.setItem('fruitPopPlayerCountry',code)}catch(e){}el('globalLeaderboardStatus').textContent='🌍 Your country is set to '+(countryNames[code]||'Other')+'.'}
 function setGlobalCountry(code){globalLeaderboardCountry=code;try{localStorage.setItem('fruitPopCountry',code)}catch(e){}loadGlobalLeaderboard()}
 async function loadGlobalLeaderboard(){
   const list=el('globalLeaderboardList'),status=el('globalLeaderboardStatus');
@@ -1005,6 +1007,7 @@ async function loadGlobalLeaderboard(){
   try{
     const params=new URLSearchParams({select:'nickname,score,level,stars,created_at,country_code',order:'score.desc,level.desc,stars.desc',limit:'100'});
     if(globalLeaderboardPeriod==='week')params.set('created_at','gte.'+new Date(Date.now()-7*24*60*60*1000).toISOString());
+    if(globalLeaderboardPeriod==='month'){const monthStart=new Date();monthStart.setDate(1);monthStart.setHours(0,0,0,0);params.set('created_at','gte.'+monthStart.toISOString())}
     if(globalLeaderboardCountry!=='WORLD'&&globalLeaderboardCountry!=='OTHER')params.set('country_code','eq.'+globalLeaderboardCountry);
     if(globalLeaderboardCountry==='OTHER')params.set('country_code','not.in.(BD,IN,PK,NP,LK,US,GB,CA,AU,SA,AE,MY,ID,JP,NG,ZA,BR,UN)');
     const response=await fetch(FP_SUPABASE_URL+'/rest/v1/leaderboard_rankings?'+params.toString(),{headers:{apikey:FP_SUPABASE_KEY,Authorization:'Bearer '+FP_SUPABASE_KEY}});
@@ -1023,7 +1026,7 @@ async function loadGlobalLeaderboard(){
       row.append(rank,main,points);list.append(row);
     });
     const scope=globalLeaderboardCountry==='WORLD'?'🌐 Worldwide':globalLeaderboardCountry==='OTHER'?'🌍 Other countries':(countryFlags[globalLeaderboardCountry]||'🌍')+' '+(countryNames[globalLeaderboardCountry]||globalLeaderboardCountry);
-    status.textContent=scope+' • '+(globalLeaderboardPeriod==='week'?'Last 7 days':'All-time')+' • Top 100';
+    status.textContent=scope+' • '+(globalLeaderboardPeriod==='week'?'Last 7 days':globalLeaderboardPeriod==='month'?'This month':'All-time')+' • Top 100';
   }catch(error){list.innerHTML='<div class="global-leaderboard-empty">Could not connect. Check your internet and tap REFRESH.</div>';status.textContent='International ranking connection unavailable'}
 }
 
@@ -1032,13 +1035,13 @@ let globalPlayerNickname='';
 const globalAvatars=['🍓','🍊','🍇','🍉','🍍','🥝','🍒','🫐','🐼','🦊','🐸','🦄'];
 let globalPlayerAvatar='🍓';
 function getGlobalLevelBadge(n){
-  if(n>=100)return '👑 ULTIMATE';
-  if(n>=75)return '🌟 LEGEND';
-  if(n>=50)return '💎 DIAMOND';
-  if(n>=35)return '🏆 PLATINUM';
-  if(n>=20)return '🥇 GOLD';
-  if(n>=10)return '🥈 SILVER';
-  if(n>=5)return '🥉 BRONZE';
+  if(n>=100)return '👑 ROYAL LEGEND';
+  if(n>=75)return '🌟 ROYAL LEAGUE';
+  if(n>=50)return '💎 DIAMOND LEAGUE';
+  if(n>=35)return '🏆 PLATINUM LEAGUE';
+  if(n>=20)return '🥇 GOLD LEAGUE';
+  if(n>=10)return '🥈 SILVER LEAGUE';
+  if(n>=5)return '🥉 BRONZE LEAGUE';
   return '🌱 ROOKIE';
 }
 function loadGlobalPlayer(){
@@ -1107,8 +1110,8 @@ function updateGlobalRank(rows){
     return;
   }
   const index=rows.findIndex(entry=>(entry.nickname||'').trim().toLowerCase()===globalPlayerNickname.toLowerCase());
-  if(badge)badge.textContent=index>=0?'🏆 GLOBAL RANK #'+(index+1):'🏆 OUTSIDE TOP 10';
-  if(champion)champion.textContent=index===0?'👑 WORLD CHAMPION':index===1?'🥈 ELITE RUNNER-UP':index===2?'🥉 TOP 3 CHAMPION':index>=3?'🌟 TOP 10 ELITE':'🚀 RISING PLAYER';
+  if(badge)badge.textContent=index>=0?'🏆 RANK #'+(index+1):'🏆 OUTSIDE TOP 100';
+  if(champion)champion.textContent=index===0?(globalLeaderboardCountry==='WORLD'?'👑 WORLD CHAMPION':'👑 COUNTRY CHAMPION'):index===1?'🥈 ELITE RUNNER-UP':index===2?'🥉 TOP 3 CHAMPION':index>=3?'🌟 TOP 100 ELITE':'🚀 RISING PLAYER';
 }
 async function submitGlobalScore(stars){
   if(!globalPlayerNickname){
@@ -1122,7 +1125,7 @@ async function submitGlobalScore(stars){
     const response=await fetch(FP_SUPABASE_URL+'/rest/v1/leaderboard_entries',{
       method:'POST',
       headers:{apikey:FP_SUPABASE_KEY,Authorization:'Bearer '+FP_SUPABASE_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
-      body:JSON.stringify({nickname:globalPlayerNickname,score:Math.max(0,Math.floor(score)),level:Math.max(1,Math.floor(level)),stars,country_code:globalLeaderboardCountry==='WORLD'?'BD':globalLeaderboardCountry==='OTHER'?'UN':globalLeaderboardCountry})
+      body:JSON.stringify({nickname:globalPlayerNickname,score:Math.max(0,Math.floor(score)),level:Math.max(1,Math.floor(level)),stars,country_code:(el('globalPlayerCountry')?.value||'BD')})
     });
     if(!response.ok)throw new Error('Submit failed');
     el('globalLeaderboardStatus').textContent='🎉 Score submitted for '+globalPlayerNickname+'! Updating rankings…';
@@ -1139,6 +1142,8 @@ el('globalRefresh')?.addEventListener('click',loadGlobalLeaderboard);
 el('globalCountryFilter')?.addEventListener('change',e=>setGlobalCountry(e.target.value));
 el('globalAllTime')?.addEventListener('click',()=>setGlobalLeaderboardPeriod('all'));
 el('globalThisWeek')?.addEventListener('click',()=>setGlobalLeaderboardPeriod('week'));
+el('globalThisMonth')?.addEventListener('click',()=>setGlobalLeaderboardPeriod('month'));
+el('globalPlayerCountry')?.addEventListener('change',e=>setGlobalPlayerCountry(e.target.value));
 
 function loadLeaderboard(){
   try{
