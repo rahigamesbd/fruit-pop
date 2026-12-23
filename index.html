@@ -2385,6 +2385,7 @@ async function fpAccountRestore(){
  }
 }
 async function fpAccountSignOut(){
+ if(fpAccountUser?.is_anonymous&&!confirm('Guest Accounts cannot be recovered after signing out. Keep this Guest Account on this device?'))return;
  try{const token=await fpAccountAccessToken();if(token)await fetch(FP_SUPABASE_URL+'/auth/v1/logout',{method:'POST',headers:fpAccountHeaders(token)})}catch(e){}
  fpCloudSyncReady=false;fpAccountSaveSession(null);fpAccountUser=null;fpAccountRender(false);fpAccountSetStatus('Signed out. Your local game progress remains on this device.');
 }
