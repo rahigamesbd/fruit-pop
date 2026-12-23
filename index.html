@@ -444,9 +444,9 @@ function loadGame(){
     render();update();
     if(finished){
       el('modalTitle').textContent=score>=target()?'Level Complete! 🌟':'Game Over 💗';
-      el('modalText').textContent=score>=target()?'Amazing! You earned 10 bonus coins. The next level starts with 5 extra moves.':'Try again! Your coins and level are saved.';
+      el('modalText').textContent=score>=target()?(level>=100?'You are a Fruit Pop Champion! All 100 levels completed. 👑':'Amazing! You earned 10 bonus coins. The next level starts with 5 extra moves.'):'Try again! Your coins and level are saved.';
       el('rewardStage').style.display=score>=target()?'block':'none';
-      el('next').style.display=score>=target()?'inline-block':'none';
+      el('next').style.display=score>=target()&&level<100?'inline-block':'none';
       el('modal').classList.add('show');
     }
     return true;
@@ -563,9 +563,9 @@ function resolve(forceSpecials=[],preferredIndex=null,combo=false){
   if(score>=target()){
     coins+=10;finished=true;update();
     el('modalTitle').textContent='Level Complete! 🌟';
-    el('modalText').textContent='Amazing! You earned 10 bonus coins. The next level starts with 5 extra moves.';
+    el('modalText').textContent=level>=100?'You are a Fruit Pop Champion! All 100 levels completed. 👑':'Amazing! You earned 10 bonus coins. The next level starts with 5 extra moves.';
     el('rewardStage').style.display='block';
-    el('next').style.display='inline-block';el('modal').classList.add('show');
+    el('next').style.display=level>=100?'none':'inline-block';el('modal').classList.add('show');
     playRewardSound();
   }else if(moves<=0){
     finished=true;el('modalTitle').textContent='Game Over 💗';
@@ -700,17 +700,23 @@ el('music').onclick=()=>{
   if(musicOn)startMusic();else stopMusic();
 };
 el('next').onclick=()=>{
-  level++;score=0;moves+=5;finished=false;makeBoard();
+  if(level>=100){
+    el('modalTitle').textContent='100 Levels Complete! 👑';
+    el('modalText').textContent='You are a Fruit Pop Champion! Thank you for playing with Rahi Games. 🍓';
+    el('next').style.display='none';
+    return;
+  }
+  level++;score=0;moves=Math.min(40,moves+5);finished=false;makeBoard();
   let tries=0;while(!hasMove()&&tries++<20)makeBoard();
   el('modal').classList.remove('show');
-  el('message').textContent='New level! Start with 5 bonus moves 🍓';
+  el('message').textContent='Level '+level+' unlocked! Start with 5 bonus moves 🍓';
   render();update();
 };
 el('close').onclick=()=>el('modal').classList.remove('show');
 
 function showLevelChoices(){
   const grid=el('levelGrid');grid.innerHTML='';
-  const unlocked=Math.max(1,Math.min(level,40));
+  const unlocked=Math.max(1,Math.min(level,100));
   for(let n=1;n<=unlocked;n++){
     const b=document.createElement('button');
     b.className='level-choice'+(n===level?' current':'');
