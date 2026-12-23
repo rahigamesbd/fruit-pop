@@ -385,6 +385,17 @@ body{background-color:#ffe8f0;background-image:radial-gradient(ellipse at 8% 4%,
 .star-collection-foot{color:#8c7048;font-size:9px;font-weight:800}
 .level-progress-summary{margin:0 0 10px;padding:8px;border-radius:11px;background:linear-gradient(135deg,#fff8e4,#ffe9b7);color:#95601b;font-size:11px;font-weight:950;text-align:center}
 .star-milestone-next{margin-top:7px;padding:6px 8px;border-radius:9px;background:#fff9e9;color:#96621d;font-size:10px;font-weight:900;text-align:center;border:1px solid #f2dfb8}
+
+/* Global online leaderboard */
+.global-leaderboard{margin:12px 0;padding:14px;border:1px solid #fff;border-radius:20px;background:linear-gradient(145deg,#eef8ff,#fff 55%,#f3edff);box-shadow:0 5px 0 #d5d9ed,0 10px 20px #52618b18;text-align:left}
+.global-leaderboard-head{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#435b9a;font-size:13px;font-weight:1000}
+.global-leaderboard-head small{font-size:10px;color:#7b8bb7}
+.global-leaderboard-list{display:grid;gap:6px;margin-top:10px}
+.global-leaderboard-row{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:8px;padding:8px 10px;border:1px solid #fff;border-radius:12px;background:linear-gradient(120deg,#fff,#f1f5ff);box-shadow:0 2px 0 #dce2f3}
+.global-leaderboard-row strong{display:block;font-size:12px}.global-leaderboard-row small{font-size:10px;color:#8290ad}
+.global-leaderboard-score{font-size:15px;font-weight:1000;color:#425a9a}
+.global-leaderboard-empty{padding:10px;color:#7c88a8;font-size:11px;text-align:center}
+.global-submit{border:0;border-radius:999px;padding:8px 12px;background:linear-gradient(135deg,#5578d8,#7854bd);color:white;font-size:10px;font-weight:900}
 </style></head>
 <body><main>
 <div class="top"><div class="brand">🍓 Fruit Pop</div><div style="display:flex;gap:6px"><button class="pill" id="music">🎵 Music ON</button><button class="pill" id="sound">🔊 Sound ON</button></div></div>
@@ -419,6 +430,12 @@ body{background-color:#ffe8f0;background-image:radial-gradient(ellipse at 8% 4%,
   <div class="personal-leaderboard-head"><span>🥇 PERSONAL LEADERBOARD</span><small>TOP 5 RUNS</small></div>
   <div class="leaderboard-list" id="leaderboardList"><div class="leaderboard-empty">Complete a level to enter your leaderboard!</div></div>
   <p class="leaderboard-foot">Your best results on this device • Global rankings coming in a future online version.</p>
+</section>
+
+<section class="global-leaderboard" aria-label="Global online leaderboard">
+  <div class="global-leaderboard-head"><span>🌍 GLOBAL LEADERBOARD</span><button class="global-submit" id="globalRefresh" type="button">↻ REFRESH</button></div>
+  <div class="global-leaderboard-list" id="globalLeaderboardList"><div class="global-leaderboard-empty">Connecting to the global leaderboard…</div></div>
+  <p class="leaderboard-foot" id="globalLeaderboardStatus">Worldwide scores • Internet connection required</p>
 </section>
 <div id="board" aria-label="Fruit matching game"></div><div class="message" id="message">Swipe a fruit toward an adjacent fruit 🍇</div>
 <div class="actions"><button class="secondary" id="hint">💡 Hint</button><button class="secondary" id="dailyGift">🎁 Daily Gift</button><button class="primary" id="restart">↻ New Game</button></div>
@@ -539,6 +556,53 @@ function triggerComboBurst(level){
 }
 
 let personalLeaderboard=[];
+
+const FP_SUPABASE_URL='https://nelefejunmejkqyypnjr.supabase.co';
+const FP_SUPABASE_KEY='sb_publishable_jx3MY_twN33fc71Gdxh0mQ_AROsY3uX';
+async function loadGlobalLeaderboard(){
+  const list=el('globalLeaderboardList'),status=el('globalLeaderboardStatus');
+  if(!list)return;
+  list.innerHTML='<div class="global-leaderboard-empty">Loading worldwide scores…</div>';
+  try{
+    const response=await fetch(FP_SUPABASE_URL+'/rest/v1/leaderboard_entries?select=nickname,score,level,stars,created_at&order=score.desc,level.desc,stars.desc&limit=10',{
+      headers:{apikey:FP_SUPABASE_KEY,Authorization:'Bearer '+FP_SUPABASE_KEY}
+    });
+    if(!response.ok)throw new Error('Leaderboard unavailable');
+    const rows=await response.json();list.innerHTML='';
+    if(!rows.length){list.innerHTML='<div class="global-leaderboard-empty">No global scores yet. Be the first champion! 🍓</div>'}
+    rows.forEach((entry,index)=>{
+      const row=document.createElement('div');row.className='global-leaderboard-row';
+      const rank=document.createElement('span');rank.textContent=['🥇','🥈','🥉'][index]||String(index+1);
+      const main=document.createElement('div'),name=document.createElement('strong'),detail=document.createElement('small');
+      name.textContent=entry.nickname;detail.textContent='LEVEL '+entry.level+' • '+'★'.repeat(entry.stars)+'☆'.repeat(3-entry.stars);
+      main.append(name,detail);
+      const points=document.createElement('span');points.className='global-leaderboard-score';points.textContent=Number(entry.score).toLocaleString();
+      row.append(rank,main,points);list.append(row);
+    });
+    status.textContent='🌐 Live worldwide top 10 • Updated just now';
+  }catch(error){
+    list.innerHTML='<div class="global-leaderboard-empty">Could not connect. Check your internet and tap REFRESH.</div>';
+    status.textContent='Online leaderboard connection unavailable';
+  }
+}
+async function submitGlobalScore(stars){
+  const nickname=(prompt('Enter a nickname for the global leaderboard (1–20 characters):','Player')||'').trim().slice(0,20);
+  if(!nickname)return;
+  try{
+    const response=await fetch(FP_SUPABASE_URL+'/rest/v1/leaderboard_entries',{
+      method:'POST',
+      headers:{apikey:FP_SUPABASE_KEY,Authorization:'Bearer '+FP_SUPABASE_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
+      body:JSON.stringify({nickname,score:Math.max(0,Math.floor(score)),level:Math.max(1,Math.floor(level)),stars})
+    });
+    if(!response.ok)throw new Error('Submit failed');
+    el('globalLeaderboardStatus').textContent='🎉 Score submitted! Refreshing global rankings…';
+    await loadGlobalLeaderboard();
+  }catch(error){
+    el('globalLeaderboardStatus').textContent='Score not submitted. Please check your internet and try REFRESH.';
+  }
+}
+el('globalRefresh')?.addEventListener('click',loadGlobalLeaderboard);
+
 function loadLeaderboard(){
   try{
     const saved=JSON.parse(localStorage.getItem('fruitPopLeaderboardV1')||'[]');
@@ -576,6 +640,7 @@ function showVictoryCelebration(){
   const earnedStars=moves>=12?3:moves>=6?2:1;
   levelStars[level]=Math.max(levelStars[level]||0,earnedStars);
   recordLeaderboardRun(earnedStars);
+  submitGlobalScore(earnedStars);
   checkStarMilestones();
   renderStarCollection();
   saveGame();
@@ -1284,6 +1349,7 @@ el('welcomePlay').onclick=()=>{
 };
 loadDailyChallenge();
 loadLeaderboard();
+loadGlobalLeaderboard();
 if(!loadGame())start();
 
 if ("serviceWorker" in navigator) {
