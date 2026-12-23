@@ -445,7 +445,7 @@ function gravity(){
 }
 
 function resolve(forceSpecials=[],preferredIndex=null,combo=false){
-  let forced=forceSpecials.slice(),chain=0,totalCleared=0,totalRewards=0;
+  let forced=forceSpecials.slice(),chain=0,totalCleared=0,totalRewards=0,maxCombo=0,comboBonus=0;
   while(chain++<18){
     const groups=findMatchGroups();
     if(!groups.length&&!forced.length)break;
@@ -487,7 +487,10 @@ function resolve(forceSpecials=[],preferredIndex=null,combo=false){
 
     clearSet.forEach(i=>{board[i]=null;specials[i]=null});
     const removed=clearSet.size;
-    totalCleared+=removed;score+=removed*10+activated.size*80;
+    const comboLevel=chain;
+    maxCombo=Math.max(maxCombo,comboLevel);
+    const basePoints=removed*10+activated.size*80;
+    totalCleared+=removed;score+=basePoints*Math.min(comboLevel,5);
     const reward=activated.size*5;
     coins+=reward;totalRewards+=reward;
     create.forEach(c=>{
@@ -497,8 +500,11 @@ function resolve(forceSpecials=[],preferredIndex=null,combo=false){
     preferredIndex=null;
   }
 
-  if(totalCleared||totalRewards){
-    if(totalRewards>0)el('message').textContent='🎁 You earned '+totalRewards+' coins by activating special fruits! Amazing!';
+  if(maxCombo>=2){
+    comboBonus=maxCombo*2;coins+=comboBonus;totalRewards+=comboBonus;
+    el('message').textContent='🔥 '+maxCombo+'x CASCADE COMBO! Score multiplier ×'+Math.min(maxCombo,5)+' • +'+comboBonus+' bonus coins!';
+  }else if(totalCleared||totalRewards){
+    if(totalRewards>0)el('message').textContent='🎁 You earned '+totalRewards+' coins by activating special fruits!';
     else if(specials.some(Boolean))el('message').textContent='✨ A special fruit is ready—activate it for a big reward!';
     else el('message').textContent='Great move! Match more fruits to boost your score 🍒';
   }
