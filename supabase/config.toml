@@ -1,0 +1,16 @@
+project_id = "nelefejunmejkqyypnjr"
+
+[functions.get-championship-rankings]
+verify_jwt = false
+
+[functions.admin-overview]
+verify_jwt = true
+
+[functions.get-my-championship-entry]
+verify_jwt = true
+
+[functions.submit-championship-score]
+verify_jwt = true
+
+[functions.submit-score]
+verify_jwt = true
