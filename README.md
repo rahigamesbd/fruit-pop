@@ -56,3 +56,4 @@ The Supabase project also has Auth password-protection and anonymous-access advi
 - `manifest.json` — installable PWA metadata.
 - `sw.js` — app-shell caching and offline support.
 - `icon.svg` — app icon.
+- `supabase/` — exported Edge Function source and project configuration; see `supabase/README.md` for database recreation notes.
