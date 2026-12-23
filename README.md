@@ -45,7 +45,7 @@ The online account, profile, save, score, tournament and room systems use the Su
 
 The official score/championship lists are moderation-based: new submissions are queued as `pending_review` and are not official ranking entries until approved. This is intentional to reduce leaderboard cheating.
 
-The Supabase project also has Auth password-protection and anonymous-access advisories that should be reviewed in the Supabase dashboard before a public launch. Anonymous Auth is used for Guest IDs; policies must continue to scope each player's profile/save to their own authenticated user ID. Do not loosen row-level security to silence an advisory.
+The live release has been checked against the Supabase Security, Performance and Health advisors. Guest IDs depend on Supabase anonymous sign-in, so do not disable anonymous sign-ins or remove the ownership-scoped profile/save policies. Seven RLS-enabled tables intentionally have no direct client policies or `anon`/`authenticated` SELECT grants; privileged access is handled by server-side Edge Functions. Do not add broad policies merely to silence informational linter notices.\n\nSupabase currently reports leaked-password protection as disabled. Supabase makes that Have I Been Pwned check available on Pro plans and above; the connected organization is on the Free plan, so this setting cannot be enabled without an owner-approved paid-plan upgrade. This is a known platform limitation, not evidence that a project password has leaked. Keep this item open until the owner chooses to upgrade and enables the setting.
 
 ## Public promotion readiness
 
