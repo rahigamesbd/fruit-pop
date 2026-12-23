@@ -214,7 +214,7 @@
 /* Premium booster shop */
 .shop{margin:12px 0;padding:13px;border:1px solid #fff;border-radius:20px;background:linear-gradient(145deg,#fff,#fff0f6 60%,#fff4d9);box-shadow:0 5px 0 #e9c5d6,0 10px 20px #8b456b18}
 .shop-title{display:flex;align-items:center;justify-content:space-between;color:#a72b63;font-weight:1000;font-size:14px}
-.shop-items{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.shop-items{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
 .shop-item{min-width:0;border:1px solid #f4cadd;border-radius:14px;padding:10px 4px 9px;background:linear-gradient(155deg,#fff,#ffe8f1);color:#9f2b61;box-shadow:0 3px 0 #e8bfd2;font:inherit;font-size:11px;font-weight:900;line-height:1.35}
 .shop-item .boost-icon{display:block;font-size:25px;margin-bottom:4px;filter:drop-shadow(0 3px 2px #8b456b30)}
 .shop-item strong{display:block;margin-top:5px;color:#9a6512;font-size:12px}
@@ -286,8 +286,9 @@ body{background-color:#ffe8f0;background-image:radial-gradient(ellipse at 8% 4%,
     <button class="shop-item" id="buyMoves"><span class="boost-icon">👣</span>Extra Moves<strong>🪙 40</strong></button>
     <button class="shop-item" id="buyBomb"><span class="boost-icon">💣</span>Super Bomb<strong>🪙 60</strong></button>
     <button class="shop-item" id="buyRainbow"><span class="boost-icon">🌈</span>Rainbow Fruit<strong>🪙 90</strong></button>
+    <button class="shop-item" id="buyShuffle"><span class="boost-icon">🔀</span>Fruit Shuffle<strong>🪙 35</strong></button>
   </div>
-  <p class="shop-note">Extra Moves adds 5 moves. Swipe a booster fruit to activate it!</p>
+  <p class="shop-note">Extra Moves adds 5 moves. Swipe a booster fruit to activate it, or shuffle the board for a fresh chance!</p>
 </div>
 <div class="achievements">
   <div class="achievement-head"><span>🏅 ACHIEVEMENTS</span><span class="achievement-count" id="badgeCount">0 / 4 unlocked</span></div>
@@ -917,6 +918,40 @@ function buyBooster(kind,cost){
 el('buyMoves').onclick=()=>buyBooster('moves',40);
 el('buyBomb').onclick=()=>buyBooster('bomb',60);
 el('buyRainbow').onclick=()=>buyBooster('rainbow',90);
+function buyShuffle(){
+  if(finished){
+    el('message').textContent='Start or continue a level before using Fruit Shuffle! 🍓';
+    return;
+  }
+  if(coins<35){
+    el('message').textContent='Fruit Shuffle costs 35 coins. Earn a few more coins first! 🪙';
+    tone(220,.12,'sine',.025);return;
+  }
+  const original=board.slice();
+  let found=false;
+  for(let attempt=0;attempt<100;attempt++){
+    const candidate=original.slice();
+    for(let i=candidate.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [candidate[i],candidate[j]]=[candidate[j],candidate[i]];
+    }
+    board=candidate;
+    if(findMatches().length===0&&hasMove()){found=true;break}
+  }
+  if(!found){
+    board=original.slice();
+    for(let attempt=0;attempt<100;attempt++){
+      board=Array.from({length:N*N},()=>rand());
+      if(findMatches().length===0&&hasMove())break;
+    }
+  }
+  coins-=35;
+  comboChain=0;
+  render();update();
+  el('message').textContent='🔀 Fresh board! Find your next sweet combo!';
+  playRewardSound();
+}
+el('buyShuffle').onclick=buyShuffle;
 el('sound').onclick=()=>{
   soundOn=!soundOn;el('sound').textContent=soundOn?'🔊 Sound ON':'🔇 Sound OFF';
   if(soundOn){ensureAudio();tone(700,.13,'triangle',.035)}
