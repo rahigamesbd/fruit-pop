@@ -675,6 +675,25 @@ body[data-world="9"]::before{background:radial-gradient(ellipse at 50% 12%,#ffe6
   <div class="global-leaderboard-list" id="globalLeaderboardList"><div class="global-leaderboard-empty">Connecting to the global leaderboard…</div></div>
   <p class="leaderboard-foot" id="globalLeaderboardStatus">Worldwide scores • Internet connection required</p>
 </section>
+<section id="royalMatchPanel" aria-label="Live Royal Championship" style="margin:14px 0;padding:16px;border:1px solid #d8c18a;border-radius:22px;background:radial-gradient(circle at 90% 0%,#fff0c7 0,transparent 38%),linear-gradient(145deg,#171d38,#34254d 60%,#211d3d);box-shadow:0 7px 0 #b58c4b55,0 12px 24px #17132a33;color:#fff5dc;text-align:left">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong style="font-size:15px;color:#f7d98e">👑 LIVE ROYAL CHAMPIONSHIP</strong><span id="royalMatchStatus" style="font-size:10px;font-weight:950;color:#bcebd8">READY</span></div>
+ <p style="margin:7px 0 12px;font-size:11px;color:#e2d8ef">Create a private room, invite a friend with a 6-character code, then race for 60 seconds!</p>
+ <div id="royalMatchSetup" style="display:grid;gap:8px">
+  <button id="royalMatchCreate" type="button" style="border:0;border-radius:12px;padding:11px;background:linear-gradient(135deg,#f6d98b,#c78b38);color:#342344;font-weight:1000">✨ CREATE ROYAL ROOM</button>
+  <div style="display:grid;grid-template-columns:1fr auto;gap:7px"><input id="royalMatchCodeInput" maxlength="6" placeholder="ENTER ROOM CODE" aria-label="Room code" style="min-width:0;border:1px solid #a99bc8;border-radius:11px;padding:10px;background:#fff;color:#302343;text-transform:uppercase;font-weight:900;letter-spacing:2px"><button id="royalMatchJoin" type="button" style="border:1px solid #e4ca8b;border-radius:11px;padding:9px 13px;background:#55406d;color:#fff5dc;font-weight:950">JOIN</button></div>
+ </div>
+ <div id="royalMatchRoom" style="display:none;margin-top:10px">
+  <div style="padding:11px;border:1px solid #d8bb7b88;border-radius:14px;background:#ffffff10;text-align:center"><small style="display:block;color:#e4d4b6;font-size:9px;font-weight:900;letter-spacing:1.5px">YOUR ROOM CODE</small><strong id="royalMatchCode" style="display:block;margin:3px 0;font-size:27px;letter-spacing:6px;color:#ffdf91">------</strong><small style="color:#d8cbe7">Share this code with your friend</small></div>
+  <div id="royalMatchPlayers" style="display:grid;gap:6px;margin-top:9px"></div>
+  <div style="display:flex;gap:7px;margin-top:10px"><button id="royalMatchStart" type="button" style="flex:1;border:0;border-radius:11px;padding:10px;background:linear-gradient(135deg,#f6d98b,#c78b38);color:#342344;font-weight:1000">🏁 START MATCH</button><button id="royalMatchLeave" type="button" style="border:1px solid #cdbbdf;border-radius:11px;padding:10px;background:#ffffff12;color:#fff">LEAVE</button></div>
+ </div>
+ <div id="royalMatchLive" style="display:none;margin-top:10px;padding:12px;border:1px solid #d8bb7b88;border-radius:14px;background:#ffffff10;text-align:center">
+  <div style="font-size:10px;color:#e4d4b6;font-weight:900;letter-spacing:1px">TIME REMAINING</div><strong id="royalMatchTimer" style="display:block;font-size:34px;color:#ffdf91">60</strong>
+  <div id="royalMatchLiveScores" style="display:grid;gap:6px;margin-top:7px"></div>
+  <p id="royalMatchResult" style="margin:9px 0 0;color:#ffe4a3;font-size:12px;font-weight:950"></p>
+ </div>
+ <p id="royalMatchNote" style="margin:9px 0 0;color:#d8cbe7;font-size:10px">Beta friend rooms • Internet connection required • Scores refresh live</p>
+</section>
 <div id="board" aria-label="Fruit matching game"></div><div class="message" id="message">Swipe a fruit toward an adjacent fruit 🍇</div>
 <div class="actions"><button class="secondary" id="hint">💡 Hint</button><button class="secondary" id="dailyGift">🎁 Daily Gift</button><button class="primary" id="restart">↻ New Game</button></div>
 <section id="dailyGiftTrack" aria-label="Seven day royal gift streak" style="margin:12px 0 16px;padding:13px;border:1px solid #e5c77d;border-radius:18px;background:linear-gradient(135deg,#fff9e9,#f8eaff);box-shadow:0 4px 0 #d9bd8055;text-align:left"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong style="color:#98601c;font-size:13px">🎁 7-DAY ROYAL TREASURE</strong><span id="dailyGiftStreakLabel" style="font-size:11px;font-weight:900;color:#98601c">DAY 1 / 7</span></div><div id="dailyGiftDays" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:10px"></div><p id="dailyGiftTrackNote" style="margin:9px 0 0;font-size:11px;color:#79536a">Claim one gift each day to unlock the grand reward!</p></section>
@@ -877,6 +896,93 @@ let personalLeaderboard=[];
 
 const FP_SUPABASE_URL='https://nelefejunmejkqyypnjr.supabase.co';
 const FP_SUPABASE_KEY='sb_publishable_jx3MY_twN33fc71Gdxh0mQ_AROsY3uX';
+let royalMatchRoomCode='',royalMatchPlayerId='',royalMatchIsHost=false,royalMatchActive=false,royalMatchStartedAt=0,royalMatchTimerHandle=null,royalMatchPollHandle=null,royalMatchSyncHandle=null,royalMatchLastSync=0,royalMatchFinished=false;
+function royalMatchPlayerKey(){try{let id=localStorage.getItem('fruitPopMatchPlayerId');if(!id){id=(crypto.randomUUID?crypto.randomUUID():('p'+Date.now().toString(36)+Math.random().toString(36).slice(2)));localStorage.setItem('fruitPopMatchPlayerId',id)}return id}catch(e){return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2)}}
+function royalMatchName(){if(!globalPlayerNickname){const n=(prompt('Choose your championship nickname (1–20 characters):','Player')||'').trim().slice(0,20);if(!n)return '';globalPlayerNickname=n;try{localStorage.setItem('fruitPopGlobalNickname',n)}catch(e){}renderGlobalPlayer()}return globalPlayerNickname}
+function royalMatchUrl(table,query=''){return FP_SUPABASE_URL+'/rest/v1/'+table+(query?'?'+query:'')}
+function royalMatchHeaders(extra={}){return {apikey:FP_SUPABASE_KEY,Authorization:'Bearer '+FP_SUPABASE_KEY,'Content-Type':'application/json',...extra}}
+async function royalMatchRequest(url,options={}){const res=await fetch(url,options);if(!res.ok){const detail=await res.text().catch(()=> '');throw new Error(detail||'Online room request failed')}return res.status===204?null:res.json().catch(()=>null)}
+function royalMatchNote(message){const n=el('royalMatchNote');if(n)n.textContent=message}
+function royalMatchShowRoom(live=false){el('royalMatchSetup').style.display=royalMatchRoomCode?'none':'grid';el('royalMatchRoom').style.display=royalMatchRoomCode&&!live?'block':'none';el('royalMatchLive').style.display=live?'block':'none';el('royalMatchCode').textContent=royalMatchRoomCode||'------'}
+async function createRoyalMatchRoom(){
+ const nickname=royalMatchName();if(!nickname)return;
+ royalMatchPlayerId=royalMatchPlayerKey();royalMatchRoomCode=Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');royalMatchIsHost=true;
+ try{
+  await royalMatchRequest(royalMatchUrl('royal_match_rooms'),{method:'POST',headers:royalMatchHeaders({Prefer:'return=minimal'}),body:JSON.stringify({room_code:royalMatchRoomCode,host_id:royalMatchPlayerId})});
+  await royalMatchUpsertPlayer(0);royalMatchShowRoom();el('royalMatchStatus').textContent='ROOM OPEN';royalMatchNote('Room created! Share the code and wait for your friend.');await refreshRoyalMatchRoom();startRoyalMatchPolling();
+ }catch(e){royalMatchRoomCode='';royalMatchNote('Could not create room. Please try again.')}
+}
+async function joinRoyalMatchRoom(){
+ const nickname=royalMatchName();if(!nickname)return;
+ const code=(el('royalMatchCodeInput').value||'').trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(code)){royalMatchNote('Enter a valid 6-character room code.');return}
+ royalMatchPlayerId=royalMatchPlayerKey();royalMatchRoomCode=code;royalMatchIsHost=false;
+ try{
+  const rooms=await royalMatchRequest(royalMatchUrl('royal_match_rooms','room_code=eq.'+code+'&select=room_code,status,started_at,host_id'));
+  if(!rooms||!rooms.length)throw new Error('Room not found');
+  if(rooms[0].status==='finished')throw new Error('This match has already finished');
+  await royalMatchUpsertPlayer(0);royalMatchShowRoom(rooms[0].status==='playing');el('royalMatchStatus').textContent=rooms[0].status==='playing'?'MATCH LIVE':'ROOM JOINED';royalMatchNote('Joined successfully! Waiting for the host to start.');await refreshRoyalMatchRoom();startRoyalMatchPolling();if(rooms[0].status==='playing')beginRoyalMatch(rooms[0].started_at,false);
+ }catch(e){royalMatchRoomCode='';royalMatchShowRoom();royalMatchNote(e.message==='Room not found'?'Room not found. Check the code.':'Could not join this room. Check the code and try again.')}
+}
+async function royalMatchUpsertPlayer(playerScore){
+ const body={room_code:royalMatchRoomCode,player_id:royalMatchPlayerId,nickname:globalPlayerNickname||'Player',score:Math.max(0,Math.min(10000000,Math.floor(playerScore||0))),updated_at:new Date().toISOString()};
+ await royalMatchRequest(royalMatchUrl('royal_match_players','on_conflict=room_code,player_id'),{method:'POST',headers:royalMatchHeaders({Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify(body)});
+}
+async function refreshRoyalMatchRoom(){
+ if(!royalMatchRoomCode)return;
+ try{
+  const code=royalMatchRoomCode;
+  const [rooms,players]=await Promise.all([
+   royalMatchRequest(royalMatchUrl('royal_match_rooms','room_code=eq.'+code+'&select=room_code,status,started_at,host_id')),
+   royalMatchRequest(royalMatchUrl('royal_match_players','room_code=eq.'+code+'&select=player_id,nickname,score,updated_at&order=score.desc'))
+  ]);
+  if(!rooms||!rooms.length){royalMatchNote('This room is no longer available.');return}
+  const room=rooms[0];renderRoyalMatchPlayers(players||[]);
+  if(room.status==='playing'&&!royalMatchActive)beginRoyalMatch(room.started_at,false);
+  if(room.status==='finished'&&!royalMatchFinished)finishRoyalMatch(false);
+  if(room.status==='waiting'){el('royalMatchStatus').textContent='WAITING FOR PLAYERS';const b=el('royalMatchStart');if(b)b.disabled=(players||[]).length<2;royalMatchNote((players||[]).length+' / 2 players connected • Share your room code.')}
+ }catch(e){royalMatchNote('Reconnecting to your room…')}
+}
+function renderRoyalMatchPlayers(players){
+ const box=el(royalMatchActive?'royalMatchLiveScores':'royalMatchPlayers');if(!box)return;box.innerHTML='';
+ players.forEach((p,i)=>{const row=document.createElement('div');row.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:'+(i===0?'#f8e4a9':'#ffffff18')+';color:'+(i===0?'#3c2b42':'#fff5dc');const name=document.createElement('strong');name.style.fontSize='12px';name.textContent=(i===0?'👑 ':'')+p.nickname+(p.player_id===royalMatchPlayerId?' (YOU)':'');const value=document.createElement('b');value.style.fontSize='14px';value.textContent=Number(p.score||0).toLocaleString()+' pts';row.append(name,value);box.appendChild(row)});
+}
+async function startRoyalMatch(){
+ if(!royalMatchRoomCode||!royalMatchIsHost)return;
+ try{const players=await royalMatchRequest(royalMatchUrl('royal_match_players','room_code=eq.'+royalMatchRoomCode+'&select=player_id'));if(!players||players.length<2){royalMatchNote('Invite at least one friend before starting!');return}
+ const startedAt=new Date().toISOString();await royalMatchRequest(royalMatchUrl('royal_match_rooms','room_code=eq.'+royalMatchRoomCode),{method:'PATCH',headers:royalMatchHeaders({Prefer:'return=minimal'}),body:JSON.stringify({status:'playing',started_at:startedAt})});beginRoyalMatch(startedAt,true);startRoyalMatchPolling();
+ }catch(e){royalMatchNote('Could not start the match. Try again.')}
+}
+function beginRoyalMatch(startedAt,resetBoard){
+ if(royalMatchActive||royalMatchFinished)return;
+ royalMatchStartedAt=Date.parse(startedAt)||Date.now();royalMatchActive=true;royalMatchShowRoom(true);el('royalMatchStatus').textContent='⚡ LIVE MATCH';if(resetBoard)start();else start();royalMatchTimerHandle=setInterval(tickRoyalMatch,250);tickRoyalMatch();
+}
+function tickRoyalMatch(){
+ if(!royalMatchActive)return;const left=Math.max(0,60-Math.floor((Date.now()-royalMatchStartedAt)/1000));el('royalMatchTimer').textContent=left+'s';if(left<=0)finishRoyalMatch(true);
+}
+function queueRoyalMatchScoreSync(){
+ if(!royalMatchActive||royalMatchFinished||!royalMatchRoomCode)return;
+ if(Date.now()-royalMatchLastSync<900){if(!royalMatchSyncHandle)royalMatchSyncHandle=setTimeout(()=>{royalMatchSyncHandle=null;syncRoyalMatchScore()},900);return}
+ syncRoyalMatchScore();
+}
+async function syncRoyalMatchScore(){
+ if(!royalMatchActive||royalMatchFinished||!royalMatchRoomCode)return;royalMatchLastSync=Date.now();
+ try{await royalMatchUpsertPlayer(score);await refreshRoyalMatchRoom()}catch(e){}
+}
+async function finishRoyalMatch(updateServer){
+ if(royalMatchFinished)return;royalMatchFinished=true;royalMatchActive=false;clearInterval(royalMatchTimerHandle);clearTimeout(royalMatchSyncHandle);el('royalMatchTimer').textContent='0s';el('royalMatchStatus').textContent='MATCH FINISHED';
+ try{await royalMatchUpsertPlayer(score);if(updateServer)await royalMatchRequest(royalMatchUrl('royal_match_rooms','room_code=eq.'+royalMatchRoomCode),{method:'PATCH',headers:royalMatchHeaders({Prefer:'return=minimal'}),body:JSON.stringify({status:'finished',finished_at:new Date().toISOString()})});const players=await royalMatchRequest(royalMatchUrl('royal_match_players','room_code=eq.'+royalMatchRoomCode+'&select=player_id,nickname,score&order=score.desc'));renderRoyalMatchPlayers(players||[]);const winner=players&&players[0];el('royalMatchResult').textContent=winner?'🏆 '+winner.nickname+' wins the Royal Crown with '+Number(winner.score).toLocaleString()+' points!':'Match complete!';royalMatchShowRoom(true)}catch(e){el('royalMatchResult').textContent='Match ended. Reconnect to see final scores.'}
+}
+function startRoyalMatchPolling(){clearInterval(royalMatchPollHandle);royalMatchPollHandle=setInterval(refreshRoyalMatchRoom,1800)}
+async function leaveRoyalMatch(){
+ clearInterval(royalMatchPollHandle);clearInterval(royalMatchTimerHandle);clearTimeout(royalMatchSyncHandle);if(royalMatchRoomCode&&royalMatchPlayerId){try{await royalMatchRequest(royalMatchUrl('royal_match_players','room_code=eq.'+royalMatchRoomCode+'&player_id=eq.'+royalMatchPlayerId),{method:'DELETE',headers:royalMatchHeaders({Prefer:'return=minimal'})})}catch(e){}}
+ royalMatchRoomCode='';royalMatchActive=false;royalMatchFinished=false;royalMatchIsHost=false;royalMatchShowRoom();el('royalMatchStatus').textContent='READY';royalMatchNote('Beta friend rooms • Internet connection required • Scores refresh live');
+}
+el('royalMatchCreate')?.addEventListener('click',createRoyalMatchRoom);
+el('royalMatchJoin')?.addEventListener('click',joinRoyalMatchRoom);
+el('royalMatchStart')?.addEventListener('click',startRoyalMatch);
+el('royalMatchLeave')?.addEventListener('click',leaveRoyalMatch);
+el('royalMatchCodeInput')?.addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6)});
+
 let globalLeaderboardPeriod='all';
 function setGlobalLeaderboardPeriod(period){
   globalLeaderboardPeriod=period==='week'?'week':'all';
@@ -1483,6 +1589,7 @@ function update(){
   el('comboText').textContent=comboChain>=2?comboChain+'x COMBO!':'Ready to chain!';
   el('comboFill').style.width=Math.min(100,comboChain/5*100)+'%';
   el('bestComboText').textContent='🏅 Best: '+bestCombo+'x';
+  queueRoyalMatchScoreSync();
   saveGame();
 }
 function gravity(){
