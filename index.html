@@ -1862,6 +1862,7 @@ function update(){
   renderTrophyRoom();
   checkStarMilestones();
   renderStarCollection();
+  if(typeof renderRoyalAtlas==='function')renderRoyalAtlas();
   el('level').textContent=level;el('score').textContent=score;
   el('moves').textContent=moves;el('coins').textContent=coins;
   applyWorldTheme();
