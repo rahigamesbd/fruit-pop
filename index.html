@@ -359,12 +359,18 @@ body{background-color:#ffe8f0;background-image:radial-gradient(ellipse at 8% 4%,
 @media(max-width:380px){body{padding:10px}.cell{border-radius:12px}#board{gap:4px;padding:7px}}
 @media(prefers-reduced-motion:reduce){.pill,.secondary,.primary,.shop-item,.level-choice{transition:none}}
 
+
+/* Live three-star challenge */
+.star-goal{margin:8px 2px 10px;padding:9px 12px;border:1px solid #f4d58b;border-radius:15px;background:linear-gradient(135deg,#fffdf2,#fff0c8);box-shadow:0 3px 0 #e8cf9d,0 7px 14px #95652a18,inset 0 1px #fff;text-align:left}
+.star-goal-top{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#98621c;font-size:11px;font-weight:1000;letter-spacing:.5px}
+.star-goal-top strong{font-size:20px;letter-spacing:2px;color:#e5a52d;text-shadow:0 2px #fff,0 3px 5px #a96b2b44;white-space:nowrap}
+.star-goal-note{margin-top:3px;color:#896b45;font-size:11px;font-weight:750}
 </style></head>
 <body><main>
 <div class="top"><div class="brand">🍓 Fruit Pop</div><div style="display:flex;gap:6px"><button class="pill" id="music">🎵 Music ON</button><button class="pill" id="sound">🔊 Sound ON</button></div></div>
 <h1>Sweet Match by Rahi Games 🍊</h1><p class="sub">Match fruits, earn points and coins, and unlock new levels!</p>
 <div class="stats"><div class="stat"><small>⭐ LEVEL</small><strong id="level">1</strong></div><div class="stat"><small>🏆 SCORE</small><strong id="score">0</strong></div><div class="stat"><small>👣 MOVES</small><strong id="moves">25</strong></div></div>
-<div class="goal-line"><span>🎯 LEVEL GOAL</span><strong id="goalText">0 / 350</strong></div><div class="progress" role="progressbar" aria-label="Level goal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="goalProgress"><div class="bar" id="bar"></div></div><div class="goal-remaining" id="goalRemaining">350 points to win!</div><div><span class="coins">🪙 Coins: <span id="coins">0</span></span><span class="reward-chip" id="specialInfo">⚡ Super Fruits: 0</span></div>
+<div class="goal-line"><span>🎯 LEVEL GOAL</span><strong id="goalText">0 / 350</strong></div><div class="progress" role="progressbar" aria-label="Level goal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="goalProgress"><div class="bar" id="bar"></div></div><div class="goal-remaining" id="goalRemaining">350 points to win!</div><div class="star-goal" aria-live="polite"><div class="star-goal-top"><span>⭐ 3-STAR CHALLENGE</span><strong id="starPreview">★★★</strong></div><div class="star-goal-note" id="starHint">Keep 12 or more moves to earn all 3 stars!</div></div><div><span class="coins">🪙 Coins: <span id="coins">0</span></span><span class="reward-chip" id="specialInfo">⚡ Super Fruits: 0</span></div>
 <div class="combo-panel"><div class="combo-head"><span>🔥 CASCADE COMBO</span><strong id="comboText">Ready to chain!</strong></div><div class="combo-track"><div class="combo-fill" id="comboFill"></div></div><div class="combo-foot"><span id="bestComboText">🏅 Best: 0x</span><span>2x+ earns bonus coins</span></div></div>
 
  <div class="daily-challenge"><div class="daily-challenge-head"><span>🌟 DAILY CHALLENGE</span><strong id="dailyChallengeCount">0 / 30 fruits</strong></div><p>Clear 30 fruits today and earn 50 bonus coins!</p><div class="daily-challenge-track"><div class="daily-challenge-fill" id="dailyChallengeFill"></div></div><div class="daily-challenge-note" id="dailyChallengeNote">Your daily quest is ready. Let’s play!</div></div>
@@ -776,6 +782,9 @@ function update(){
   el('bar').style.width=progress+'%';
   el('goalText').textContent=score.toLocaleString()+' / '+goal.toLocaleString();
   el('goalRemaining').textContent=remaining===0?'🏆 Goal reached!':remaining.toLocaleString()+' points to win!';
+  const potentialStars=moves>=12?3:moves>=6?2:1;
+  el('starPreview').textContent='★'.repeat(potentialStars)+'☆'.repeat(3-potentialStars);
+  el('starHint').textContent=moves>=12?'Amazing! You are on track for 3 stars — keep 12+ moves!':moves>=6?'Good run! Save 6 more moves to secure at least 2 stars; 12+ for 3!':'Keep going! Finish the level to earn 1 star; replay and save 6+ moves for more.';
   el('goalProgress').setAttribute('aria-valuenow',String(Math.round(progress)));
   const count=specials.filter(Boolean).length;
   el('specialInfo').textContent='⚡ Super Fruits: '+count;
