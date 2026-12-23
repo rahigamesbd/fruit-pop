@@ -37,6 +37,7 @@
 @keyframes comboBurst{0%{opacity:0;transform:scale(.18) rotate(-8deg)}22%{opacity:1;transform:scale(1.13) rotate(2deg)}48%{transform:scale(.96) rotate(-1deg)}72%{opacity:1;transform:scale(1.04)}100%{opacity:0;transform:scale(1.24) rotate(3deg)}}
 #board[data-burst="rainbow"].power-burst:after{background:radial-gradient(circle,#fff8 0%,#ff9edb99 22%,#9b8bff55 48%,transparent 74%);filter:saturate(1.4)}
 #board[data-burst="bomb"].power-burst:after{background:radial-gradient(circle,#fff9 0%,#ff9b4dcc 28%,#ff477755 52%,transparent 76%)}
+#board[data-burst="shuffle"].power-burst:after{background:radial-gradient(circle,#fffdf0 0%,#8de4cbaa 24%,#8ccfff88 48%,#c7a0ff55 68%,transparent 80%);text-shadow:0 3px 0 #387b86,0 7px 20px #356b9dcc}
 @keyframes powerBurst{0%{opacity:0;transform:scale(.35)}28%{opacity:1;transform:scale(1.08)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.18)}}
 .reward-chip{display:inline-block;margin:0 0 8px 5px;padding:7px 11px;border-radius:99px;background:#fff1c9;color:#8d5710;font-size:12px;font-weight:900}
 
@@ -399,7 +400,7 @@ function playPowerSound(kind){
 }
 function triggerPowerBurst(kind){
   const boardEl=el('board');
-  const labels={rainbow:'🌈 RAINBOW BLAST!',bomb:'💥 SUPER BOMB!',row:'🚀 ROCKET BLAST!',col:'🚀 ROCKET BLAST!'};
+  const labels={rainbow:'🌈 RAINBOW BLAST!',bomb:'💥 SUPER BOMB!',row:'🚀 ROCKET BLAST!',col:'🚀 ROCKET BLAST!',shuffle:'🔀 FRESH BOARD!'};
   boardEl.dataset.burst=kind;
   boardEl.dataset.burstLabel=labels[kind]||'✨ POWER UP!';
   boardEl.classList.remove('power-burst');
@@ -508,6 +509,27 @@ function hasMove(){
       if(ok)return true;
     }
   }
+  return false;
+}
+
+function shufflePlayableBoard(){
+  const originalBoard=board.slice(),originalSpecials=specials.slice();
+  for(let attempt=0;attempt<120;attempt++){
+    const candidate=originalBoard.slice();
+    for(let i=candidate.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [candidate[i],candidate[j]]=[candidate[j],candidate[i]];
+    }
+    board=candidate;
+    if(findMatches().length===0&&hasMove())return true;
+  }
+  for(let attempt=0;attempt<60;attempt++){
+    makeBoard();
+    specials=originalSpecials.slice();
+    if(findMatches().length===0&&hasMove())return true;
+  }
+  board=originalBoard;
+  specials=originalSpecials;
   return false;
 }
 
@@ -738,6 +760,14 @@ function resolve(forceSpecials=[],preferredIndex=null,combo=false){
     else el('message').textContent='Great move! Match more fruits to boost your score 🍒';
   }
   addDailyProgress(totalCleared);
+  if(!finished&&moves>0&&score<target()&&!hasMove()){
+    if(shufflePlayableBoard()){
+      comboChain=0;
+      el('message').textContent='🔀 No moves left — your board was automatically shuffled!';
+      triggerPowerBurst('shuffle');
+      playRewardSound();
+    }
+  }
   update();render();
   if(score>=target()){
     coins+=10;finished=true;update();
@@ -927,27 +957,14 @@ function buyShuffle(){
     el('message').textContent='Fruit Shuffle costs 35 coins. Earn a few more coins first! 🪙';
     tone(220,.12,'sine',.025);return;
   }
-  const original=board.slice();
-  let found=false;
-  for(let attempt=0;attempt<100;attempt++){
-    const candidate=original.slice();
-    for(let i=candidate.length-1;i>0;i--){
-      const j=Math.floor(Math.random()*(i+1));
-      [candidate[i],candidate[j]]=[candidate[j],candidate[i]];
-    }
-    board=candidate;
-    if(findMatches().length===0&&hasMove()){found=true;break}
-  }
-  if(!found){
-    board=original.slice();
-    for(let attempt=0;attempt<100;attempt++){
-      board=Array.from({length:N*N},()=>rand());
-      if(findMatches().length===0&&hasMove())break;
-    }
+  if(!shufflePlayableBoard()){
+    el('message').textContent='Could not find a fresh board. Try again!';
+    return;
   }
   coins-=35;
   comboChain=0;
   render();update();
+  triggerPowerBurst('shuffle');
   el('message').textContent='🔀 Fresh board! Find your next sweet combo!';
   playRewardSound();
 }
