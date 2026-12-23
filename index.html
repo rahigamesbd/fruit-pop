@@ -220,12 +220,47 @@ function render(){
     boardEl.appendChild(b);
   });
 }
+function saveGame(){
+  try{
+    localStorage.setItem('fruitPopSaveV1',JSON.stringify({
+      board,specials,score,moves,level,coins,finished,soundOn,musicOn
+    }));
+  }catch(e){}
+}
+function loadGame(){
+  try{
+    const raw=localStorage.getItem('fruitPopSaveV1');
+    if(!raw)return false;
+    const data=JSON.parse(raw);
+    if(!data||!Array.isArray(data.board)||data.board.length!==N*N||
+      !Array.isArray(data.specials)||data.specials.length!==N*N||
+      !data.board.every(v=>Number.isInteger(v)&&v>=0&&v<fruits.length)||
+      !data.specials.every(v=>v===null||v==='row'||v==='col')||
+      !Number.isFinite(data.score)||!Number.isFinite(data.moves)||
+      !Number.isFinite(data.level)||!Number.isFinite(data.coins))return false;
+    board=data.board.slice();specials=data.specials.slice();
+    score=Math.max(0,data.score);moves=Math.max(0,data.moves);
+    level=Math.max(1,data.level);coins=Math.max(0,data.coins);
+    finished=!!data.finished;soundOn=data.soundOn!==false;musicOn=data.musicOn!==false;
+    el('sound').textContent=soundOn?'🔊 Sound ON':'🔇 Sound OFF';
+    el('music').textContent=musicOn?'🎵 Music ON':'🎵 Music OFF';
+    render();update();
+    if(finished){
+      el('modalTitle').textContent=score>=target()?'লেভেল সম্পন্ন! 🌟':'খেলা শেষ 💗';
+      el('modalText').textContent=score>=target()?'অসাধারণ! বোনাস হিসেবে ১০টি কয়েন পেয়েছ। পরের লেভেলে ৫টি অতিরিক্ত চাল থাকবে।':'আরেকবার চেষ্টা করো—তোমার কয়েন ও লেভেল সেভ আছে।';
+      el('next').style.display=score>=target()?'inline-block':'none';
+      el('modal').classList.add('show');
+    }
+    return true;
+  }catch(e){return false}
+}
 function update(){
   el('level').textContent=level;el('score').textContent=score;
   el('moves').textContent=moves;el('coins').textContent=coins;
   el('bar').style.width=Math.min(100,score/target()*100)+'%';
   const count=specials.filter(Boolean).length;
   el('specialInfo').textContent='⚡ সুপার ফল: '+count;
+  saveGame();
 }
 function gravity(){
   for(let c=0;c<N;c++){
@@ -313,6 +348,7 @@ function resolve(forceSpecials=[],preferredIndex=null,combo=false){
     el('modalText').textContent='আরেকবার চেষ্টা করো—তোমার কয়েন ও লেভেল সেভ থাকবে এই সেশনে।';
     el('next').style.display='none';el('modal').classList.add('show');
   }
+  saveGame();
 }
 
 function swapCells(a,b){
@@ -446,5 +482,5 @@ el('next').onclick=()=>{
   render();update();
 };
 el('close').onclick=()=>el('modal').classList.remove('show');
-start();
+if(!loadGame())start();
 </script></body></html>
