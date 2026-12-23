@@ -365,6 +365,25 @@ main{width:min(100%,490px);text-align:center;position:relative;padding:12px 10px
 .daily-challenge-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#f4bd4f,#ff6a9d,#a66be8);transition:width .3s}
 .daily-challenge-note{margin-top:6px;color:#a4778b;font-size:10px;font-weight:800}
 
+/* Seven-day royal login reward */
+.daily-login{margin:12px 0;padding:13px;border:1px solid #f0d18a;border-radius:20px;background:radial-gradient(circle at 95% 0,#fff0b7 0,transparent 34%),linear-gradient(145deg,#fffdf0,#fff7e2 55%,#fff);box-shadow:0 5px 0 #d8b66b55,0 10px 20px #8b654018;text-align:left}
+.daily-login-head{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#956018;font-size:13px;font-weight:1000}
+.daily-login-head span:last-child{padding:4px 8px;border-radius:99px;background:#ffedbd;color:#a36b1b;font-size:10px}
+.daily-login p{margin:6px 0 10px;color:#987b51;font-size:10px;font-weight:750}
+.daily-login-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.daily-login-day{min-width:0;padding:7px 1px 6px;border:1px solid #f0dfbd;border-radius:10px;background:linear-gradient(150deg,#fff,#fff8e9);text-align:center;opacity:.72}
+.daily-login-day span{display:block;font-size:16px;line-height:1.2}
+.daily-login-day b{display:block;margin-top:3px;color:#a46a19;font-size:11px;font-weight:1000}
+.daily-login-day small{display:block;margin-top:2px;color:#a38c67;font-size:7px;font-weight:950}
+.daily-login-day.current{opacity:1;border-color:#e8b64c;background:linear-gradient(145deg,#fff5c9,#ffe5a1);box-shadow:0 2px 0 #e2bd65}
+.daily-login-day.claimed{opacity:1;background:linear-gradient(145deg,#e4f8e9,#c9edd5);border-color:#9bd4aa}
+.daily-login-day.grand{background:linear-gradient(145deg,#fff5c9,#ffe0a0)}
+.daily-login-claim{display:block;width:100%;margin-top:10px;padding:11px;border:0;border-radius:12px;background:linear-gradient(135deg,#f6c85c,#d99126);color:#fff;font:inherit;font-size:12px;font-weight:1000;box-shadow:0 4px 0 #a86c19,0 7px 12px #a86c1928}
+.daily-login-claim:disabled{background:linear-gradient(135deg,#a8d9b4,#70b88a);box-shadow:0 4px 0 #498b61;opacity:1}
+.daily-login-foot{display:block;margin-top:8px;text-align:center;color:#a38c67;font-size:9px;font-weight:750}
+@media(max-width:360px){.daily-login{padding:10px}.daily-login-days{gap:3px}.daily-login-day{padding:6px 0}.daily-login-day span{font-size:14px}.daily-login-day b{font-size:10px}.daily-login-day small{font-size:6px}}
+@media(prefers-reduced-motion:reduce){.daily-login-claim{transition:none}}
+
 /* Player Hall of Fame */
 .hall-of-fame{margin:12px 0;padding:13px;border:1px solid #fff;border-radius:20px;background:linear-gradient(145deg,#edf8ff,#fff 52%,#f4edff);box-shadow:0 5px 0 #c9dce9,0 10px 20px #456b8b18;text-align:left}
 .hall-title{display:flex;justify-content:space-between;align-items:center;color:#426b91;font-size:13px;font-weight:1000}
@@ -753,6 +772,21 @@ button:focus-visible{outline:3px solid #ffe59b;outline-offset:3px}
 <div class="combo-panel"><div class="combo-head"><span>🔥 CASCADE COMBO</span><strong id="comboText">Ready to chain!</strong></div><div class="combo-track"><div class="combo-fill" id="comboFill"></div></div><div class="combo-foot"><span id="bestComboText">🏅 Best: 0x</span><span>2x+ earns bonus coins</span></div></div>
 
  <div class="daily-challenge"><div class="daily-challenge-head"><span>🌟 DAILY CHALLENGE</span><strong id="dailyChallengeCount">0 / 30 fruits</strong></div><p>Clear 30 fruits today and earn 50 bonus coins!</p><div class="daily-challenge-track"><div class="daily-challenge-fill" id="dailyChallengeFill"></div></div><div class="daily-challenge-note" id="dailyChallengeNote">Your daily quest is ready. Let’s play!</div></div>
+ <section class="daily-login" aria-label="Daily royal login reward">
+  <div class="daily-login-head"><span>🎁 ROYAL DAILY GIFT</span><span id="dailyLoginStreak">DAY 1 / 7</span></div>
+  <p id="dailyLoginMessage">Come back every day to collect bigger royal rewards!</p>
+  <div class="daily-login-days" id="dailyLoginDays">
+   <div class="daily-login-day"><span>🌷</span><b>25</b><small>DAY 1</small></div>
+   <div class="daily-login-day"><span>🍓</span><b>35</b><small>DAY 2</small></div>
+   <div class="daily-login-day"><span>🍊</span><b>45</b><small>DAY 3</small></div>
+   <div class="daily-login-day"><span>💎</span><b>55</b><small>DAY 4</small></div>
+   <div class="daily-login-day"><span>👑</span><b>65</b><small>DAY 5</small></div>
+   <div class="daily-login-day"><span>🏆</span><b>75</b><small>DAY 6</small></div>
+   <div class="daily-login-day grand"><span>✨</span><b>100</b><small>DAY 7</small></div>
+  </div>
+  <button class="daily-login-claim" id="dailyLoginClaim" type="button">🎁 CLAIM TODAY'S GIFT</button>
+  <small class="daily-login-foot">Your 7-day reward streak repeats. Saved on this device.</small>
+ </section>
  <div class="shop">
   <div class="shop-title"><span>🛍️ BOOSTER SHOP</span><span>Spend your coins</span></div>
   <div class="shop-items">
@@ -2472,6 +2506,40 @@ function royalQuestProgress(kind,value=0){
  saveRoyalQuest();renderRoyalQuest();
 }
 loadRoyalQuest();
+
+/* ROYAL DAILY LOGIN — seven-day coin reward cycle, stored offline on this device. */
+const royalLoginKey='fruitPopRoyalLoginV1';
+const royalLoginRewards=[25,35,45,55,65,75,100];
+let royalLoginState={lastClaim:'',streak:0};
+function royalLoginDate(offset=0){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+offset);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function loadRoyalLogin(){
+ try{const saved=JSON.parse(localStorage.getItem(royalLoginKey)||'null');if(saved&&typeof saved.lastClaim==='string')royalLoginState={lastClaim:saved.lastClaim,streak:Math.max(0,Math.min(7,Number(saved.streak)||0))}}catch(e){}
+ renderRoyalLogin();
+}
+function saveRoyalLogin(){try{localStorage.setItem(royalLoginKey,JSON.stringify(royalLoginState))}catch(e){}}
+function renderRoyalLogin(){
+ const today=royalLoginDate(),claimed=royalLoginState.lastClaim===today;
+ const yesterday=royalLoginDate(-1),streak=claimed?Math.max(1,royalLoginState.streak):(royalLoginState.lastClaim===yesterday?Math.min(7,royalLoginState.streak+1):1);
+ const day=Math.max(1,Math.min(7,streak));
+ const badge=el('dailyLoginStreak'),message=el('dailyLoginMessage'),button=el('dailyLoginClaim');
+ if(badge)badge.textContent='DAY '+day+' / 7';
+ if(message)message.textContent=claimed?'👑 Today’s gift collected! Come back tomorrow for the next reward.':'Your next gift: '+royalLoginRewards[day-1]+' coins. Keep your royal streak alive!';
+ const days=el('dailyLoginDays');
+ if(days)[...days.children].forEach((node,index)=>{node.classList.toggle('claimed',claimed?index<day:index<day-1);node.classList.toggle('current',index===day-1&&!claimed);});
+ if(button){button.disabled=claimed;button.textContent=claimed?'✓ TODAY’S GIFT CLAIMED':'🎁 CLAIM '+royalLoginRewards[day-1]+' COINS';}
+}
+function claimRoyalLogin(){
+ const today=royalLoginDate();
+ if(royalLoginState.lastClaim===today){renderRoyalLogin();return}
+ const yesterday=royalLoginDate(-1);
+ const streak=royalLoginState.lastClaim===yesterday?Math.min(7,royalLoginState.streak+1):1;
+ const reward=royalLoginRewards[streak-1];
+ royalLoginState={lastClaim:today,streak};
+ coins+=reward;saveRoyalLogin();update();renderRoyalLogin();playRewardSound();
+ const message=el('message');if(message)message.textContent='🎁 ROYAL DAILY GIFT CLAIMED! +'+reward+' coins. Day '+streak+'/7!';
+}
+el('dailyLoginClaim')?.addEventListener('click',claimRoyalLogin);
+loadRoyalLogin();
 
 /* ROYAL PLAYER ACCOUNT — Supabase Auth + owner-only profile sync. */
 const fpAccountSessionKey='fruitPopAccountSessionV1';
