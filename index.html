@@ -5,42 +5,404 @@
 <meta name="theme-color" content="#fff0f5"><title>Fruit Pop — Sweet Match by Rahi Games</title>
 <style>
 :root{--pink:#ff5d91;--deep:#c72d68;--ink:#51263c}*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,sans-serif;color:var(--ink);background:radial-gradient(circle at 15% 10%,#fff 0 8%,transparent 32%),linear-gradient(145deg,#ffe4ee,#fff2d8 55%,#e3f7e8);display:flex;justify-content:center;padding:14px}main{width:min(100%,490px);text-align:center}.top{display:flex;justify-content:space-between;align-items:center;gap:8px}.brand{font-weight:950;font-size:clamp(25px,7vw,36px);color:var(--deep);text-shadow:0 2px white}.pill{border:0;border-radius:999px;background:#fff;padding:10px 13px;color:var(--deep);font-weight:800;box-shadow:0 3px 10px #a94d6b18}h1{font-size:18px;margin:7px 0 2px}.sub{font-size:13px;margin:0 0 12px;color:#87546a}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.stat{background:#ffffffc9;border:1px solid #fff;border-radius:16px;padding:8px;box-shadow:0 4px 12px #a94d6b12}.stat small{display:block;font-size:11px}.stat strong{font-size:21px;color:var(--deep)}.progress{height:9px;background:#ffffffad;border-radius:20px;overflow:hidden;margin:0 2px 11px}.bar{height:100%;width:0;background:linear-gradient(90deg,#ff9b38,#ff4e91);border-radius:20px;transition:width .25s}#board{position:relative;display:grid;grid-template-columns:repeat(8,1fr);gap:5px;padding:9px;background:linear-gradient(145deg,#ffffff38,#ffffff12);border:1px solid #ffffffc9;border-radius:25px;box-shadow:inset 0 1px 18px #ffffff80,0 18px 38px #7c456b30;backdrop-filter:blur(18px) saturate(1.45);-webkit-backdrop-filter:blur(18px) saturate(1.45);touch-action:none;perspective:900px}.cell{aspect-ratio:1;border:1px solid #ffffffa8;border-radius:14px;background:linear-gradient(145deg,#ffffff42,#ffffff12 55%,#ffd9ec24);font-size:clamp(32px,10vw,47px);display:grid;place-items:center;padding:0;text-shadow:0 2px 1px #ffffff,0 5px 3px #8b456b70,0 9px 12px #48243d55;box-shadow:inset 0 2px 7px #ffffffc9,inset 0 -2px 7px #ffffff38,0 5px 9px #7c456b22;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);transition:transform .65s cubic-bezier(.2,.75,.25,1),filter .65s;animation:pop .42s ease-out;filter:saturate(1.22) drop-shadow(0 5px 4px #8e496066);transform-style:preserve-3d;will-change:transform,filter}.cell:active{transform:scale(.92) translateY(2px)}.cell.dragging{position:relative;z-index:8;pointer-events:none;transform:translate(var(--drag-x),var(--drag-y)) scale(1.22) rotate(-7deg);filter:brightness(1.18) saturate(1.5) drop-shadow(0 12px 10px #71304f88);transition:none;box-shadow:0 12px 22px #71304f55,inset 0 2px 8px #fff}.cell.dance-swap{z-index:2;animation:danceSwap .68s cubic-bezier(.2,.8,.25,1) both}@keyframes danceSwap{0%{transform:translate(var(--dx),var(--dy)) rotate(-22deg) scale(.72);filter:brightness(1.25) saturate(1.35)}35%{transform:translate(calc(var(--dx)*-.12),calc(var(--dy)*-.12)) rotate(12deg) scale(1.18);filter:brightness(1.3) saturate(1.4)}65%{transform:translate(0,0) rotate(-7deg) scale(.94)}100%{transform:translate(0,0) rotate(0) scale(1);filter:saturate(1.12) drop-shadow(0 2px 1px #8e496044)}}@media(prefers-reduced-motion:reduce){.cell.dance-swap{animation:none}}.cell.matched{animation:burst .28s ease-in forwards}@keyframes burst{35%{transform:translateY(-7px) scale(1.18) rotate(8deg);filter:brightness(1.35)}70%{transform:translateY(2px) scale(.94) rotate(-5deg)}100%{transform:scale(.2);opacity:0}}.celebration{position:absolute;inset:0;z-index:4;display:grid;place-content:center;gap:8px;pointer-events:none;border-radius:24px;background:#fff8;backdrop-filter:blur(3px);animation:celebrateIn .95s ease both}.celebration strong{font-size:clamp(30px,9vw,46px);color:#d52d75;text-shadow:0 3px white,0 6px 12px #8b456b55;animation:celebratePop .95s ease both}.celebration span{font-size:38px;letter-spacing:5px;animation:fruitDance .9s ease both}@keyframes celebrateIn{0%{opacity:0}18%,78%{opacity:1}100%{opacity:0}}@keyframes celebratePop{0%{transform:scale(.25) rotate(-12deg)}35%{transform:scale(1.2) rotate(5deg)}65%{transform:scale(.95) rotate(-3deg)}100%{transform:scale(1)}}@keyframes fruitDance{0%{transform:translateY(24px) scale(.3)}40%{transform:translateY(-10px) scale(1.15) rotate(10deg)}100%{transform:translateY(0) scale(1)}}.cell.selected{outline:3px solid #ff9b28;background:#fff4c8;transform:scale(.93)}.cell.hinted{outline:3px solid #ffbf35;box-shadow:0 0 0 4px #ffbf3544,0 0 18px #ffbf35;}@keyframes pop{from{transform:scale(.65);opacity:.5}to{transform:scale(1);opacity:1}}.actions{display:flex;justify-content:center;gap:9px;margin:14px 0 10px;flex-wrap:wrap}.primary{background:linear-gradient(135deg,#ff75a4,#ef4380);color:white;border:0;border-radius:999px;padding:12px 19px;font-weight:900;font-size:14px;box-shadow:0 5px 0 #c52d68}.secondary{background:#fff;color:var(--deep);border:0;border-radius:999px;padding:11px 17px;font-weight:900;box-shadow:0 4px 0 #eac5d2}.message{min-height:24px;font-weight:750;color:var(--deep);font-size:14px}.hint{font-size:12px;line-height:1.5;margin:9px;color:#81546a}.coins{font-weight:850;color:#9a6512;background:#fff5d5;border-radius:99px;padding:7px 12px;display:inline-block;margin:2px 0 8px}.modal{position:fixed;inset:0;background:#48203388;display:none;align-items:center;justify-content:center;padding:22px;z-index:5}.modal.show{display:flex}.dialog{background:#fff9fc;border:3px solid white;border-radius:24px;padding:25px 20px;width:min(100%,340px);box-shadow:0 18px 55px #36112655}.dialog h2{color:var(--deep);margin:4px}.dialog p{margin:8px 0 18px}.dialog button{margin:4px}footer{font-size:11px;opacity:.65;margin-top:14px}
+
+.cell.special{position:relative;background:linear-gradient(145deg,#fff6bd,#ffe08b 58%,#ffb84e);border:2px solid #fff4a6;box-shadow:0 0 0 2px #ffb84e55,0 0 18px #ffb43c99,inset 0 2px 8px #fff}
+.cell.special .fruit-face{filter:drop-shadow(0 3px 3px #80501955)}
+.special-mark{position:absolute;right:1px;bottom:0px;width:23px;height:23px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ff6d9f,#d92f75);border:2px solid white;color:white;font-size:13px;font-weight:1000;line-height:1;box-shadow:0 2px 5px #6a294455}
+.cell.activating{animation:rocketFlash .42s ease-in-out}
+@keyframes rocketFlash{50%{transform:scale(1.22) rotate(9deg);filter:brightness(1.65) drop-shadow(0 0 12px #ffcf46)}}
+.reward-chip{display:inline-block;margin:0 0 8px 5px;padding:7px 11px;border-radius:99px;background:#fff1c9;color:#8d5710;font-size:12px;font-weight:900}
+
 </style></head>
 <body><main>
 <div class="top"><div class="brand">🍓 Fruit Pop</div><div style="display:flex;gap:6px"><button class="pill" id="music">🎵 Music ON</button><button class="pill" id="sound">🔊 Sound ON</button></div></div>
 <h1>Sweet Match by Rahi Games 🍊</h1><p class="sub">একই ফল মিলিয়ে পয়েন্ট, কয়েন আর নতুন লেভেল জিতো!</p>
 <div class="stats"><div class="stat"><small>⭐ লেভেল</small><strong id="level">1</strong></div><div class="stat"><small>🏆 স্কোর</small><strong id="score">0</strong></div><div class="stat"><small>👣 চাল বাকি</small><strong id="moves">25</strong></div></div>
-<div class="progress"><div class="bar" id="bar"></div></div><div class="coins">🪙 কয়েন: <span id="coins">0</span></div>
+<div class="progress"><div class="bar" id="bar"></div></div><div><span class="coins">🪙 কয়েন: <span id="coins">0</span></span><span class="reward-chip" id="specialInfo">⚡ সুপার ফল: ০</span></div>
 <div id="board" aria-label="Fruit matching game"></div><div class="message" id="message">একটি ফল থেকে পাশের ফলে আঙুল টেনে সোয়াইপ করো 🍇</div>
 <div class="actions"><button class="secondary" id="hint">💡 হিন্ট</button><button class="primary" id="restart">↻ নতুন গেম</button></div>
-<p class="hint">একটি ফলের ওপর আঙুল রেখে পাশের ফলে টেনে সোয়াইপ করো। ৩টি বা তার বেশি একই ফল মিললে স্কোর বাড়বে।</p><footer>Made with sweetness ♥ Rahi Games</footer></main>
+<p class="hint">৩টি ফল মিলিয়ে স্কোর বাড়াও। একই সারি বা কলামে ৪টি মিললে ⚡ সুপার রকেট-ফল তৈরি হবে। সেটি সোয়াইপ করে চালালে পুরো সারি/কলাম পরিষ্কার হবে এবং কয়েন রিওয়ার্ড পাবে!</p><footer>Made with sweetness ♥ Rahi Games</footer></main>
 <div class="modal" id="modal"><div class="dialog"><div style="font-size:42px">🎉🍓🏆</div><h2 id="modalTitle">দারুণ খেলেছ!</h2><p id="modalText">তুমি পরের লেভেলে যাওয়ার যোগ্য!</p><button class="primary" id="next">পরের লেভেল ➜</button><button class="secondary" id="close">বন্ধ</button></div></div>
 <script>
 const fruits=['🍓','🍊','🍇','🍉','🍍','🍒','🥝'],N=8;
-let board=[],selected=null,swapDance=null,swipeStart=null,celebration=null,score=0,moves=25,level=1,coins=0,muted=false,ctx,finished=false,musicOn=true,musicTimer=null,musicStep=0;
+let board=[],specials=[],swipeStart=null,score=0,moves=25,level=1,coins=0,ctx=null;
+let soundOn=true,musicOn=true,musicTimer=null,musicStep=0,finished=false;
 const el=id=>document.getElementById(id),target=()=>350+(level-1)*150;
-function tone(freq=520,dur=.09){if(muted)return;try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();let o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.04,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+dur);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+dur)}catch(e){}}
-function playMusicTone(freq,dur=.42,wave='sine',volume=.018){if(!ctx||muted)return;let o=ctx.createOscillator(),g=ctx.createGain();o.type=wave;o.frequency.value=freq;g.gain.setValueAtTime(.0001,ctx.currentTime);g.gain.exponentialRampToValueAtTime(volume,ctx.currentTime+.045);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+dur);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+dur)}
-function playPercussion(kind){if(!ctx||muted)return;const now=ctx.currentTime;if(kind==='kick'||kind==='tom'){let o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(kind==='kick'?125:185,now);o.frequency.exponentialRampToValueAtTime(kind==='kick'?48:75,now+.16);g.gain.setValueAtTime(kind==='kick'?.12:.075,now);g.gain.exponentialRampToValueAtTime(.001,now+.2);o.connect(g);g.connect(ctx.destination);o.start(now);o.stop(now+.21);return}let n=Math.floor(ctx.sampleRate*(kind==='hat'?.045:.16)),buf=ctx.createBuffer(1,n,ctx.sampleRate),data=buf.getChannelData(0);for(let i=0;i<n;i++)data[i]=(Math.random()*2-1)*(1-i/n);let src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),g=ctx.createGain();src.buffer=buf;filter.type='highpass';filter.frequency.value=kind==='hat'?6500:1500;g.gain.setValueAtTime(kind==='hat'?.018:.045,now);g.gain.exponentialRampToValueAtTime(.001,now+(kind==='hat'?.045:.16));src.connect(filter);filter.connect(g);g.connect(ctx.destination);src.start(now)}
-function playFlute(freq,dur=.5){if(!ctx||muted)return;let o=ctx.createOscillator(),v=ctx.createOscillator(),vg=ctx.createGain(),g=ctx.createGain(),filter=ctx.createBiquadFilter();o.type='sine';o.frequency.value=freq;v.type='sine';v.frequency.value=5.2;vg.gain.value=3.2;v.connect(vg);vg.connect(o.frequency);filter.type='lowpass';filter.frequency.value=2100;g.gain.setValueAtTime(.0001,ctx.currentTime);g.gain.linearRampToValueAtTime(.023,ctx.currentTime+.08);g.gain.setValueAtTime(.018,ctx.currentTime+dur*.65);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+dur);o.connect(filter);filter.connect(g);g.connect(ctx.destination);v.start();o.start();o.stop(ctx.currentTime+dur+.02);v.stop(ctx.currentTime+dur+.02)}
-function setDance(on){el('board').classList.remove('music-active')}
-function startMusic(){if(!musicOn||muted)return;try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();let p=ctx.resume();if(p&&p.catch)p.catch(()=>{});setDance(false);if(musicTimer)return;/* Original high-energy arcade soundtrack: driving drums, bright synth brass, fast flute runs and deep bass. */const lead=[783.99,987.77,1174.66,987.77,880,1046.5,1318.51,1174.66,783.99,987.77,1567.98,1318.51,1174.66,1046.5,987.77,1174.66];const bass=[110,110,146.83,146.83,98,98,130.81,130.81];musicStep=0;const tick=()=>{if(!musicOn||muted||!ctx||ctx.state!=='running')return;let s=musicStep%16;let beat=s%4;if(beat===0){playMusicTone(bass[(s/2)%8],.34,'sawtooth',.025);playMusicTone(bass[(s/2)%8]/2,.3,'sine',.045);playPercussion('kick');playPercussion('tom')}else if(beat===2){playPercussion('kick');playPercussion('snare')}else playPercussion('hat');if(s%2===0)playPercussion('hat');playMusicTone(lead[s],.24,'triangle',.026);playFlute(lead[s],.28);if(s===7||s===15){playPercussion('tom');playMusicTone(lead[s]*2,.32,'square',.009)}musicStep++};tick();musicTimer=setInterval(tick,245)}catch(e){el('message').textContent='মিউজিক চালু করতে আবার 🎵 বাটনে চাপ দাও।'}}
-function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}setDance(false)}
+
+function ensureAudio(){
+  try{
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;
+    if(!AudioCtx)return null;
+    ctx=ctx||new AudioCtx();
+    if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+    return ctx;
+  }catch(e){return null}
+}
+
+/* A small original plucked-string synth: layered harmonics with a quick guitar-like decay. */
+function guitarPluck(freq,when,volume=.045){
+  if(!ctx||!soundOn)return;
+  const now=when||ctx.currentTime;
+  const filter=ctx.createBiquadFilter(),master=ctx.createGain();
+  filter.type='lowpass';filter.frequency.setValueAtTime(3600,now);filter.Q.value=.65;
+  master.gain.setValueAtTime(.0001,now);
+  master.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),now+.012);
+  master.gain.exponentialRampToValueAtTime(.0001,now+.72);
+  filter.connect(master);master.connect(ctx.destination);
+  const harmonics=[{m:1,a:1},{m:2,a:.32},{m:3,a:.13},{m:4,a:.055}];
+  harmonics.forEach((h,i)=>{
+    const osc=ctx.createOscillator(),gain=ctx.createGain();
+    osc.type='sine';osc.frequency.setValueAtTime(freq*h.m,now);
+    if(i===0)osc.detune.setValueAtTime(-1.5,now);
+    gain.gain.setValueAtTime(h.a,now);
+    gain.gain.exponentialRampToValueAtTime(.0001,now+.55-i*.055);
+    osc.connect(gain);gain.connect(filter);osc.start(now);osc.stop(now+.58);
+  });
+}
+
+function tone(freq,dur=.14,wave='sine',volume=.045){
+  if(!soundOn)return;
+  const a=ensureAudio();if(!a)return;
+  const now=a.currentTime,o=a.createOscillator(),g=a.createGain(),f=a.createBiquadFilter();
+  o.type=wave;o.frequency.setValueAtTime(freq,now);
+  f.type='lowpass';f.frequency.value=wave==='sawtooth'?2400:4200;
+  g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(volume,now+.012);
+  g.gain.exponentialRampToValueAtTime(.0001,now+dur);
+  o.connect(f);f.connect(g);g.connect(a.destination);o.start(now);o.stop(now+dur+.02);
+}
+
+/* Each fruit has its own pitch and tone colour. */
+function playMatchSound(fruit,count){
+  if(!soundOn)return;
+  const notes=[523.25,587.33,659.25,698.46,783.99,880,987.77];
+  const waves=['sine','triangle','sawtooth','sine','triangle','square','sawtooth'];
+  const note=notes[fruit%notes.length],wave=waves[fruit%waves.length];
+  tone(note,Math.min(.25,.11+count*.012),wave,.035);
+  guitarPluck(note*1.5,(ctx?ctx.currentTime:0)+.055,.025);
+  if(count>=4){setTimeout(()=>tone(note*2,.22,'triangle',.045),115)}
+}
+
+function playRewardSound(){
+  if(!soundOn)return;
+  const a=ensureAudio();if(!a)return;
+  const now=a.currentTime;
+  [659.25,783.99,987.77,1174.66].forEach((n,i)=>guitarPluck(n,now+i*.075,.05));
+  setTimeout(()=>tone(1567.98,.32,'triangle',.05),330);
+}
+
+/* Original upbeat acoustic-guitar-inspired backing: G-D-Em-C arpeggios. */
+const chords=[
+  [196,246.94,293.66,392],
+  [146.83,220,293.66,369.99],
+  [164.81,196,246.94,329.63],
+  [130.81,164.81,196,261.63]
+];
+function musicTick(){
+  if(!musicOn||!ctx||ctx.state!=='running')return;
+  const step=musicStep%16,ci=Math.floor(step/4),chord=chords[ci];
+  const now=ctx.currentTime;
+  if(step%4===0){
+    chord.forEach((n,i)=>guitarPluck(n,now+i*.035,.023));
+    guitarPluck(chord[0]/2,now,.026);
+  }else{
+    const arp=[2,1,3,1][step%4];
+    guitarPluck(chord[arp],now,.031);
+  }
+  if(step%2===1)guitarPluck(chord[3]*2,now,.008);
+  musicStep++;
+}
+function startMusic(){
+  if(!musicOn)return;
+  const a=ensureAudio();if(!a)return;
+  if(musicTimer)return;
+  musicStep=0;musicTick();musicTimer=setInterval(musicTick,310);
+}
+function stopMusic(){
+  if(musicTimer){clearInterval(musicTimer);musicTimer=null}
+}
+
 function rand(){return Math.floor(Math.random()*fruits.length)}
-function findMatches(){let hit=new Set();for(let r=0;r<N;r++)for(let c=0;c<N;c++){let v=board[r*N+c];if(v==null)continue;if(c<N-2&&v===board[r*N+c+1]&&v===board[r*N+c+2]){let k=c;while(k<N&&board[r*N+k]===v)hit.add(r*N+k++)}if(r<N-2&&v===board[(r+1)*N+c]&&v===board[(r+2)*N+c]){let k=r;while(k<N&&board[k*N+c]===v)hit.add(k++*N+c)}}return [...hit]}
-function hasMove(){for(let i=0;i<N*N;i++)for(let j of [i+1,i+N]){if(j>=N*N||(j===i+1&&Math.floor(i/N)!==Math.floor(j/N)))continue;[board[i],board[j]]=[board[j],board[i]];let ok=findMatches().length>0;[board[i],board[j]]=[board[j],board[i]];if(ok)return true}return false}
-function makeBoard(){board=[];for(let i=0;i<N*N;i++){let v;do{v=rand()}while((i%N>1&&board[i-1]===v&&board[i-2]===v)||(i>=2*N&&board[i-N]===v&&board[i-2*N]===v));board.push(v)}}
-function render(){el('board').innerHTML='';board.forEach((v,i)=>{let b=document.createElement('button');b.className='cell'+(selected===i?' selected':'');if(swapDance&&(i===swapDance.a||i===swapDance.b)){b.classList.add('dance-swap');let other=i===swapDance.a?swapDance.b:swapDance.a;b.style.setProperty('--dx',((other%N)-(i%N))*100+'%');b.style.setProperty('--dy',(Math.floor(other/N)-Math.floor(i/N))*100+'%')}b.style.setProperty('--dance-delay',((i%4)*.055)+'s');b.textContent=fruits[v]??'';b.setAttribute('aria-label','ফল '+(i+1));el('board').appendChild(b)});if(celebration){let pop=document.createElement('div');pop.className='celebration';pop.innerHTML='<span>🍓🍊🍇✨</span><strong>Excellent!</strong>';el('board').appendChild(pop);pop.addEventListener('animationend',()=>{if(pop.parentNode)pop.remove();celebration=null},{once:true})}}
-function update(){el('level').textContent=level;el('score').textContent=score;el('moves').textContent=moves;el('coins').textContent=coins;el('bar').style.width=Math.min(100,score/target()*100)+'%'}
-function celebrateMatch(count){if(count<4)return;celebration={count};el('message').textContent='Excellent! ✨ একসাথে অনেকগুলো ফল মিলেছে!';if(!muted){tone(784,.2);setTimeout(()=>tone(988,.24),150);setTimeout(()=>tone(1174.66,.3),330);setTimeout(()=>tone(1567.98,.48),540)}try{if('speechSynthesis'in window){window.speechSynthesis.cancel();let utter=new SpeechSynthesisUtterance('Excellent!');utter.lang='en-US';utter.rate=.78;utter.pitch=1.42;utter.volume=1;window.speechSynthesis.speak(utter)}}catch(e){}}
-function resolve(){let chain=0,m=findMatches();while(m.length&&chain++<20){celebrateMatch(m.length);score+=m.length*10;m.forEach(i=>{let cell=el('board').children[i];if(cell)cell.classList.add('matched');board[i]=null});for(let c=0;c<N;c++){let vals=[];for(let r=N-1;r>=0;r--)if(board[r*N+c]!==null)vals.push(board[r*N+c]);for(let r=N-1;r>=0;r--)board[r*N+c]=vals[N-1-r]??rand()}m=findMatches()}if(score>=target()){coins+=10;finished=true;el('modalTitle').textContent='লেভেল সম্পন্ন! 🌟';el('modalText').textContent='অসাধারণ! তুমি ১০টি কয়েন পেয়েছ এবং পরের লেভেলে ৫টি অতিরিক্ত চাল পাবে।';el('next').style.display='inline-block';el('modal').classList.add('show');tone(780,.18)}else if(moves<=0){finished=true;el('modalTitle').textContent='খেলা শেষ 💗';el('modalText').textContent='আরেকবার চেষ্টা করো—তুমি পারবে!';el('next').style.display='none';el('modal').classList.add('show')}else{if(!celebration)el('message').textContent='চমৎকার! আরও ফল মিলাও 🍒'}update()}
-function swapCells(a,b){if(finished||a===b)return;const adjacent=Math.abs(a-b)===N||(Math.floor(a/N)===Math.floor(b/N)&&Math.abs(a-b)===1);if(!adjacent)return;[board[a],board[b]]=[board[b],board[a]];if(!findMatches().length){[board[a],board[b]]=[board[b],board[a]];el('message').textContent='এখানে মিল হয়নি—অন্য ফলে সোয়াইপ করো 😊';tone(220);return}swapDance={a,b};moves--;resolve();tone(650);render();setTimeout(()=>{swapDance=null;render()},720)}
-function cellIndexAt(x,y){let node=document.elementFromPoint(x,y);let cell=node&&node.closest?node.closest('.cell'):null;return cell&&el('board').contains(cell)?Array.prototype.indexOf.call(el('board').children,cell):-1}
-el('board').addEventListener('pointerdown',e=>{let i=cellIndexAt(e.clientX,e.clientY);if(i<0||finished)return;e.preventDefault();let cell=el('board').children[i];swipeStart={index:i,x:e.clientX,y:e.clientY,pointerId:e.pointerId,cell};if(cell)cell.classList.add('dragging');try{el('board').setPointerCapture(e.pointerId)}catch(err){}});
-document.addEventListener('pointermove',e=>{if(!swipeStart||e.pointerId!==swipeStart.pointerId)return;let dx=e.clientX-swipeStart.x,dy=e.clientY-swipeStart.y;if(swipeStart.cell){swipeStart.cell.style.setProperty('--drag-x',dx+'px');swipeStart.cell.style.setProperty('--drag-y',dy+'px')}},{passive:true});
-document.addEventListener('pointerup',e=>{if(!swipeStart||e.pointerId!==swipeStart.pointerId)return;let start=swipeStart;swipeStart=null;if(start.cell){start.cell.classList.remove('dragging');start.cell.style.removeProperty('--drag-x');start.cell.style.removeProperty('--drag-y')}let end=cellIndexAt(e.clientX,e.clientY);if(end<0){let dx=e.clientX-start.x,dy=e.clientY-start.y;if(Math.abs(dx)>Math.abs(dy))end=start.index+(dx>0?1:-1);else end=start.index+(dy>0?N:-N)}if(end>=0&&end<N*N&&end!==start.index)swapCells(start.index,end);else if(end===start.index)el('message').textContent='একটি ফল থেকে পাশের ফলে আঙুল টেনে সোয়াইপ করো 🍓'},{passive:true});
-document.addEventListener('pointercancel',()=>{if(swipeStart&&swipeStart.cell){swipeStart.cell.classList.remove('dragging');swipeStart.cell.style.removeProperty('--drag-x');swipeStart.cell.style.removeProperty('--drag-y')}swipeStart=null});
-function hint(){if(finished)return;for(let i=0;i<N*N;i++)for(let j of [i+1,i+N]){if(j>=N*N||(j===i+1&&Math.floor(i/N)!==Math.floor(j/N)))continue;[board[i],board[j]]=[board[j],board[i]];let ok=findMatches().length>0;[board[i],board[j]]=[board[j],board[i]];if(ok){render();let cell=el('board').children[i];if(cell){cell.classList.add('hinted');setTimeout(()=>cell.classList.remove('hinted'),1100)}el('message').textContent='এই ফলটি পাশের দিকে সোয়াইপ করে মেলাও! 💡';tone(720);return}}el('message').textContent='নতুন গেম শুরু করো!';}
-function start(){celebration=null;makeBoard();score=0;moves=25;selected=null;finished=false;el('modal').classList.remove('show');el('message').textContent='পাশাপাশি দুটি ফল ছুঁয়ে অদলবদল করো 🍇';render();update()}
-el('restart').onclick=()=>{start();tone(500)};el('hint').onclick=hint;el('sound').onclick=()=>{muted=!muted;el('sound').textContent=muted?'🔇 Sound OFF':'🔊 Sound ON';if(muted)stopMusic();else{tone(700);startMusic()}};el('music').onclick=()=>{musicOn=!musicOn;el('music').textContent=musicOn?'🎵 Music ON':'🎵 Music OFF';if(musicOn){startMusic();setTimeout(()=>{if(ctx&&ctx.state==='running')playMusicTone(783.99,.35,'triangle',.02)},100)}else stopMusic()};el('next').onclick=()=>{level++;score=0;moves+=5;makeBoard();selected=null;finished=false;el('modal').classList.remove('show');el('message').textContent='নতুন লেভেল! ৫টি বোনাস চালসহ শুরু করো 🍓';render();update()};el('close').onclick=()=>el('modal').classList.remove('show');start();
+function findMatchGroups(){
+  const groups=[];
+  for(let r=0;r<N;r++){
+    let c=0;
+    while(c<N){
+      const v=board[r*N+c];let end=c+1;
+      while(v!==null&&v!==undefined&&end<N&&board[r*N+end]===v)end++;
+      if(v!==null&&v!==undefined&&end-c>=3){
+        const indices=[];for(let k=c;k<end;k++)indices.push(r*N+k);
+        groups.push({indices,kind:'row',fruit:v});
+      }
+      c=end;
+    }
+  }
+  for(let c=0;c<N;c++){
+    let r=0;
+    while(r<N){
+      const v=board[r*N+c];let end=r+1;
+      while(v!==null&&v!==undefined&&end<N&&board[end*N+c]===v)end++;
+      if(v!==null&&v!==undefined&&end-r>=3){
+        const indices=[];for(let k=r;k<end;k++)indices.push(k*N+c);
+        groups.push({indices,kind:'col',fruit:v});
+      }
+      r=end;
+    }
+  }
+  return groups;
+}
+function findMatches(){return [...new Set(findMatchGroups().flatMap(g=>g.indices))]}
+
+function makeBoard(){
+  board=[];specials=Array(N*N).fill(null);
+  for(let i=0;i<N*N;i++){
+    let v;
+    do{
+      v=rand();
+    }while((i%N>1&&board[i-1]===v&&board[i-2]===v)||
+      (i>=2*N&&board[i-N]===v&&board[i-2*N]===v));
+    board.push(v);
+  }
+}
+function hasMove(){
+  if(specials.some(Boolean))return true;
+  for(let i=0;i<N*N;i++){
+    for(const j of [i+1,i+N]){
+      if(j>=N*N||(j===i+1&&Math.floor(i/N)!==Math.floor(j/N)))continue;
+      [board[i],board[j]]=[board[j],board[i]];
+      const ok=findMatches().length>0;
+      [board[i],board[j]]=[board[j],board[i]];
+      if(ok)return true;
+    }
+  }
+  return false;
+}
+
+function render(){
+  const boardEl=el('board');boardEl.innerHTML='';
+  board.forEach((v,i)=>{
+    const b=document.createElement('button');
+    b.className='cell'+(specials[i]?' special':'');
+    b.setAttribute('aria-label',specials[i]?
+      ('সুপার ফল, '+(specials[i]==='row'?'পুরো সারি':'পুরো কলাম')+' পরিষ্কার করবে'):
+      ('ফল '+(i+1)));
+    const face=document.createElement('span');face.className='fruit-face';face.textContent=fruits[v]||'🍓';b.appendChild(face);
+    if(specials[i]){
+      const mark=document.createElement('span');mark.className='special-mark';
+      mark.textContent=specials[i]==='row'?'↔':'↕';b.appendChild(mark);
+      b.title=specials[i]==='row'?'সোয়াইপ করে সারি পরিষ্কার করো':'সোয়াইপ করে কলাম পরিষ্কার করো';
+    }
+    boardEl.appendChild(b);
+  });
+}
+function update(){
+  el('level').textContent=level;el('score').textContent=score;
+  el('moves').textContent=moves;el('coins').textContent=coins;
+  el('bar').style.width=Math.min(100,score/target()*100)+'%';
+  const count=specials.filter(Boolean).length;
+  el('specialInfo').textContent='⚡ সুপার ফল: '+count;
+}
+function gravity(){
+  for(let c=0;c<N;c++){
+    const stack=[];
+    for(let r=N-1;r>=0;r--){
+      const idx=r*N+c;
+      if(board[idx]!==null&&board[idx]!==undefined)stack.push({fruit:board[idx],special:specials[idx]});
+    }
+    for(let r=N-1;r>=0;r--){
+      const idx=r*N+c,item=stack[N-1-r];
+      board[idx]=item?item.fruit:null;
+      specials[idx]=item?item.special:null;
+      if(!item)board[idx]=rand();
+    }
+  }
+}
+
+function resolve(forceSpecials=[],preferredIndex=null){
+  let forced=forceSpecials.slice(),chain=0,totalCleared=0,totalRewards=0;
+  while(chain++<18){
+    const groups=findMatchGroups();
+    if(!groups.length&&!forced.length)break;
+    const matched=new Set(groups.flatMap(g=>g.indices));
+    const pending=[];
+    matched.forEach(i=>{if(specials[i])pending.push(i)});
+    forced.forEach(i=>{if(i>=0&&i<N*N&&specials[i])pending.push(i)});
+    forced=[];
+    const activated=new Set(),blast=new Set();
+    while(pending.length){
+      const idx=pending.shift();
+      if(activated.has(idx)||!specials[idx])continue;
+      activated.add(idx);
+      if(specials[idx]==='row'){
+        const r=Math.floor(idx/N);for(let c=0;c<N;c++)blast.add(r*N+c);
+      }else{
+        const c=idx%N;for(let r=0;r<N;r++)blast.add(r*N+c);
+      }
+      blast.forEach(j=>{if(specials[j]&&!activated.has(j))pending.push(j)});
+    }
+    const clearSet=new Set([...matched,...blast]);
+    const create=[];
+    groups.forEach(g=>{
+      if(g.indices.length<4)return;
+      let candidates=g.indices.slice();
+      if(preferredIndex!==null&&g.indices.includes(preferredIndex)){
+        candidates=[preferredIndex,...candidates.filter(x=>x!==preferredIndex)];
+      }
+      const pos=candidates.find(x=>!blast.has(x)&&!activated.has(x)&&!create.some(c=>c.index===x));
+      if(pos!==undefined)create.push({index:pos,fruit:g.fruit,kind:g.kind});
+    });
+    create.forEach(c=>clearSet.delete(c.index));
+    if(!clearSet.size&&!create.length)break;
+
+    const fruitCounts=new Map();
+    groups.forEach(g=>fruitCounts.set(g.fruit,Math.max(fruitCounts.get(g.fruit)||0,g.indices.length)));
+    fruitCounts.forEach((count,fruit)=>playMatchSound(fruit,count));
+    if(activated.size)playRewardSound();
+
+    clearSet.forEach(i=>{board[i]=null;specials[i]=null});
+    const removed=clearSet.size;
+    totalCleared+=removed;score+=removed*10+activated.size*80;
+    const reward=activated.size*5;
+    coins+=reward;totalRewards+=reward;
+    gravity();
+    create.forEach(c=>{
+      board[c.index]=c.fruit;specials[c.index]=c.kind;
+    });
+    preferredIndex=null;
+  }
+
+  if(totalCleared||totalRewards){
+    if(totalRewards>0)el('message').textContent='🎁 সুপার রকেট চালিয়ে '+totalRewards+'টি কয়েন রিওয়ার্ড পেয়েছ! আবার খেলো!';
+    else if(specials.some(Boolean))el('message').textContent='⚡ ৪টি ফল মিলে সুপার রকেট তৈরি হয়েছে! সেটি সোয়াইপ করে চালাও।';
+    else el('message').textContent='দারুণ চাল! আরও ফল মিলিয়ে স্কোর বাড়াও 🍒';
+  }
+  update();render();
+  if(score>=target()){
+    coins+=10;finished=true;update();
+    el('modalTitle').textContent='লেভেল সম্পন্ন! 🌟';
+    el('modalText').textContent='অসাধারণ! বোনাস হিসেবে ১০টি কয়েন পেয়েছ। পরের লেভেলে ৫টি অতিরিক্ত চাল থাকবে।';
+    el('next').style.display='inline-block';el('modal').classList.add('show');
+    playRewardSound();
+  }else if(moves<=0){
+    finished=true;el('modalTitle').textContent='খেলা শেষ 💗';
+    el('modalText').textContent='আরেকবার চেষ্টা করো—তোমার কয়েন ও লেভেল সেভ থাকবে এই সেশনে।';
+    el('next').style.display='none';el('modal').classList.add('show');
+  }
+}
+
+function swapCells(a,b){
+  if(finished||a===b)return;
+  const adjacent=Math.abs(a-b)===N||
+    (Math.floor(a/N)===Math.floor(b/N)&&Math.abs(a-b)===1);
+  if(!adjacent)return;
+  const specialA=specials[a],specialB=specials[b];
+  [board[a],board[b]]=[board[b],board[a]];
+  [specials[a],specials[b]]=[specials[b],specials[a]];
+  const valid=findMatches().length>0||specialA||specialB;
+  if(!valid){
+    [board[a],board[b]]=[board[b],board[a]];
+    [specials[a],specials[b]]=[specials[b],specials[a]];
+    el('message').textContent='এখানে মিল হয়নি—অন্য ফলটি সোয়াইপ করে দেখো 😊';
+    tone(220,.1,'sine',.025);return;
+  }
+  moves--;
+  const force=[];
+  if(specialA)force.push(b);
+  if(specialB)force.push(a);
+  if(!force.length)playMatchSound(board[b],3);
+  resolve(force,force.length?null:b);
+}
+
+function cellIndexAt(x,y){
+  const node=document.elementFromPoint(x,y);
+  const cell=node&&node.closest?node.closest('.cell'):null;
+  return cell&&el('board').contains(cell)?Array.prototype.indexOf.call(el('board').children,cell):-1;
+}
+el('board').addEventListener('pointerdown',e=>{
+  const i=cellIndexAt(e.clientX,e.clientY);if(i<0||finished)return;
+  e.preventDefault();ensureAudio();if(musicOn&&!musicTimer)startMusic();
+  const cell=el('board').children[i];
+  swipeStart={index:i,x:e.clientX,y:e.clientY,pointerId:e.pointerId,cell};
+  if(cell)cell.classList.add('dragging');
+  try{el('board').setPointerCapture(e.pointerId)}catch(err){}
+});
+document.addEventListener('pointermove',e=>{
+  if(!swipeStart||e.pointerId!==swipeStart.pointerId)return;
+  const dx=e.clientX-swipeStart.x,dy=e.clientY-swipeStart.y;
+  if(swipeStart.cell){
+    swipeStart.cell.style.setProperty('--drag-x',dx+'px');
+    swipeStart.cell.style.setProperty('--drag-y',dy+'px');
+  }
+},{passive:true});
+document.addEventListener('pointerup',e=>{
+  if(!swipeStart||e.pointerId!==swipeStart.pointerId)return;
+  const start=swipeStart;swipeStart=null;
+  if(start.cell){
+    start.cell.classList.remove('dragging');
+    start.cell.style.removeProperty('--drag-x');start.cell.style.removeProperty('--drag-y');
+  }
+  let end=cellIndexAt(e.clientX,e.clientY);
+  if(end<0){
+    const dx=e.clientX-start.x,dy=e.clientY-start.y;
+    if(Math.abs(dx)>Math.abs(dy))end=start.index+(dx>0?1:-1);
+    else end=start.index+(dy>0?N:-N);
+  }
+  if(end>=0&&end<N*N&&end!==start.index)swapCells(start.index,end);
+},{passive:true});
+document.addEventListener('pointercancel',()=>{
+  if(swipeStart&&swipeStart.cell){
+    swipeStart.cell.classList.remove('dragging');
+    swipeStart.cell.style.removeProperty('--drag-x');swipeStart.cell.style.removeProperty('--drag-y');
+  }
+  swipeStart=null;
+});
+
+function hint(){
+  if(finished)return;
+  const specialIndex=specials.findIndex(Boolean);
+  if(specialIndex>=0){
+    render();const cell=el('board').children[specialIndex];
+    if(cell){cell.classList.add('hinted');setTimeout(()=>cell.classList.remove('hinted'),1100)}
+    el('message').textContent='⚡ এই সুপার ফলটি পাশের ফলে সোয়াইপ করে চালাও!';
+    return;
+  }
+  for(let i=0;i<N*N;i++){
+    for(const j of [i+1,i+N]){
+      if(j>=N*N||(j===i+1&&Math.floor(i/N)!==Math.floor(j/N)))continue;
+      [board[i],board[j]]=[board[j],board[i]];
+      const ok=findMatches().length>0;
+      [board[i],board[j]]=[board[j],board[i]];
+      if(ok){
+        render();const cell=el('board').children[i];
+        if(cell){cell.classList.add('hinted');setTimeout(()=>cell.classList.remove('hinted'),1100)}
+        el('message').textContent='এই ফলটি পাশের দিকে সোয়াইপ করে মেলাও! 💡';return;
+      }
+    }
+  }
+  makeBoard();render();update();el('message').textContent='বোর্ড নতুন করে সাজানো হয়েছে—আবার চেষ্টা করো!';
+}
+function start(){
+  score=0;moves=25;finished=false;makeBoard();
+  let tries=0;while(!hasMove()&&tries++<20)makeBoard();
+  el('modal').classList.remove('show');el('message').textContent='৩টি ফল মিলাও, ৪টি মিললে সুপার রকেট তৈরি হবে 🍓';
+  render();update();
+}
+el('restart').onclick=()=>{start();tone(500,.12,'triangle',.035)};
+el('hint').onclick=hint;
+el('sound').onclick=()=>{
+  soundOn=!soundOn;el('sound').textContent=soundOn?'🔊 Sound ON':'🔇 Sound OFF';
+  if(soundOn){ensureAudio();tone(700,.13,'triangle',.035)}
+};
+el('music').onclick=()=>{
+  musicOn=!musicOn;el('music').textContent=musicOn?'🎵 Music ON':'🎵 Music OFF';
+  if(musicOn)startMusic();else stopMusic();
+};
+el('next').onclick=()=>{
+  level++;score=0;moves+=5;finished=false;makeBoard();
+  let tries=0;while(!hasMove()&&tries++<20)makeBoard();
+  el('modal').classList.remove('show');
+  el('message').textContent='নতুন লেভেল! ৫টি বোনাস চালসহ শুরু করো 🍓';
+  render();update();
+};
+el('close').onclick=()=>el('modal').classList.remove('show');
+start();
 </script></body></html>
