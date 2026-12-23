@@ -202,6 +202,17 @@
 .combo-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ff9b38,#ff5d91,#b36bea);transition:width .35s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 8px #d9367a66}
 .combo-foot{font-size:10px;font-weight:800;color:#a4778b}
 @media(prefers-reduced-motion:reduce){.combo-fill{transition:none}}
+
+/* Premium booster shop */
+.shop{margin:12px 0;padding:13px;border:1px solid #fff;border-radius:20px;background:linear-gradient(145deg,#fff,#fff0f6 60%,#fff4d9);box-shadow:0 5px 0 #e9c5d6,0 10px 20px #8b456b18}
+.shop-title{display:flex;align-items:center;justify-content:space-between;color:#a72b63;font-weight:1000;font-size:14px}
+.shop-items{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.shop-item{min-width:0;border:1px solid #f4cadd;border-radius:14px;padding:10px 4px 9px;background:linear-gradient(155deg,#fff,#ffe8f1);color:#9f2b61;box-shadow:0 3px 0 #e8bfd2;font:inherit;font-size:11px;font-weight:900;line-height:1.35}
+.shop-item .boost-icon{display:block;font-size:25px;margin-bottom:4px;filter:drop-shadow(0 3px 2px #8b456b30)}
+.shop-item strong{display:block;margin-top:5px;color:#9a6512;font-size:12px}
+.shop-item:active{transform:translateY(2px);box-shadow:0 1px 0 #e8bfd2}
+.shop-note{margin:9px 0 0;color:#a4778b;font-size:10px;font-weight:750}
+@media(max-width:360px){.shop-items{gap:5px}.shop-item{font-size:10px;padding:8px 2px}}
 </style></head>
 <body><main>
 <div class="top"><div class="brand">🍓 Fruit Pop</div><div style="display:flex;gap:6px"><button class="pill" id="music">🎵 Music ON</button><button class="pill" id="sound">🔊 Sound ON</button></div></div>
@@ -209,6 +220,15 @@
 <div class="stats"><div class="stat"><small>⭐ LEVEL</small><strong id="level">1</strong></div><div class="stat"><small>🏆 SCORE</small><strong id="score">0</strong></div><div class="stat"><small>👣 MOVES</small><strong id="moves">25</strong></div></div>
 <div class="goal-line"><span>🎯 LEVEL GOAL</span><strong id="goalText">0 / 350</strong></div><div class="progress" role="progressbar" aria-label="Level goal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="goalProgress"><div class="bar" id="bar"></div></div><div class="goal-remaining" id="goalRemaining">350 points to win!</div><div><span class="coins">🪙 Coins: <span id="coins">0</span></span><span class="reward-chip" id="specialInfo">⚡ Super Fruits: 0</span></div>
 <div class="combo-panel"><div class="combo-head"><span>🔥 CASCADE COMBO</span><strong id="comboText">Ready to chain!</strong></div><div class="combo-track"><div class="combo-fill" id="comboFill"></div></div><div class="combo-foot"><span id="bestComboText">🏅 Best: 0x</span><span>2x+ earns bonus coins</span></div></div>
+<div class="shop">
+  <div class="shop-title"><span>🛍️ BOOSTER SHOP</span><span>Spend your coins</span></div>
+  <div class="shop-items">
+    <button class="shop-item" id="buyMoves"><span class="boost-icon">👣</span>Extra Moves<strong>🪙 40</strong></button>
+    <button class="shop-item" id="buyBomb"><span class="boost-icon">💣</span>Super Bomb<strong>🪙 60</strong></button>
+    <button class="shop-item" id="buyRainbow"><span class="boost-icon">🌈</span>Rainbow Fruit<strong>🪙 90</strong></button>
+  </div>
+  <p class="shop-note">Extra Moves adds 5 moves. Swipe a booster fruit to activate it!</p>
+</div>
 <div id="board" aria-label="Fruit matching game"></div><div class="message" id="message">Swipe a fruit toward an adjacent fruit 🍇</div>
 <div class="actions"><button class="secondary" id="hint">💡 Hint</button><button class="secondary" id="dailyGift">🎁 Daily Gift</button><button class="primary" id="restart">↻ New Game</button></div>
 <p class="hint">Match 3 fruits to score. Match 4 creates a rocket 🚀, match 5 creates a rainbow 🌈, and T/L matches create a Super Bomb 💣!</p><footer>Made with sweetness ♥ Rahi Games</footer></main>
@@ -721,6 +741,40 @@ el('dailyGift').onclick=()=>{
   el('message').textContent='🎉 Daily gift claimed! +25 coins added to your wallet.';
   update();playRewardSound();
 };
+
+function buyBooster(kind,cost){
+  if(finished&&score>=target()){
+    el('message').textContent='This level is already complete. Start the next level to use boosters! 🏆';
+    return;
+  }
+  if(coins<cost){
+    el('message').textContent='Not enough coins yet. Match more fruits or claim your Daily Gift! 🪙';
+    tone(220,.12,'sine',.025);return;
+  }
+  coins-=cost;
+  if(kind==='moves'){
+    moves+=5;finished=false;
+    el('modal').classList.remove('show');
+    el('message').textContent='👣 +5 extra moves added! Keep matching!';
+  }else{
+    const choices=[];
+    for(let i=0;i<N*N;i++)if(!specials[i])choices.push(i);
+    if(!choices.length){
+      coins+=cost;
+      el('message').textContent='No empty booster slot available. Try again after a match!';
+      update();return;
+    }
+    const idx=choices[Math.floor(Math.random()*choices.length)];
+    specials[idx]=kind;
+    finished=false;
+    el('modal').classList.remove('show');
+    el('message').textContent=kind==='bomb'?'💣 Super Bomb added! Swipe it to blast nearby fruits!':'🌈 Rainbow Fruit added! Swipe it to clear its fruit color!';
+  }
+  update();render();playRewardSound();
+}
+el('buyMoves').onclick=()=>buyBooster('moves',40);
+el('buyBomb').onclick=()=>buyBooster('bomb',60);
+el('buyRainbow').onclick=()=>buyBooster('rainbow',90);
 el('sound').onclick=()=>{
   soundOn=!soundOn;el('sound').textContent=soundOn?'🔊 Sound ON':'🔇 Sound OFF';
   if(soundOn){ensureAudio();tone(700,.13,'triangle',.035)}
