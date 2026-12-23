@@ -195,14 +195,22 @@
 .progress .bar:after{content:"";position:absolute;right:3px;top:1px;bottom:1px;width:18px;border-radius:99px;background:#ffffff9c;filter:blur(2px)}
 .goal-remaining{min-height:17px;margin:3px 0 7px;color:#9b6b7f;font-size:11px;font-weight:750}
 
+.combo-panel{margin:9px 2px 12px;padding:10px 12px;border:1px solid #fff;border-radius:16px;background:linear-gradient(145deg,#fff,#fff0f6);box-shadow:0 4px 0 #e9c5d6,0 8px 16px #8b456b18;text-align:left}
+.combo-head,.combo-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.combo-head{font-size:10px;font-weight:950;letter-spacing:.45px;color:#98647c}.combo-head strong{font-size:12px;color:#d9367a}
+.combo-track{height:8px;margin:7px 0 5px;border-radius:99px;background:#f0dce6;overflow:hidden;box-shadow:inset 0 2px 3px #9a557322}
+.combo-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ff9b38,#ff5d91,#b36bea);transition:width .35s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 8px #d9367a66}
+.combo-foot{font-size:10px;font-weight:800;color:#a4778b}
+@media(prefers-reduced-motion:reduce){.combo-fill{transition:none}}
 </style></head>
 <body><main>
 <div class="top"><div class="brand">🍓 Fruit Pop</div><div style="display:flex;gap:6px"><button class="pill" id="music">🎵 Music ON</button><button class="pill" id="sound">🔊 Sound ON</button></div></div>
 <h1>Sweet Match by Rahi Games 🍊</h1><p class="sub">Match fruits, earn points and coins, and unlock new levels!</p>
 <div class="stats"><div class="stat"><small>⭐ LEVEL</small><strong id="level">1</strong></div><div class="stat"><small>🏆 SCORE</small><strong id="score">0</strong></div><div class="stat"><small>👣 MOVES</small><strong id="moves">25</strong></div></div>
 <div class="goal-line"><span>🎯 LEVEL GOAL</span><strong id="goalText">0 / 350</strong></div><div class="progress" role="progressbar" aria-label="Level goal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="goalProgress"><div class="bar" id="bar"></div></div><div class="goal-remaining" id="goalRemaining">350 points to win!</div><div><span class="coins">🪙 Coins: <span id="coins">0</span></span><span class="reward-chip" id="specialInfo">⚡ Super Fruits: 0</span></div>
+<div class="combo-panel"><div class="combo-head"><span>🔥 CASCADE COMBO</span><strong id="comboText">Ready to chain!</strong></div><div class="combo-track"><div class="combo-fill" id="comboFill"></div></div><div class="combo-foot"><span id="bestComboText">🏅 Best: 0x</span><span>2x+ earns bonus coins</span></div></div>
 <div id="board" aria-label="Fruit matching game"></div><div class="message" id="message">Swipe a fruit toward an adjacent fruit 🍇</div>
-<div class="actions"><button class="secondary" id="hint">💡 Hint</button><button class="primary" id="restart">↻ New Game</button></div>
+<div class="actions"><button class="secondary" id="hint">💡 Hint</button><button class="secondary" id="dailyGift">🎁 Daily Gift</button><button class="primary" id="restart">↻ New Game</button></div>
 <p class="hint">Match 3 fruits to score. Match 4 creates a rocket 🚀, match 5 creates a rainbow 🌈, and T/L matches create a Super Bomb 💣!</p><footer>Made with sweetness ♥ Rahi Games</footer></main>
 <div class="welcome-screen" id="welcomeScreen">
   <section class="welcome-card" aria-label="Fruit Pop welcome screen">
@@ -224,7 +232,7 @@
 <script>
 const fruits=['🍓','🍊','🍇','🍉','🍍','🍒','🥝'],N=8;
 let board=[],specials=[],swipeStart=null,score=0,moves=25,level=1,coins=0,ctx=null;
-let soundOn=true,musicOn=true,musicTimer=null,musicStep=0,finished=false;
+let soundOn=true,musicOn=true,musicTimer=null,musicStep=0,finished=false,comboChain=0,bestCombo=0;
 const el=id=>document.getElementById(id),target=()=>350+(level-1)*150;
 
 function ensureAudio(){
@@ -420,7 +428,7 @@ function render(){
 function saveGame(){
   try{
     localStorage.setItem('fruitPopSaveV1',JSON.stringify({
-      board,specials,score,moves,level,coins,finished,soundOn,musicOn
+      board,specials,score,moves,level,coins,finished,soundOn,musicOn,comboChain,bestCombo
     }));
   }catch(e){}
 }
@@ -439,6 +447,8 @@ function loadGame(){
     score=Math.max(0,data.score);moves=Math.max(0,data.moves);
     level=Math.max(1,data.level);coins=Math.max(0,data.coins);
     finished=!!data.finished;soundOn=data.soundOn!==false;musicOn=data.musicOn!==false;
+    comboChain=Number.isFinite(data.comboChain)?Math.max(0,data.comboChain):0;
+    bestCombo=Number.isFinite(data.bestCombo)?Math.max(0,data.bestCombo):0;
     el('sound').textContent=soundOn?'🔊 Sound ON':'🔇 Sound OFF';
     el('music').textContent=musicOn?'🎵 Music ON':'🎵 Music OFF';
     render();update();
@@ -462,6 +472,9 @@ function update(){
   el('goalProgress').setAttribute('aria-valuenow',String(Math.round(progress)));
   const count=specials.filter(Boolean).length;
   el('specialInfo').textContent='⚡ Super Fruits: '+count;
+  el('comboText').textContent=comboChain>=2?comboChain+'x COMBO!':'Ready to chain!';
+  el('comboFill').style.width=Math.min(100,comboChain/5*100)+'%';
+  el('bestComboText').textContent='🏅 Best: '+bestCombo+'x';
   saveGame();
 }
 function gravity(){
@@ -551,9 +564,13 @@ function resolve(forceSpecials=[],preferredIndex=null,combo=false){
     preferredIndex=null;
   }
 
+  comboChain=maxCombo;
+  bestCombo=Math.max(bestCombo,maxCombo);
   if(maxCombo>=2){
-    comboBonus=maxCombo*2;coins+=comboBonus;totalRewards+=comboBonus;
+    comboBonus=maxCombo>=5?30:maxCombo===4?20:maxCombo===3?12:5;
+    coins+=comboBonus;totalRewards+=comboBonus;
     el('message').textContent='🔥 '+maxCombo+'x CASCADE COMBO! Score multiplier ×'+Math.min(maxCombo,5)+' • +'+comboBonus+' bonus coins!';
+    if(maxCombo>=3)playRewardSound();
   }else if(totalCleared||totalRewards){
     if(totalRewards>0)el('message').textContent='🎁 You earned '+totalRewards+' coins by activating special fruits!';
     else if(specials.some(Boolean))el('message').textContent='✨ A special fruit is ready—activate it for a big reward!';
@@ -684,13 +701,26 @@ function hint(){
   makeBoard();render();update();el('message').textContent='The board has been reshuffled—try again!';
 }
 function start(){
-  score=0;moves=25;finished=false;makeBoard();
+  score=0;moves=25;finished=false;comboChain=0;makeBoard();
   let tries=0;while(!hasMove()&&tries++<20)makeBoard();
   el('modal').classList.remove('show');el('message').textContent='Match 3 fruits. Match 4 to create a super rocket 🍓';
   render();update();
 }
 el('restart').onclick=()=>{start();tone(500,.12,'triangle',.035)};
 el('hint').onclick=hint;
+el('dailyGift').onclick=()=>{
+  const today=new Date().toISOString().slice(0,10);
+  let claimed='';
+  try{claimed=localStorage.getItem('fruitPopDailyGift')||''}catch(e){}
+  if(claimed===today){
+    el('message').textContent='🎁 Today’s gift is already claimed. Come back tomorrow!';
+    return;
+  }
+  coins+=25;
+  try{localStorage.setItem('fruitPopDailyGift',today)}catch(e){}
+  el('message').textContent='🎉 Daily gift claimed! +25 coins added to your wallet.';
+  update();playRewardSound();
+};
 el('sound').onclick=()=>{
   soundOn=!soundOn;el('sound').textContent=soundOn?'🔊 Sound ON':'🔇 Sound OFF';
   if(soundOn){ensureAudio();tone(700,.13,'triangle',.035)}
@@ -706,7 +736,7 @@ el('next').onclick=()=>{
     el('next').style.display='none';
     return;
   }
-  level++;score=0;moves=Math.min(40,moves+5);finished=false;makeBoard();
+  level++;score=0;moves=Math.min(40,moves+5);finished=false;comboChain=0;makeBoard();
   let tries=0;while(!hasMove()&&tries++<20)makeBoard();
   el('modal').classList.remove('show');
   el('message').textContent='Level '+level+' unlocked! Start with 5 bonus moves 🍓';
@@ -723,7 +753,7 @@ function showLevelChoices(){
     b.textContent=n===level?'★ '+n:String(n);
     b.setAttribute('aria-label','Start level '+n);
     b.onclick=()=>{
-      level=n;score=0;moves=25;finished=false;makeBoard();
+      level=n;score=0;moves=25;finished=false;comboChain=0;makeBoard();
       let tries=0;while(!hasMove()&&tries++<20)makeBoard();
       el('modal').classList.remove('show');
       el('welcomeScreen').style.display='none';
