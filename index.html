@@ -8,6 +8,7 @@
 
 .cell.special{position:relative;background:linear-gradient(145deg,#fff6bd,#ffe08b 58%,#ffb84e);border:2px solid #fff4a6;box-shadow:0 0 0 2px #ffb84e55,0 0 18px #ffb43c99,inset 0 2px 8px #fff}
 .cell.special .fruit-face{filter:drop-shadow(0 3px 3px #80501955)}
+.cell.special.bomb{background:linear-gradient(145deg,#ffd6a0,#ff8b5c);box-shadow:0 0 18px #ff704399,inset 0 2px 8px #fff}.cell.special.rainbow{background:linear-gradient(135deg,#ff8da9,#ffd36e,#a8edb4,#8ccfff,#c7a0ff);box-shadow:0 0 20px #bd7cffaa,inset 0 2px 8px #fff}
 .special-mark{position:absolute;right:1px;bottom:0px;width:23px;height:23px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ff6d9f,#d92f75);border:2px solid white;color:white;font-size:13px;font-weight:1000;line-height:1;box-shadow:0 2px 5px #6a294455}
 .cell.activating{animation:rocketFlash .42s ease-in-out}
 @keyframes rocketFlash{50%{transform:scale(1.22) rotate(9deg);filter:brightness(1.65) drop-shadow(0 0 12px #ffcf46)}}
@@ -21,7 +22,7 @@
 <div class="progress"><div class="bar" id="bar"></div></div><div><span class="coins">🪙 কয়েন: <span id="coins">0</span></span><span class="reward-chip" id="specialInfo">⚡ সুপার ফল: ০</span></div>
 <div id="board" aria-label="Fruit matching game"></div><div class="message" id="message">একটি ফল থেকে পাশের ফলে আঙুল টেনে সোয়াইপ করো 🍇</div>
 <div class="actions"><button class="secondary" id="hint">💡 হিন্ট</button><button class="primary" id="restart">↻ নতুন গেম</button></div>
-<p class="hint">৩টি ফল মিলিয়ে স্কোর বাড়াও। একই সারি বা কলামে ৪টি মিললে ⚡ সুপার রকেট-ফল তৈরি হবে। সেটি সোয়াইপ করে চালালে পুরো সারি/কলাম পরিষ্কার হবে এবং কয়েন রিওয়ার্ড পাবে!</p><footer>Made with sweetness ♥ Rahi Games</footer></main>
+<p class="hint">৩টি ফল মিলিয়ে স্কোর বাড়াও। ৪টি মিলে রকেট, ৫টি মিলে রেইনবো 🌈 আর বিশেষ ফলের কম্বো করলে পুরো বোর্ড পরিষ্কার হবে!</p><footer>Made with sweetness ♥ Rahi Games</footer></main>
 <div class="modal" id="modal"><div class="dialog"><div style="font-size:42px">🎉🍓🏆</div><h2 id="modalTitle">দারুণ খেলেছ!</h2><p id="modalText">তুমি পরের লেভেলে যাওয়ার যোগ্য!</p><button class="primary" id="next">পরের লেভেল ➜</button><button class="secondary" id="close">বন্ধ</button></div></div>
 <script>
 const fruits=['🍓','🍊','🍇','🍉','🍍','🍒','🥝'],N=8;
@@ -183,7 +184,7 @@ function render(){
     const b=document.createElement('button');
     b.className='cell'+(specials[i]?' special':'');
     b.setAttribute('aria-label',specials[i]?
-      ('সুপার ফল, '+(specials[i]==='row'?'পুরো সারি':'পুরো কলাম')+' পরিষ্কার করবে'):
+      ('বিশেষ ফল: '+specials[i]):
       ('ফল '+(i+1)));
     const face=document.createElement('span');face.className='fruit-face';face.textContent=fruits[v]||'🍓';b.appendChild(face);
     if(specials[i]){
@@ -217,7 +218,7 @@ function gravity(){
   }
 }
 
-function resolve(forceSpecials=[],preferredIndex=null){
+function resolve(forceSpecials=[],preferredIndex=null,combo=false){
   let forced=forceSpecials.slice(),chain=0,totalCleared=0,totalRewards=0;
   while(chain++<18){
     const groups=findMatchGroups();
@@ -271,8 +272,8 @@ function resolve(forceSpecials=[],preferredIndex=null){
   }
 
   if(totalCleared||totalRewards){
-    if(totalRewards>0)el('message').textContent='🎁 সুপার রকেট চালিয়ে '+totalRewards+'টি কয়েন রিওয়ার্ড পেয়েছ! আবার খেলো!';
-    else if(specials.some(Boolean))el('message').textContent='⚡ ৪টি ফল মিলে সুপার রকেট তৈরি হয়েছে! সেটি সোয়াইপ করে চালাও।';
+    if(totalRewards>0)el('message').textContent='🎁 বিশেষ ফল চালিয়ে '+totalRewards+'টি কয়েন পেয়েছ! দারুণ!';
+    else if(specials.some(Boolean))el('message').textContent='✨ বিশেষ ফল তৈরি হয়েছে—চালিয়ে বড় রিওয়ার্ড নাও!';
     else el('message').textContent='দারুণ চাল! আরও ফল মিলিয়ে স্কোর বাড়াও 🍒';
   }
   update();render();
