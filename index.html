@@ -610,6 +610,7 @@ body[data-world="9"]::before{background:radial-gradient(ellipse at 50% 12%,#ffe6
 @media(prefers-reduced-motion:reduce){#diamondBossArena.boss-awake #dbBossIcon{animation:none}}
 </style></head>
 <body><main>
+<div id="connectionStatus" role="status" aria-live="polite" style="margin:0 0 10px;padding:8px 12px;border:1px solid #d8c18a;border-radius:999px;background:#fff8e8;color:#6b4b25;font-size:10px;font-weight:950;letter-spacing:.35px">🌐 ONLINE MODE • CLOUD FEATURES AVAILABLE</div>
 <div class="top"><div class="brand">🍓 Fruit Pop</div><div style="display:flex;gap:6px"><button class="pill" id="music">🎵 Music ON</button><button class="pill" id="sound">🔊 Sound ON</button></div></div>
 <h1>Sweet Match by Rahi Games 🍊</h1><p class="sub">Match fruits, earn points and coins, and unlock new levels!</p>
 <div class="stats"><div class="stat"><small>⭐ LEVEL</small><strong id="level">1</strong></div><div class="stat"><small>🏆 SCORE</small><strong id="score">0</strong></div><div class="stat"><small>👣 MOVES</small><strong id="moves">25</strong></div></div>
@@ -1127,6 +1128,10 @@ function updateGlobalRank(rows){
   if(champion)champion.textContent=index===0?(globalLeaderboardCountry==='WORLD'?'👑 GLOBAL #1':'👑 COUNTRY #1'):index===1?'🥈 ELITE RUNNER-UP':index===2?'🥉 TOP 3 CHAMPION':index>=3?'🌟 TOP 100 ELITE':'🚀 RISING PLAYER';
 }
 async function submitGlobalScore(stars){
+  if(!navigator.onLine){
+    el('globalLeaderboardStatus').textContent='📴 Offline: your game progress is saved locally. Connect to submit a score for review.';
+    return;
+  }
   try{
     const token=await fpAccountAccessToken();
     if(!token){
@@ -2092,9 +2097,37 @@ loadGlobalCountry();
 loadGlobalLeaderboard();
 if(!loadGame())start();
 
+function updateConnectionStatus(){
+  const online=navigator.onLine;
+  const badge=el('connectionStatus');
+  if(badge){
+    badge.textContent=online
+      ?'🌐 ONLINE MODE • CLOUD SAVE, RANKINGS & MULTIPLAYER AVAILABLE'
+      :'📴 OFFLINE MODE • PLAY CONTINUES • PROGRESS SAVED ON THIS DEVICE';
+    badge.style.background=online?'#fff8e8':'#e8f5ed';
+    badge.style.color=online?'#6b4b25':'#245c3d';
+    badge.style.borderColor=online?'#d8c18a':'#9ac9a8';
+  }
+  if(!online){
+    const status=el('globalLeaderboardStatus');
+    if(status)status.textContent='📴 Offline: global rankings need an internet connection. Your local game is still playable.';
+    const list=el('globalLeaderboardList');
+    if(list)list.innerHTML='<div class="global-leaderboard-empty">📴 Offline mode — your local adventure continues. Connect to the internet to view worldwide rankings.</div>';
+  }else{
+    const status=el('globalLeaderboardStatus');
+    if(status&&status.textContent.includes('Offline:'))loadGlobalLeaderboard();
+  }
+}
+window.addEventListener('online',updateConnectionStatus);
+window.addEventListener('offline',updateConnectionStatus);
+updateConnectionStatus();
+
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
+    navigator.serviceWorker.register("./sw.js").catch(() => {
+      const badge=el('connectionStatus');
+      if(badge&&!navigator.onLine)badge.textContent='📴 OFFLINE MODE • FIRST ONLINE VISIT NEEDED TO SAVE THE GAME FOR OFFLINE USE';
+    });
   });
 }
 
