@@ -1,6 +1,6 @@
-# Fruit Pop — Sweet Match by Rahi Games
+# Royal Orchard: Match & Conquer — Rahi Games
 
-A mobile-friendly, installable match-3 fruit puzzle game with a royal palace theme.
+A mobile-friendly, installable match-3 fruit puzzle game with a royal palace theme. Former working title: Fruit Pop.
 
 ## Play and source
 
