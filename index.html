@@ -1208,14 +1208,14 @@ function royalMatchShowRoom(live=false){el('royalMatchSetup').style.display=roya
 async function createRoyalMatchRoom(){
  const nickname=royalMatchName();if(!nickname)return;
  royalMatchPlayerId=royalMatchPlayerKey();
- try{const data=await royalMatchApi('create',{nickname});royalMatchRoomCode=data.room_code;royalMatchPlayerToken=data.player_token;royalMatchIsHost=true;try{sessionStorage.setItem('fruitPopRoomToken:'+royalMatchRoomCode,royalMatchPlayerToken)}catch(e){}royalMatchShowRoom();el('royalMatchStatus').textContent='ROOM OPEN';royalMatchNote('Room created! Share the code and wait for your friend.');await refreshRoyalMatchRoom();startRoyalMatchPolling()}
+ try{const data=await royalMatchApi('create',{nickname});royalMatchRoomCode=data.room_code;royalMatchPlayerToken=data.player_token;royalMatchIsHost=true;try{sessionStorage.setItem('fruitPopRoomToken:'+royalMatchRoomCode,royalMatchPlayerToken);sessionStorage.setItem('fruitPopActiveRoom',JSON.stringify({room_code:royalMatchRoomCode,player_id:royalMatchPlayerId,player_token:royalMatchPlayerToken,is_host:true}))}catch(e){}royalMatchShowRoom();el('royalMatchStatus').textContent='ROOM OPEN';royalMatchNote('Room created! Share the code and wait for your friend.');await refreshRoyalMatchRoom();startRoyalMatchPolling()}
  catch(e){royalMatchRoomCode='';royalMatchNote('Could not create room. Please try again.')}
 }
 async function joinRoyalMatchRoom(){
  const nickname=royalMatchName();if(!nickname)return;
  const code=(el('royalMatchCodeInput').value||'').trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(code)){royalMatchNote('Enter a valid 6-character room code.');return}
  royalMatchPlayerId=royalMatchPlayerKey();royalMatchRoomCode=code;
- try{const data=await royalMatchApi('join',{room_code:code,nickname});royalMatchPlayerToken=data.player_token;royalMatchIsHost=!!data.is_host;try{sessionStorage.setItem('fruitPopRoomToken:'+code,royalMatchPlayerToken)}catch(e){}royalMatchShowRoom(data.status==='playing');el('royalMatchStatus').textContent=data.status==='playing'?'MATCH LIVE':'ROOM JOINED';royalMatchNote('Joined successfully! Waiting for the host to start.');await refreshRoyalMatchRoom();startRoyalMatchPolling();if(data.status==='playing')beginRoyalMatch(new Date().toISOString(),false)}
+ try{const data=await royalMatchApi('join',{room_code:code,nickname});royalMatchPlayerToken=data.player_token;royalMatchIsHost=!!data.is_host;try{sessionStorage.setItem('fruitPopRoomToken:'+code,royalMatchPlayerToken);sessionStorage.setItem('fruitPopActiveRoom',JSON.stringify({room_code:code,player_id:royalMatchPlayerId,player_token:royalMatchPlayerToken,is_host:royalMatchIsHost}))}catch(e){}royalMatchShowRoom(data.status==='playing');el('royalMatchStatus').textContent=data.status==='playing'?'MATCH LIVE':'ROOM JOINED';royalMatchNote('Joined successfully! Waiting for the host to start.');await refreshRoyalMatchRoom();startRoyalMatchPolling();if(data.status==='playing')beginRoyalMatch(new Date().toISOString(),false)}
  catch(e){royalMatchRoomCode='';royalMatchShowRoom();royalMatchNote(e.message==='This room is full'?'This room already has two players.':'Could not join this room. Check the code and try again.')}
 }
 async function royalMatchUpsertPlayer(playerScore){await royalMatchApi('score',{score:Math.max(0,Math.min(10000000,Math.floor(playerScore||0)))});}
@@ -1248,7 +1248,7 @@ async function finishRoyalMatch(updateServer){
 function startRoyalMatchPolling(){clearInterval(royalMatchPollHandle);royalMatchPollHandle=setInterval(refreshRoyalMatchRoom,1800)}
 async function leaveRoyalMatch(){
  clearInterval(royalMatchPollHandle);clearInterval(royalMatchTimerHandle);clearTimeout(royalMatchSyncHandle);if(royalMatchRoomCode&&royalMatchPlayerId&&royalMatchPlayerToken){try{await royalMatchApi('leave')}catch(e){}}
- try{sessionStorage.removeItem('fruitPopRoomToken:'+royalMatchRoomCode)}catch(e){}
+ try{sessionStorage.removeItem('fruitPopRoomToken:'+royalMatchRoomCode);sessionStorage.removeItem('fruitPopActiveRoom')}catch(e){}
  royalMatchRoomCode='';royalMatchPlayerToken='';royalMatchActive=false;royalMatchFinished=false;royalMatchIsHost=false;royalMatchShowRoom();el('royalMatchStatus').textContent='READY';royalMatchNote('Beta friend rooms • Internet connection required • Scores refresh live');
 }
 el('royalMatchCreate')?.addEventListener('click',createRoyalMatchRoom);
@@ -1256,6 +1256,22 @@ el('royalMatchJoin')?.addEventListener('click',joinRoyalMatchRoom);
 el('royalMatchStart')?.addEventListener('click',startRoyalMatch);
 el('royalMatchLeave')?.addEventListener('click',leaveRoyalMatch);
 el('royalMatchCodeInput')?.addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6)});
+async function restoreRoyalMatchRoom(){
+ try{
+  const saved=JSON.parse(sessionStorage.getItem('fruitPopActiveRoom')||'null');
+  if(!saved||!saved.room_code||!saved.player_id||!saved.player_token)return;
+  royalMatchRoomCode=saved.room_code;royalMatchPlayerId=saved.player_id;royalMatchPlayerToken=saved.player_token;royalMatchIsHost=!!saved.is_host;
+  const data=await royalMatchApi('get');
+  if(!data.room){sessionStorage.removeItem('fruitPopActiveRoom');return}
+  const live=data.room.status==='playing';
+  royalMatchShowRoom(live);renderRoyalMatchPlayers(data.players||[]);
+  el('royalMatchStatus').textContent=live?'MATCH LIVE':'ROOM RECONNECTED';
+  royalMatchNote('Your previous room connection has been restored.');
+  if(live)beginRoyalMatch(data.room.started_at,false);
+  startRoyalMatchPolling();
+ }catch(e){try{sessionStorage.removeItem("fruitPopActiveRoom")}catch(_){} royalMatchRoomCode="";royalMatchPlayerToken="";royalMatchShowRoom();}
+}
+restoreRoyalMatchRoom();
 
 let globalLeaderboardPeriod='all';
 function setGlobalLeaderboardPeriod(period){
