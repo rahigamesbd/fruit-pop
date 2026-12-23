@@ -2427,6 +2427,7 @@ async function fpAccountApplyProfile(token){
  try{localStorage.setItem('fruitPopGlobalNickname',globalPlayerNickname);localStorage.setItem('fruitPopGlobalAvatar',globalPlayerAvatar);localStorage.setItem('fruitPopPlayerCountry',profile.country_code||'BD')}catch(e){}
  if(el('globalPlayerCountry'))el('globalPlayerCountry').value=profile.country_code||'BD';
  renderGlobalPlayer();fpAccountRender(true);
+ loadMyRoyalChampionshipEntry();
 }
 async function fpAccountCreateGuest(){
  const nickname=(el('accountNickname')?.value||globalPlayerNickname||'').trim();
