@@ -447,7 +447,7 @@ body{background-color:#ffe8f0;background-image:radial-gradient(ellipse at 8% 4%,
 .global-leaderboard-head{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#435b9a;font-size:13px;font-weight:1000}
 .global-leaderboard-filters{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.global-filter{border:1px solid #dce3f8;border-radius:999px;padding:7px 9px;background:#fff;color:#65749d;font-size:9px;font-weight:950}.global-filter[aria-pressed="true"]{background:linear-gradient(135deg,#5578d8,#7854bd);border-color:transparent;color:#fff}.global-leaderboard-head-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}
 .global-leaderboard-head small{font-size:10px;color:#7b8bb7}
-.global-leaderboard-list{display:grid;gap:6px;margin-top:10px}
+.global-leaderboard-list{display:grid;gap:6px;margin-top:10px;max-height:560px;overflow-y:auto;overscroll-behavior:contain;padding:2px 4px 4px 2px}
 .global-leaderboard-row{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:8px;padding:8px 10px;border:1px solid #fff;border-radius:12px;background:linear-gradient(120deg,#fff,#f1f5ff);box-shadow:0 2px 0 #dce2f3}
 .global-leaderboard-row strong{display:block;font-size:12px}.global-leaderboard-row small{font-size:10px;color:#8290ad}
 .global-leaderboard-score{font-size:15px;font-weight:1000;color:#425a9a}
@@ -892,20 +892,11 @@ async function loadGlobalLeaderboard(){
   try{
     const params=new URLSearchParams({select:'nickname,score,level,stars,created_at',order:'score.desc,level.desc,stars.desc',limit:'100'});
     if(globalLeaderboardPeriod==='week')params.set('created_at','gte.'+new Date(Date.now()-7*24*60*60*1000).toISOString());
-    const response=await fetch(FP_SUPABASE_URL+'/rest/v1/leaderboard_entries?'+params.toString(),{
+    const response=await fetch(FP_SUPABASE_URL+'/rest/v1/leaderboard_rankings?'+params.toString(),{
       headers:{apikey:FP_SUPABASE_KEY,Authorization:'Bearer '+FP_SUPABASE_KEY}
     });
     if(!response.ok)throw new Error('Leaderboard unavailable');
-    const fetchedRows=await response.json();list.innerHTML='';
-    const bestByPlayer=new Map();
-    fetchedRows.forEach(entry=>{
-      const key=(entry.nickname||'').trim().toLowerCase();
-      if(!key)return;
-      const current=bestByPlayer.get(key);
-      const better=!current||Number(entry.score)>Number(current.score)||(Number(entry.score)===Number(current.score)&&(Number(entry.level)>Number(current.level)||(Number(entry.level)===Number(current.level)&&Number(entry.stars)>Number(current.stars))));
-      if(better)bestByPlayer.set(key,entry);
-    });
-    const rows=[...bestByPlayer.values()].sort((a,b)=>Number(b.score)-Number(a.score)||Number(b.level)-Number(a.level)||Number(b.stars)-Number(a.stars)).slice(0,10);
+    const rows=await response.json();list.innerHTML='';
     updateGlobalRank(rows);
     if(!rows.length){list.innerHTML='<div class="global-leaderboard-empty">No global scores yet. Be the first champion! 🍓</div>'}
     rows.forEach((entry,index)=>{
@@ -918,7 +909,7 @@ async function loadGlobalLeaderboard(){
       const points=document.createElement('span');points.className='global-leaderboard-score';points.textContent=Number(entry.score).toLocaleString();
       row.append(rank,main,points);list.append(row);
     });
-    status.textContent=(globalLeaderboardPeriod==='week'?'📅 Top scores from the last 7 days':'🌐 All-time worldwide top 10')+' • Updated just now';
+    status.textContent=(globalLeaderboardPeriod==='week'?'📅 Top 100 scores from the last 7 days':'🌐 All-time worldwide top 100')+' • Updated just now';
   }catch(error){
     list.innerHTML='<div class="global-leaderboard-empty">Could not connect. Check your internet and tap REFRESH.</div>';
     status.textContent='Online leaderboard connection unavailable';
