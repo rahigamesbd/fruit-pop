@@ -766,6 +766,7 @@ function buyBooster(kind,cost){
     }
     const idx=choices[Math.floor(Math.random()*choices.length)];
     specials[idx]=kind;
+    if(moves<=0)moves=1;
     finished=false;
     el('modal').classList.remove('show');
     el('message').textContent=kind==='bomb'?'💣 Super Bomb added! Swipe it to blast nearby fruits!':'🌈 Rainbow Fruit added! Swipe it to clear its fruit color!';
