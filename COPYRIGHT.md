@@ -1,6 +1,6 @@
-# Copyright and intellectual-property record — Fruit Pop
+# Copyright and intellectual-property record — Royal Orchard: Match & Conquer
 
-**Project:** Fruit Pop — Royal Edition  
+**Project:** Royal Orchard: Match & Conquer — Rahi Games  
 **Project label:** Rahi Games  
 **Notice date:** 23 December 2026
 
@@ -47,7 +47,7 @@ A copyright notice is not a registration certificate and cannot prevent someone 
 
 The Bangladesh Copyright Act, 2023 recognises information-technology-based digital works, artistic works, music and sound recordings. The author/first-owner rules and any assignment must be checked against the actual facts and applicable law. Confirm who legally owns each contribution before claiming exclusive ownership or filing a registration.
 
-The project name is a separate trademark issue. “Fruit Pop” is already used by multiple games in app marketplaces. A copyright notice does not clear a title or grant trademark exclusivity. Complete a proper trademark search and obtain legal advice before a commercial Google Play launch.
+The former working title “Fruit Pop” is already used by multiple games in app marketplaces and has been replaced in the game's public-facing branding. The new proposed title “Royal Orchard: Match & Conquer” has not yet received a full trademark clearance search or registration. A copyright notice does not clear a title or grant trademark exclusivity. Complete a proper trademark search and obtain legal advice before a commercial Google Play launch.
 
 ## Release rule
 
