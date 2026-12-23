@@ -81,4 +81,4 @@ Supabase currently reports leaked-password protection as disabled. Supabase make
 
 ## Android packaging
 
-The repository now includes a Capacitor Android wrapper and a GitHub Actions workflow that builds a debug APK and a release AAB artifact. See [ANDROID_RELEASE.md](./ANDROID_RELEASE.md). The proposed application ID is `com.rahigamesbd.royalorchard`; it is not yet registered in Play Console. CI output is not automatically a signed, device-tested or Play-approved release.
+The repository now includes a Capacitor Android wrapper and a GitHub Actions workflow that builds a debug APK and a release AAB artifact. See [ANDROID_RELEASE.md](./ANDROID_RELEASE.md), [DEVICE_TEST_PLAN.md](./DEVICE_TEST_PLAN.md), and [PLAY_STORE_LISTING.md](./PLAY_STORE_LISTING.md). The proposed application ID is `com.rahigamesbd.royalorchard`; it is not yet registered in Play Console. CI output is not automatically a signed, device-tested or Play-approved release.
