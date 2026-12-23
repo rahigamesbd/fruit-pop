@@ -663,6 +663,18 @@ body[data-world="9"]::before{background:radial-gradient(ellipse at 50% 12%,#ffe6
 <div class="actions"><button class="secondary" id="hint">💡 Hint</button><button class="secondary" id="dailyGift">🎁 Daily Gift</button><button class="primary" id="restart">↻ New Game</button></div>
 <section id="dailyGiftTrack" aria-label="Seven day royal gift streak" style="margin:12px 0 16px;padding:13px;border:1px solid #e5c77d;border-radius:18px;background:linear-gradient(135deg,#fff9e9,#f8eaff);box-shadow:0 4px 0 #d9bd8055;text-align:left"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong style="color:#98601c;font-size:13px">🎁 7-DAY ROYAL TREASURE</strong><span id="dailyGiftStreakLabel" style="font-size:11px;font-weight:900;color:#98601c">DAY 1 / 7</span></div><div id="dailyGiftDays" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:10px"></div><p id="dailyGiftTrackNote" style="margin:9px 0 0;font-size:11px;color:#79536a">Claim one gift each day to unlock the grand reward!</p></section>
 <p class="hint">Match 3 fruits to score. Match 4 creates a rocket 🚀, match 5 creates a rainbow 🌈, and T/L matches create a Super Bomb 💣!</p>
+<section id="royalTournament" aria-label="Royal Tournament" style="margin:14px 0;padding:15px;border:1px solid #e8c77b;border-radius:21px;background:radial-gradient(circle at 90% 0%,#fff1c5 0,transparent 38%),linear-gradient(145deg,#fffdf2,#f9eafa);box-shadow:0 5px 0 #d8b66b55,0 10px 22px #28162b22;text-align:left">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong style="font-size:14px;color:#94601c">🏆 ROYAL TOURNAMENT</strong><span id="rtStatus" style="font-size:10px;font-weight:950;color:#a15c88">READY TO PLAY</span></div>
+ <p style="margin:6px 0 11px;font-size:11px;color:#79536a">60 seconds • Make big combos • Beat your personal best!</p>
+ <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px">
+  <div style="padding:9px 3px;border-radius:12px;background:#fff9e8;text-align:center"><strong id="rtTime" style="display:block;font-size:22px;color:#a45b8c">60</strong><small style="font-size:9px;color:#886d79">SECONDS</small></div>
+  <div style="padding:9px 3px;border-radius:12px;background:#fff9e8;text-align:center"><strong id="rtScore" style="display:block;font-size:22px;color:#a45b8c">0</strong><small style="font-size:9px;color:#886d79">TOURNAMENT SCORE</small></div>
+  <div style="padding:9px 3px;border-radius:12px;background:#fff9e8;text-align:center"><strong id="rtCombo" style="display:block;font-size:22px;color:#a45b8c">0×</strong><small style="font-size:9px;color:#886d79">BEST COMBO</small></div>
+ </div>
+ <div style="height:8px;margin:10px 0;border-radius:20px;background:#eadce3;overflow:hidden"><div id="rtBar" style="height:100%;width:100%;background:linear-gradient(90deg,#e8b94e,#ed79a8);transition:width .25s"></div></div>
+ <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><small id="rtBest" style="font-size:10px;color:#79536a">🏅 Daily best: 0</small><button id="rtStart" type="button" style="border:0;border-radius:999px;padding:10px 16px;background:linear-gradient(110deg,#9c62b5,#e16b9d);color:white;font:inherit;font-size:11px;font-weight:950;box-shadow:0 3px 0 #a44c7e">👑 START TOURNAMENT</button></div>
+ <p id="rtReward" aria-live="polite" style="margin:9px 0 0;font-size:11px;font-weight:850;color:#94601c">🥇 3,000 pts = 100 coins • 🥈 2,000 = 60 • 🥉 1,000 = 25</p>
+</section>
 <section id="royalQuest" aria-label="Royal Daily Quest" style="margin:14px 0;padding:14px;border:1px solid #e8c77b;border-radius:20px;background:linear-gradient(145deg,#fff9e8,#fff0f7);box-shadow:0 5px 0 #d8b66b55,0 10px 22px #28162b22;text-align:left">
  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong style="color:#98601c">👑 ROYAL DAILY QUEST</strong><span id="royalQuestReward" style="font-size:12px;font-weight:900;color:#a56a18">🎁 +100 coins</span></div>
  <p style="margin:5px 0 10px;font-size:12px;color:#79536a">Complete all three royal missions before the day ends!</p>
@@ -1521,6 +1533,7 @@ function resolve(forceSpecials=[],preferredIndex=null,combo=false){
     maxCombo=Math.max(maxCombo,comboLevel);
     const basePoints=removed*10+activated.size*80;
     totalCleared+=removed;score+=basePoints*Math.min(comboLevel,5);
+    royalTournamentAdd(basePoints*Math.min(comboLevel,5),comboLevel);
     const reward=activated.size*5;
     coins+=reward;totalRewards+=reward;
     create.forEach(c=>{
@@ -1924,6 +1937,56 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   });
 }
+
+/* ROYAL TOURNAMENT — 60-second daily score challenge. */
+const royalTournamentKey='fruitPopRoyalTournamentV1';
+let royalTournament={date:'',best:0,claimed:false};
+let royalTournamentActive=false,royalTournamentTime=60,royalTournamentScore=0,royalTournamentCombo=0,royalTournamentTimer=null;
+function royalTournamentDay(){return todayKey()}
+function loadRoyalTournament(){
+ try{const v=JSON.parse(localStorage.getItem(royalTournamentKey)||'null');const day=royalTournamentDay();royalTournament=v&&v.date===day?{date:day,best:Math.max(0,Number(v.best)||0),claimed:!!v.claimed}:{date:day,best:0,claimed:false};}catch(e){royalTournament={date:royalTournamentDay(),best:0,claimed:false}}
+ renderRoyalTournament();
+}
+function saveRoyalTournament(){try{localStorage.setItem(royalTournamentKey,JSON.stringify(royalTournament))}catch(e){}}
+function renderRoyalTournament(){
+ const time=el('rtTime'),points=el('rtScore'),combo=el('rtCombo'),bar=el('rtBar'),status=el('rtStatus'),best=el('rtBest'),reward=el('rtReward'),button=el('rtStart');
+ if(!time)return;
+ time.textContent=royalTournamentTime;points.textContent=royalTournamentScore.toLocaleString();combo.textContent=royalTournamentCombo+'×';
+ bar.style.width=(royalTournamentTime/60*100)+'%';best.textContent='🏅 Daily best: '+royalTournament.best.toLocaleString();
+ status.textContent=royalTournamentActive?'⚔️ IN THE ARENA':royalTournament.claimed?'🏆 COMPLETED TODAY':'READY TO PLAY';
+ button.disabled=royalTournamentActive||royalTournament.claimed;
+ button.textContent=royalTournamentActive?'⚔️ TOURNAMENT LIVE':royalTournament.claimed?'✓ DAILY ENTRY USED':'👑 START TOURNAMENT';
+ button.style.opacity=button.disabled?'.65':'1';
+ if(!royalTournamentActive&&!royalTournament.claimed)reward.textContent='🥇 3,000 pts = 100 coins • 🥈 2,000 = 60 • 🥉 1,000 = 25';
+}
+function royalTournamentAdd(points,combo){
+ if(!royalTournamentActive)return;
+ royalTournamentScore+=Math.max(0,points||0);royalTournamentCombo=Math.max(royalTournamentCombo,combo||0);renderRoyalTournament();
+}
+function startRoyalTournament(){
+ if(royalTournamentActive||royalTournament.claimed)return;
+ royalTournamentActive=true;royalTournamentTime=60;royalTournamentScore=0;royalTournamentCombo=0;
+ renderRoyalTournament();
+ el('message').textContent='🏆 ROYAL TOURNAMENT BEGINS! You have 60 seconds—make every move count!';
+ clearInterval(royalTournamentTimer);
+ royalTournamentTimer=setInterval(()=>{
+  royalTournamentTime=Math.max(0,royalTournamentTime-1);renderRoyalTournament();
+  if(royalTournamentTime<=0)finishRoyalTournament();
+ },1000);
+}
+function finishRoyalTournament(){
+ if(!royalTournamentActive)return;
+ clearInterval(royalTournamentTimer);royalTournamentTimer=null;royalTournamentActive=false;
+ const points=royalTournamentScore;
+ const reward=points>=3000?100:points>=2000?60:points>=1000?25:points>0?10:0;
+ royalTournament.claimed=true;royalTournament.best=Math.max(royalTournament.best,points);
+ coins+=reward;saveRoyalTournament();renderRoyalTournament();update();
+ const note='🏁 TOURNAMENT OVER! '+points.toLocaleString()+' points • '+(reward?'+'+reward+' coins earned!':'Play again tomorrow for another chance.');
+ el('rtReward').textContent=reward?'🎉 '+note:'Keep practicing—your next royal challenge awaits!';
+ el('message').textContent=note;playRewardSound();
+}
+el('rtStart').onclick=startRoyalTournament;
+loadRoyalTournament();
 
 /* ROYAL DAILY QUEST — three fresh missions, saved locally each day. */
 const royalQuestKey='fruitPopRoyalQuestV1';
