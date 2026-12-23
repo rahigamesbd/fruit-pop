@@ -160,6 +160,21 @@
 @keyframes logoFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
 @media(prefers-reduced-motion:reduce){.welcome-logo{animation:none}}
 
+
+/* Level victory: glossy reward stage and celebratory motion */
+.dialog{position:relative;overflow:hidden;background:linear-gradient(155deg,#fff 0%,#fff5fa 55%,#fff0d6 100%);border:2px solid #fff;box-shadow:0 8px 0 #e8b7ce,0 24px 65px #36112666,inset 0 2px 0 #fff;animation:rewardEntrance .55s cubic-bezier(.2,.85,.25,1) both}
+.dialog:before{content:"✨  ✦  🍓  ✦  ✨";display:block;margin:-8px -8px 8px;padding:8px 0;color:#e29a36;font-size:19px;letter-spacing:5px;animation:rewardSparkle 1.8s ease-in-out infinite}
+.dialog h2{font-size:27px;text-shadow:0 2px #fff,0 4px 0 #f3c5d9}
+.dialog .reward-stage{margin:14px 0 17px;padding:13px 10px;border:1px solid #fff;border-radius:19px;background:linear-gradient(145deg,#fff8dc,#ffe5a7 55%,#ffd2e4);box-shadow:0 5px 0 #e9c78e,0 10px 20px #a76b3425,inset 0 2px 0 #fff}
+.reward-stage .reward-fruits{font-size:34px;letter-spacing:5px;animation:rewardFruitBounce .85s ease-in-out infinite alternate}
+.reward-stage .reward-coins{display:block;margin-top:5px;color:#985b08;font-size:20px;font-weight:1000;text-shadow:0 1px white}
+.dialog .reward-note{font-size:12px;font-weight:800;color:#9a647b;margin:4px 0 0}
+.dialog .primary{box-shadow:0 5px 0 #a91f59,0 9px 15px #d9367a33}
+@keyframes rewardEntrance{0%{opacity:0;transform:translateY(22px) scale(.86) rotate(-2deg)}70%{transform:translateY(-4px) scale(1.025) rotate(1deg)}100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
+@keyframes rewardSparkle{0%,100%{filter:brightness(1);transform:scale(1)}50%{filter:brightness(1.35);transform:scale(1.04)}}
+@keyframes rewardFruitBounce{from{transform:translateY(2px) rotate(-3deg)}to{transform:translateY(-6px) rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){.dialog,.dialog:before,.reward-stage .reward-fruits{animation:none}}
+
 </style></head>
 <body><main>
 <div class="top"><div class="brand">🍓 Fruit Pop</div><div style="display:flex;gap:6px"><button class="pill" id="music">🎵 Music ON</button><button class="pill" id="sound">🔊 Sound ON</button></div></div>
@@ -185,7 +200,7 @@
     <p class="welcome-foot">SWEET MATCH • RAHI GAMES</p>
   </section>
 </div>
-<div class="modal" id="modal"><div class="dialog"><div style="font-size:42px">🎉🍓🏆</div><h2 id="modalTitle">Great job!</h2><p id="modalText">You are ready for the next level!</p><button class="primary" id="next">Next Level ➜</button><button class="secondary" id="close">Close</button></div></div>
+<div class="modal" id="modal"><div class="dialog"><div style="font-size:42px">🎉🍓🏆</div><h2 id="modalTitle">Great job!</h2><p id="modalText">You are ready for the next level!</p><div class="reward-stage" id="rewardStage"><div class="reward-fruits">🍓 🍊 🍇</div><strong class="reward-coins">🪙 +10 BONUS COINS</strong><p class="reward-note">A sweet victory is yours!</p></div><button class="primary" id="next">Next Level ➜</button><button class="secondary" id="close">Close</button></div></div>
 <script>
 const fruits=['🍓','🍊','🍇','🍉','🍍','🍒','🥝'],N=8;
 let board=[],specials=[],swipeStart=null,score=0,moves=25,level=1,coins=0,ctx=null;
@@ -385,6 +400,7 @@ function loadGame(){
     if(finished){
       el('modalTitle').textContent=score>=target()?'Level Complete! 🌟':'Game Over 💗';
       el('modalText').textContent=score>=target()?'Amazing! You earned 10 bonus coins. The next level starts with 5 extra moves.':'Try again! Your coins and level are saved.';
+      el('rewardStage').style.display=score>=target()?'block':'none';
       el('next').style.display=score>=target()?'inline-block':'none';
       el('modal').classList.add('show');
     }
@@ -478,11 +494,13 @@ function resolve(forceSpecials=[],preferredIndex=null,combo=false){
     coins+=10;finished=true;update();
     el('modalTitle').textContent='Level Complete! 🌟';
     el('modalText').textContent='Amazing! You earned 10 bonus coins. The next level starts with 5 extra moves.';
+    el('rewardStage').style.display='block';
     el('next').style.display='inline-block';el('modal').classList.add('show');
     playRewardSound();
   }else if(moves<=0){
     finished=true;el('modalTitle').textContent='Game Over 💗';
     el('modalText').textContent='Try again! Your coins and level will remain saved for this session.';
+    el('rewardStage').style.display='none';
     el('next').style.display='none';el('modal').classList.add('show');
   }
   saveGame();
