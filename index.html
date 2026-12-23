@@ -388,6 +388,20 @@ body{background-color:#ffe8f0;background-image:radial-gradient(ellipse at 8% 4%,
 
 /* Global online leaderboard */
 
+/* Player profile, avatar and rank badge */
+.global-player-bar{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:9px;margin-top:10px;padding:10px;border-radius:15px;background:linear-gradient(120deg,#e9efff,#f7edff);color:#465b91;font-size:11px;font-weight:850}
+.global-avatar{width:44px;height:44px;border:2px solid white;border-radius:14px;background:linear-gradient(145deg,#fff,#e4eaff);box-shadow:0 3px 0 #d3daf1;font-size:25px}
+.global-profile-info{min-width:0;display:grid;gap:4px}
+.global-profile-info strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.global-profile-meta{display:flex;flex-wrap:wrap;gap:5px}
+.global-level-badge,.global-rank-badge{display:inline-flex;align-items:center;border-radius:999px;padding:3px 7px;background:#fff;color:#596ba4;font-size:9px;font-weight:1000}
+.global-level-badge{background:linear-gradient(110deg,#fff2c8,#ffe09b);color:#93621a}
+.global-player-actions{display:grid;gap:5px}
+.global-player-actions button{border:0;border-radius:999px;padding:6px 9px;background:#fff;color:#5267a1;font-size:9px;font-weight:950;white-space:nowrap}
+.global-leaderboard-row.is-player{outline:2px solid #8b77dc;background:linear-gradient(110deg,#f1edff,#fff)}
+.global-leaderboard-row .global-rank-number{font-size:12px;font-weight:1000;color:#6d70a8;text-align:center}
+
+
 .global-player-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding:8px 10px;border-radius:12px;background:#e9efff;color:#465b91;font-size:11px;font-weight:850}
 .global-player-bar button{border:0;border-radius:999px;padding:6px 10px;background:#fff;color:#5267a1;font-size:10px;font-weight:900}
 
@@ -438,7 +452,7 @@ body{background-color:#ffe8f0;background-image:radial-gradient(ellipse at 8% 4%,
 
 <section class="global-leaderboard" aria-label="Global online leaderboard">
   <div class="global-leaderboard-head"><span>🌍 GLOBAL LEADERBOARD</span><button class="global-submit" id="globalRefresh" type="button">↻ REFRESH</button></div>
-  <div class="global-player-bar"><span id="globalPlayerName">👤 Player: not set</span><button id="globalEditName" type="button">EDIT NAME</button></div>
+  <div class="global-player-bar"><button class="global-avatar" id="globalAvatarButton" type="button" aria-label="Change profile avatar">🍓</button><div class="global-profile-info"><strong id="globalPlayerName">Player: not set</strong><div class="global-profile-meta"><span class="global-level-badge" id="globalLevelBadge">🌱 ROOKIE • LV 1</span><span class="global-rank-badge" id="globalRankBadge">🏆 GLOBAL: —</span></div></div><div class="global-player-actions"><button id="globalEditName" type="button">EDIT NAME</button><button id="globalAvatarNext" type="button">AVATAR ↻</button></div></div>
   <div class="global-leaderboard-list" id="globalLeaderboardList"><div class="global-leaderboard-empty">Connecting to the global leaderboard…</div></div>
   <p class="leaderboard-foot" id="globalLeaderboardStatus">Worldwide scores • Internet connection required</p>
 </section>
@@ -574,10 +588,12 @@ async function loadGlobalLeaderboard(){
     });
     if(!response.ok)throw new Error('Leaderboard unavailable');
     const rows=await response.json();list.innerHTML='';
+    updateGlobalRank(rows);
     if(!rows.length){list.innerHTML='<div class="global-leaderboard-empty">No global scores yet. Be the first champion! 🍓</div>'}
     rows.forEach((entry,index)=>{
       const row=document.createElement('div');row.className='global-leaderboard-row';
-      const rank=document.createElement('span');rank.textContent=['🥇','🥈','🥉'][index]||String(index+1);
+      const rank=document.createElement('span');rank.className='global-rank-number';rank.textContent=['🥇','🥈','🥉'][index]||String(index+1);
+      if(globalPlayerNickname&&(entry.nickname||'').toLowerCase()===globalPlayerNickname.toLowerCase())row.classList.add('is-player');
       const main=document.createElement('div'),name=document.createElement('strong'),detail=document.createElement('small');
       name.textContent=entry.nickname;detail.textContent='LEVEL '+entry.level+' • '+'★'.repeat(entry.stars)+'☆'.repeat(3-entry.stars);
       main.append(name,detail);
@@ -591,14 +607,33 @@ async function loadGlobalLeaderboard(){
   }
 }
 
+
 let globalPlayerNickname='';
+const globalAvatars=['🍓','🍊','🍇','🍉','🍍','🥝','🍒','🫐','🐼','🦊','🐸','🦄'];
+let globalPlayerAvatar='🍓';
+function getGlobalLevelBadge(n){
+  if(n>=100)return '👑 ULTIMATE';
+  if(n>=75)return '🌟 LEGEND';
+  if(n>=50)return '💎 DIAMOND';
+  if(n>=35)return '🏆 PLATINUM';
+  if(n>=20)return '🥇 GOLD';
+  if(n>=10)return '🥈 SILVER';
+  if(n>=5)return '🥉 BRONZE';
+  return '🌱 ROOKIE';
+}
 function loadGlobalPlayer(){
-  try{globalPlayerNickname=(localStorage.getItem('fruitPopGlobalNickname')||'').trim().slice(0,20)}catch(e){globalPlayerNickname=''}
+  try{
+    globalPlayerNickname=(localStorage.getItem('fruitPopGlobalNickname')||'').trim().slice(0,20);
+    const savedAvatar=localStorage.getItem('fruitPopGlobalAvatar');
+    globalPlayerAvatar=globalAvatars.includes(savedAvatar)?savedAvatar:'🍓';
+  }catch(e){globalPlayerNickname='';globalPlayerAvatar='🍓'}
   renderGlobalPlayer();
 }
 function renderGlobalPlayer(){
-  const label=el('globalPlayerName');
-  if(label)label.textContent=globalPlayerNickname?'👤 Player: '+globalPlayerNickname:'👤 Set your player name';
+  const label=el('globalPlayerName'),avatar=el('globalAvatarButton'),badge=el('globalLevelBadge');
+  if(label)label.textContent=globalPlayerNickname||'Player: not set';
+  if(avatar)avatar.textContent=globalPlayerAvatar;
+  if(badge)badge.textContent=getGlobalLevelBadge(Math.max(1,Number(level)||1))+' • LV '+Math.max(1,Number(level)||1);
 }
 function editGlobalPlayer(){
   const next=(prompt('Choose your leaderboard nickname (1–20 characters):',globalPlayerNickname||'Player')||'').trim().slice(0,20);
@@ -607,6 +642,19 @@ function editGlobalPlayer(){
   try{localStorage.setItem('fruitPopGlobalNickname',globalPlayerNickname)}catch(e){}
   renderGlobalPlayer();
   el('globalLeaderboardStatus').textContent='Player name saved on this device.';
+  loadGlobalLeaderboard();
+}
+function cycleGlobalAvatar(){
+  const index=globalAvatars.indexOf(globalPlayerAvatar);
+  globalPlayerAvatar=globalAvatars[(index+1)%globalAvatars.length];
+  try{localStorage.setItem('fruitPopGlobalAvatar',globalPlayerAvatar)}catch(e){}
+  renderGlobalPlayer();
+}
+function updateGlobalRank(rows){
+  const badge=el('globalRankBadge');if(!badge)return;
+  if(!globalPlayerNickname){badge.textContent='🏆 SET YOUR NAME';return}
+  const index=rows.findIndex(entry=>(entry.nickname||'').toLowerCase()===globalPlayerNickname.toLowerCase());
+  badge.textContent=index>=0?'🏆 GLOBAL RANK #'+(index+1):'🏆 OUTSIDE TOP 10';
 }
 async function submitGlobalScore(stars){
   if(!globalPlayerNickname){
@@ -630,6 +678,8 @@ async function submitGlobalScore(stars){
   }
 }
 el('globalEditName')?.addEventListener('click',editGlobalPlayer);
+el('globalAvatarButton')?.addEventListener('click',cycleGlobalAvatar);
+el('globalAvatarNext')?.addEventListener('click',cycleGlobalAvatar);
 
 el('globalRefresh')?.addEventListener('click',loadGlobalLeaderboard);
 
@@ -670,6 +720,7 @@ function showVictoryCelebration(){
   const earnedStars=moves>=12?3:moves>=6?2:1;
   levelStars[level]=Math.max(levelStars[level]||0,earnedStars);
   recordLeaderboardRun(earnedStars);
+  renderGlobalPlayer();
   submitGlobalScore(earnedStars);
   checkStarMilestones();
   renderStarCollection();
