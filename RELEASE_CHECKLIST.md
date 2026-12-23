@@ -4,9 +4,9 @@
 
 - GitHub repository: `rahigamesbd/fruit-pop` (public, default branch `main`).
 - Supabase project: `Fruit Pop Online`, region `ap-south-1`, PostgreSQL 17, status `ACTIVE_HEALTHY`.
-- Eight public tables are present and all eight have Row Level Security enabled.
+- Eleven public tables are present and all eleven have Row Level Security enabled (checked against the live catalog on 2026-12-23).
 - Seventeen database migration versions are recorded in the hosted project.
-- Five Edge Functions are active and their source files are mirrored under `supabase/functions/`.
+- Seven Edge Functions are active in the hosted project. Five are mirrored under `supabase/functions/`; `royal-match` and `royal-rewards` still need source export/mirror verification.
 - Generated public-schema TypeScript types are in `supabase/database/database.types.ts`.
 - A live-catalog schema reference is in `supabase/database/schema-reference.sql`.
 
@@ -20,11 +20,13 @@ Free-tier projects should regularly export their data and keep off-site backups.
 
 ## Security items to review before public/commercial release
 
-1. **Multiplayer room policies:** current RLS policies named `Public royal rooms access` and `Public royal match players access` allow `ALL` operations to both `anon` and `authenticated` with unconditional `USING (true)` / `WITH CHECK (true)`. This permits arbitrary public room/player writes. Replace with narrowly scoped room-code/host/player rules after confirming the intended guest multiplayer flow; do not expose private room state or allow arbitrary score changes.
-2. **Anonymous-auth advisory:** Supabase flags policies on player profiles, game saves, and score submissions because anonymous Auth users use the `authenticated` Postgres role. Current policies compare `auth.uid()` with `user_id`; confirm guest sign-in is intentional and test that users can only access their own rows.
-3. **Leaked-password protection:** currently disabled. Supabase documentation says this feature is available on Pro plan and above. Enable it in Auth settings if the plan supports it; do not promise this control is active on the current plan.
-4. **Moderation:** score and tournament submissions start in `pending_review`; verify a trusted admin workflow before promoting scores to official rankings.
-5. **Secrets:** keep service-role/secret keys only in Supabase Edge Function secrets. Never place them in `index.html`, GitHub, or the public ZIP.
+1. **Multiplayer room access:** the live catalog currently shows RLS enabled and zero direct RLS policies on `royal_match_rooms` and `royal_match_players`, with no direct `anon` or `authenticated` SELECT grants. This is safer than an open client-write policy, but multiplayer must be tested through the `royal-match` Edge Function to confirm authentication, room-code, host/player checks and rate limits. Do not add broad client policies.
+2. **Anonymous-auth advisory:** Supabase flags ownership policies on `player_profiles`, `player_game_saves`, and `score_submissions` because anonymous Auth sessions use the `authenticated` Postgres role. Keep `auth.uid()` ownership checks and test that guest users can only access their own rows.
+3. **Private tables:** seven RLS-enabled tables have no policies and no direct `anon`/`authenticated` SELECT grants. Keep them private; do not add policies merely to silence informational linter notices.
+4. **Leaked-password protection:** currently disabled. Supabase documentation says this feature is available on Pro plan and above. Enable it only if the project owner chooses a supported plan; do not disable anonymous sign-in because Guest IDs rely on it.
+5. **Moderation:** score and tournament submissions start in `pending_review`; verify a trusted admin workflow before promoting scores to official rankings.
+6. **Secrets:** keep service-role/secret keys only in Supabase Edge Function secrets. Never place them in `index.html`, GitHub, or the public ZIP.
+7. **Copyright/IP:** retain original project files, Git history, dated artwork/audio source, prompt/revision records and any third-party licences or written permissions. Complete a trademark clearance search for the proposed Play Store title before publishing.
 
 ## Release testing still required
 
@@ -32,7 +34,10 @@ Free-tier projects should regularly export their data and keep off-site backups.
 - Test offline launch after the first successful online load; verify cache refresh after a new version.
 - Test guest play, email sign-in, reconnect/session recovery, leaderboard moderation, tournament tiers, and multiplayer room lifecycle with two separate devices.
 - Verify audio playback, accessibility, touch targets, orientation, and performance on low-memory devices.
-- Complete privacy policy, terms, age/content disclosures, support contact, app icon/screenshots, and store metadata before submitting to Google Play or Apple App Store.
+- Complete privacy policy, terms, age/content disclosures, a monitored support email, Android adaptive/legacy launcher icons, screenshots, store metadata, Data safety form, content rating and package-name registration before submitting to Google Play.
+- **Title clearance:** search the exact proposed game title and confusingly similar marks in relevant markets/classes; the phrase “Fruit Pop” is already used by multiple games. Do not assume the current title is exclusive or cleared.
+- **Rights evidence:** confirm the actual legal rights holder for each original contribution; collect written assignments/permissions from any human contractor or co-author, and retain licences for third-party material. Consider applying for copyright registration with the Bangladesh Copyright Office; registration is evidence/recordal, not a guarantee against disputes.
+- **Google Play IP policy:** use only original assets or documented licensed/permissioned content in the app and store listing. Do not use another game's name, logo, screenshots, music, characters or marketing art.
 - Run a final Pages deployment check and confirm the deployed commit matches `main`.
 
 ## Status
