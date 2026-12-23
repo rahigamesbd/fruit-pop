@@ -263,10 +263,10 @@ function resolve(forceSpecials=[],preferredIndex=null){
     totalCleared+=removed;score+=removed*10+activated.size*80;
     const reward=activated.size*5;
     coins+=reward;totalRewards+=reward;
-    gravity();
     create.forEach(c=>{
       board[c.index]=c.fruit;specials[c.index]=c.kind;
     });
+    gravity();
     preferredIndex=null;
   }
 
@@ -308,7 +308,6 @@ function swapCells(a,b){
   const force=[];
   if(specialA)force.push(b);
   if(specialB)force.push(a);
-  if(!force.length)playMatchSound(board[b],3);
   resolve(force,force.length?null:b);
 }
 
