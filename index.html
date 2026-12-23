@@ -342,6 +342,17 @@
 .hall-record strong{display:block;margin-top:3px;color:#35658d;font-size:17px;font-weight:1000;font-variant-numeric:tabular-nums}
 .hall-record small{display:block;margin-top:2px;color:#8299ad;font-size:9px;font-weight:900}
 
+/* Personal leaderboard */
+.personal-leaderboard{margin:12px 0;padding:13px;border:1px solid #fff;border-radius:20px;background:linear-gradient(145deg,#fff8e8,#fff 52%,#fff0f6);box-shadow:0 5px 0 #e8d5b7,0 10px 20px #8b654018;text-align:left}
+.personal-leaderboard-head{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#9b681c;font-size:13px;font-weight:1000}
+.personal-leaderboard-head small{font-size:10px;color:#b39a75;font-weight:850}
+.leaderboard-list{display:grid;gap:6px;margin-top:10px}
+.leaderboard-row{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:8px;padding:8px 10px;border:1px solid #fff;border-radius:12px;background:linear-gradient(120deg,#fff,#fff5e5);box-shadow:0 2px 0 #ecd9bd}
+.leaderboard-rank{font-size:17px;font-weight:1000;color:#a36b1b;text-align:center}
+.leaderboard-main{min-width:0}.leaderboard-main strong{display:block;color:#744b28;font-size:12px}.leaderboard-main small{display:block;color:#a58a70;font-size:10px;margin-top:2px}
+.leaderboard-score{color:#c72d68;font-size:14px;font-weight:1000;font-variant-numeric:tabular-nums}
+.leaderboard-empty{padding:12px;text-align:center;color:#a58a70;font-size:11px;font-weight:750}
+.leaderboard-foot{margin:9px 0 0;color:#a58a70;font-size:10px;font-weight:700;line-height:1.4}
 /* Fruit Pop — glossy premium finish pass */
 body{background-color:#ffe8f0;background-image:radial-gradient(ellipse at 8% 4%,#ffffff 0,transparent 34%),radial-gradient(ellipse at 94% 20%,#fff8c9 0,transparent 30%),radial-gradient(ellipse at 50% 100%,#c9f3e4 0,transparent 38%),linear-gradient(145deg,#ffe4ee,#fff2d8 55%,#e3f7e8);background-attachment:fixed}
 .brand{background:linear-gradient(180deg,#ff75a7 0%,#df347b 58%,#a91e5c 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 1px #a72b6330);letter-spacing:-1.2px}
@@ -404,6 +415,11 @@ body{background-color:#ffe8f0;background-image:radial-gradient(ellipse at 8% 4%,
 </div>
 
 <div class="hall-of-fame"><div class="hall-title"><span>🏆 PLAYER HALL OF FAME</span><small>YOUR RECORDS</small></div><div class="hall-records"><div class="hall-record"><span>⭐</span><strong id="recordScore">0</strong><small>BEST SCORE</small></div><div class="hall-record"><span>🔥</span><strong id="recordCombo">0x</strong><small>BEST COMBO</small></div><div class="hall-record"><span>👑</span><strong id="recordLevel">1</strong><small>TOP LEVEL</small></div></div></div>
+<section class="personal-leaderboard" aria-label="Personal leaderboard">
+  <div class="personal-leaderboard-head"><span>🥇 PERSONAL LEADERBOARD</span><small>TOP 5 RUNS</small></div>
+  <div class="leaderboard-list" id="leaderboardList"><div class="leaderboard-empty">Complete a level to enter your leaderboard!</div></div>
+  <p class="leaderboard-foot">Your best results on this device • Global rankings coming in a future online version.</p>
+</section>
 <div id="board" aria-label="Fruit matching game"></div><div class="message" id="message">Swipe a fruit toward an adjacent fruit 🍇</div>
 <div class="actions"><button class="secondary" id="hint">💡 Hint</button><button class="secondary" id="dailyGift">🎁 Daily Gift</button><button class="primary" id="restart">↻ New Game</button></div>
 <p class="hint">Match 3 fruits to score. Match 4 creates a rocket 🚀, match 5 creates a rainbow 🌈, and T/L matches create a Super Bomb 💣!</p><footer>Made with sweetness ♥ Rahi Games</footer></main>
@@ -522,10 +538,44 @@ function triggerComboBurst(level){
   setTimeout(()=>boardEl.classList.remove('power-burst'),900);
 }
 
+let personalLeaderboard=[];
+function loadLeaderboard(){
+  try{
+    const saved=JSON.parse(localStorage.getItem('fruitPopLeaderboardV1')||'[]');
+    if(Array.isArray(saved))personalLeaderboard=saved.filter(x=>x&&Number.isFinite(x.score)&&Number.isFinite(x.level)&&Number.isInteger(x.stars)).slice(0,5);
+  }catch(e){personalLeaderboard=[]}
+  renderLeaderboard();
+}
+function renderLeaderboard(){
+  const list=el('leaderboardList');if(!list)return;
+  list.innerHTML='';
+  if(!personalLeaderboard.length){
+    const empty=document.createElement('div');empty.className='leaderboard-empty';empty.textContent='Complete a level to enter your leaderboard!';list.appendChild(empty);return;
+  }
+  const medals=['🥇','🥈','🥉','4','5'];
+  personalLeaderboard.forEach((entry,index)=>{
+    const row=document.createElement('div');row.className='leaderboard-row';
+    const rank=document.createElement('span');rank.className='leaderboard-rank';rank.textContent=medals[index];
+    const main=document.createElement('div');main.className='leaderboard-main';
+    const name=document.createElement('strong');name.textContent='LEVEL '+entry.level+' • '+'★'.repeat(entry.stars)+'☆'.repeat(3-entry.stars);
+    const date=document.createElement('small');date.textContent=entry.date||'Personal best run';
+    main.append(name,date);
+    const points=document.createElement('span');points.className='leaderboard-score';points.textContent=entry.score.toLocaleString();
+    row.append(rank,main,points);list.appendChild(row);
+  });
+}
+function recordLeaderboardRun(stars){
+  personalLeaderboard.push({score,level,stars,date:new Date().toLocaleDateString()});
+  personalLeaderboard.sort((a,b)=>b.score-a.score||b.level-a.level||b.stars-a.stars);
+  personalLeaderboard=personalLeaderboard.slice(0,5);
+  try{localStorage.setItem('fruitPopLeaderboardV1',JSON.stringify(personalLeaderboard))}catch(e){}
+  renderLeaderboard();
+}
 function showVictoryCelebration(){
   const modal=el('modal');
   const earnedStars=moves>=12?3:moves>=6?2:1;
   levelStars[level]=Math.max(levelStars[level]||0,earnedStars);
+  recordLeaderboardRun(earnedStars);
   checkStarMilestones();
   renderStarCollection();
   saveGame();
@@ -1233,6 +1283,7 @@ el('welcomePlay').onclick=()=>{
   ensureAudio();if(musicOn)startMusic();
 };
 loadDailyChallenge();
+loadLeaderboard();
 if(!loadGame())start();
 
 if ("serviceWorker" in navigator) {
