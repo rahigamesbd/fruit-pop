@@ -763,6 +763,7 @@ body[data-world="9"]::before{background:radial-gradient(ellipse at 50% 12%,#ffe6
 <div class="modal" id="modal"><div class="dialog"><div class="victory-confetti" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="victory-hero"><span class="victory-orbit left">🌟</span><span class="victory-trophy">🏆</span><span class="victory-orbit right">💎</span></div><div class="victory-kicker">RAHI GAMES • VICTORY</div><h2 id="modalTitle">Great job!</h2><p id="modalText">You are ready for the next level!</p><div class="victory-star-rating"><div class="victory-stars" id="victoryStars" aria-label="Three star rating">☆☆☆</div><small class="victory-stars-note" id="victoryStarsNote">LEVEL RATING</small></div><div class="victory-summary"><div><small>LEVEL</small><strong id="victoryLevel">1</strong></div><div><small>FINAL SCORE</small><strong id="victoryScore">0</strong></div><div><small>COINS</small><strong id="victoryWallet">0</strong></div></div><div class="reward-stage" id="rewardStage"><div class="reward-fruits">🍓 🍊 🍇</div><strong class="reward-coins" id="victoryReward">🪙 +10 BONUS COINS</strong><strong id="bossVictoryNote" class="boss-victory-note" style="display:none"></strong><div class="reward-coins-rain" aria-hidden="true"><span>🪙</span><span>🪙</span><span>🪙</span><span>🪙</span><span>🪙</span></div><p class="reward-note">A sweet victory is yours!</p></div><button class="primary" id="next">Next Level ➜</button><button class="secondary" id="close">Close</button></div></div>
 <script>
 const fruits=['🍓','🍊','🍇','🍉','🍍','🍒','🥝'],N=8;
+let fpAccountSession=null,fpAccountUser=null,fpCloudSaveTimer=null,fpCloudSyncReady=false,fpCloudSyncBusy=false;
 let board=[],specials=[],swipeStart=null,score=0,moves=25,level=1,coins=0,ctx=null;
 let soundOn=true,musicOn=true,musicTimer=null,musicStep=0,finished=false,comboChain=0,bestCombo=0,unlockedBadges=[];
 let dailyChallenge={date:'',progress:0,claimed:false};
@@ -1423,9 +1424,9 @@ function addDailyProgress(count){
 
 function saveGame(){
   try{
-    localStorage.setItem('fruitPopSaveV1',JSON.stringify({
-      board,specials,score,moves,level,coins,finished,soundOn,musicOn,comboChain,bestCombo,unlockedBadges,highScore,highestLevel,levelStars,claimedStarMilestones,playerXP,playerLevel,xpAwarded,trophyUnlocks,claimedBossChests,royalRelics,royalKeys,secretPalaceClaimed
-    }));
+    const saveData={board,specials,score,moves,level,coins,finished,soundOn,musicOn,comboChain,bestCombo,unlockedBadges,highScore,highestLevel,levelStars,claimedStarMilestones,playerXP,playerLevel,xpAwarded,trophyUnlocks,claimedBossChests,royalRelics,royalKeys,secretPalaceClaimed,saved_at:new Date().toISOString()};
+    localStorage.setItem('fruitPopSaveV1',JSON.stringify(saveData));
+    fpAccountQueueCloudSave(saveData);
   }catch(e){}
 }
 function loadGame(){
@@ -2188,7 +2189,6 @@ loadRoyalQuest();
 
 /* ROYAL PLAYER ACCOUNT — Supabase Auth + owner-only profile sync. */
 const fpAccountSessionKey='fruitPopAccountSessionV1';
-let fpAccountSession=null,fpAccountUser=null;
 function fpAccountSetStatus(message,isError=false){const n=el('accountStatus');if(n){n.textContent=message;n.style.color=isError?'#ffb6c7':'#f7d98e'}}
 function fpAccountSaveSession(session){
  fpAccountSession=session;
@@ -2222,6 +2222,46 @@ async function fpAccountSaveProfile(token,userId,nickname,country,avatar){
   }).then(async r=>{if(!r.ok)throw new Error((await r.text().catch(()=>''))||'Could not save profile');return true});
  return response;
 }
+async function fpAccountCloudSave(token,saveData){
+ const response=await fetch(FP_SUPABASE_URL+'/rest/v1/player_game_saves?on_conflict=user_id',{
+  method:'POST',
+  headers:{...fpAccountHeaders(token),Prefer:'resolution=merge-duplicates,return=minimal'},
+  body:JSON.stringify({user_id:fpAccountUser.id,save_data:saveData,saved_at:saveData.saved_at||new Date().toISOString(),updated_at:new Date().toISOString()})
+ });
+ if(!response.ok)throw new Error('Cloud save failed: '+(await response.text().catch(()=>'')));
+}
+function fpAccountQueueCloudSave(saveData){
+ if(!fpCloudSyncReady||!fpAccountSession||!fpAccountUser?.id)return;
+ if(fpCloudSaveTimer)clearTimeout(fpCloudSaveTimer);
+ fpCloudSaveTimer=setTimeout(async()=>{
+  try{const token=await fpAccountAccessToken();if(token){const data=saveData||JSON.parse(localStorage.getItem('fruitPopSaveV1')||'null');if(data)await fpAccountCloudSave(token,data)}}
+  catch(e){fpAccountSetStatus('Cloud save paused: '+(e.message||'connection problem'),true)}
+ },1200);
+}
+async function fpAccountSyncGameSave(token){
+ if(fpCloudSyncBusy||!fpAccountUser?.id)return;
+ fpCloudSyncBusy=true;fpCloudSyncReady=false;
+ try{
+  const response=await fetch(FP_SUPABASE_URL+'/rest/v1/player_game_saves?select=save_data,saved_at&limit=1',{headers:fpAccountHeaders(token)});
+  if(!response.ok)throw new Error('Could not check your cloud save');
+  const rows=await response.json(),cloud=rows[0]||null;
+  let local=null;try{local=JSON.parse(localStorage.getItem('fruitPopSaveV1')||'null')}catch(e){}
+  const localTime=Date.parse(local?.saved_at||'')||0,cloudTime=Date.parse(cloud?.saved_at||'')||0;
+  if(cloud?.save_data&&cloudTime>localTime){
+   localStorage.setItem('fruitPopSaveV1',JSON.stringify({...cloud.save_data,saved_at:cloud.saved_at}));
+   fpAccountSetStatus('☁️ Newer cloud progress found. Loading your saved kingdom…');
+   location.reload();return;
+  }
+  if(local)await fpAccountCloudSave(token,local);
+  else if(cloud?.save_data){
+   localStorage.setItem('fruitPopSaveV1',JSON.stringify({...cloud.save_data,saved_at:cloud.saved_at}));
+   fpAccountSetStatus('☁️ Your saved kingdom is ready. Reloading game…');location.reload();return;
+  }
+  fpCloudSyncReady=true;
+  fpAccountSetStatus(cloud?'☁️ Your latest progress is synced.':'☁️ Cloud save enabled. Your progress will sync automatically.');
+ }catch(e){fpAccountSetStatus('Account is connected, but cloud progress sync failed: '+(e.message||'try again'),true)}
+ finally{fpCloudSyncBusy=false}
+}
 function fpAccountRender(signedIn){
  const form=el('accountForm'),active=el('accountSignedIn'),badge=el('accountBadge');
  if(form)form.style.display=signedIn?'none':'grid';
@@ -2254,7 +2294,8 @@ async function fpAccountSignUp(){
   if(data.access_token){
    fpAccountSaveSession(data);fpAccountUser=data.user||null;
    await fpAccountApplyProfile(data.access_token);
-   fpAccountSetStatus('👑 Account created! Your player profile is now saved.');
+   await fpAccountSyncGameSave(data.access_token);
+   fpAccountSetStatus('👑 Account created! Your player profile and game progress are connected.');
   }else{
    fpAccountSetStatus('Account request received. Check your email for the confirmation link, then return here and sign in.');
   }
@@ -2268,7 +2309,8 @@ async function fpAccountSignIn(){
   const data=await fpAccountAuth('token?grant_type=password',{email,password});
   fpAccountSaveSession(data);fpAccountUser=data.user||null;
   await fpAccountApplyProfile(data.access_token);
-  fpAccountSetStatus('Welcome back, '+globalPlayerNickname+'! Your profile is connected.');
+  await fpAccountSyncGameSave(data.access_token);
+  fpAccountSetStatus('Welcome back, '+globalPlayerNickname+'! Your profile and progress are synced.');
  }catch(e){fpAccountSetStatus(e.message||'Sign-in failed. Check your email and password.',true)}
 }
 async function fpAccountRestore(){
@@ -2278,12 +2320,13 @@ async function fpAccountRestore(){
   const response=await fetch(FP_SUPABASE_URL+'/auth/v1/user',{headers:fpAccountHeaders(token)});
   if(!response.ok)throw new Error('Session expired');
   fpAccountUser=await response.json();await fpAccountApplyProfile(token);
+  await fpAccountSyncGameSave(token);
   fpAccountSetStatus('👑 Signed in as '+globalPlayerNickname+'.');
  }catch(e){fpAccountSaveSession(null);fpAccountUser=null;fpAccountRender(false)}
 }
 async function fpAccountSignOut(){
  try{const token=await fpAccountAccessToken();if(token)await fetch(FP_SUPABASE_URL+'/auth/v1/logout',{method:'POST',headers:fpAccountHeaders(token)})}catch(e){}
- fpAccountSaveSession(null);fpAccountUser=null;fpAccountRender(false);fpAccountSetStatus('Signed out. Your local game progress remains on this device.');
+ fpCloudSyncReady=false;fpAccountSaveSession(null);fpAccountUser=null;fpAccountRender(false);fpAccountSetStatus('Signed out. Your local game progress remains on this device.');
 }
 el('accountSignUp')?.addEventListener('click',fpAccountSignUp);
 el('accountSignIn')?.addEventListener('click',fpAccountSignIn);
