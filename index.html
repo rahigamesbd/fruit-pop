@@ -834,24 +834,31 @@ button:focus-visible{outline:3px solid #ffe59b;outline-offset:3px}
   <div style="min-width:0;flex:1"><strong id="dbBossName" style="display:block;color:#4e3b83;font-size:14px">DIAMOND GUARDIAN</strong><small id="dbBossWorld" style="font-size:10px;color:#756899">WORLD BOSS</small><div style="height:10px;margin-top:7px;border-radius:20px;background:#c8bee9;overflow:hidden"><div id="dbHealth" style="height:100%;width:100%;border-radius:20px;background:linear-gradient(90deg,#9d7be8,#e9a9e8);transition:width .35s"></div></div><small id="dbHealthText" style="display:block;margin-top:4px;font-size:9px;color:#65548e">BOSS POWER 100%</small></div>
  </div>
  <p id="dbHint" style="margin:0;color:#67598b;font-size:10px">Match fruits to weaken the guardian. Reach the level goal to win the battle!</p>
-</section><div class="progress" role="progressbar" aria-label="Level goal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="goalProgress"><div class="bar" id="bar"></div></div><div class="goal-remaining" id="goalRemaining">350 points to win!</div><div class="star-goal" aria-live="polite"><div class="star-goal-top"><span>⭐ 3-STAR CHALLENGE</span><strong id="starPreview">★★★</strong></div><div class="star-goal-note" id="starHint">Keep 12 or more moves to earn all 3 stars!</div></div><section class="star-collection" aria-label="Total star collection"><div class="star-collection-head"><span>👑 STAR COLLECTION</span><strong id="starTotal">0 / 300</strong></div><div class="star-collection-track"><div class="star-collection-fill" id="starCollectionFill"></div></div><div class="star-collection-foot"><span id="starCollectionNote">Earn stars across 100 levels!</span><span>300 ⭐</span></div><div class="star-milestone-next" id="starMilestoneNext">Next reward: 10 ⭐ → +100 coins</div></section><div><span class="coins">🪙 Coins: <span id="coins">0</span></span><span class="reward-chip" id="specialInfo">⚡ Super Fruits: 0</span></div>
+</section><div class="progress" role="progressbar" aria-label="Level goal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="goalProgress"><div class="bar" id="bar"></div></div><div class="goal-remaining" id="goalRemaining">350 points to win!</div><div class="star-goal" aria-live="polite"><div class="star-goal-top"><span>⭐ 3-STAR CHALLENGE</span><strong id="starPreview">★★★</strong></div><div class="star-goal-note" id="starHint">Keep 12 or more moves to earn all 3 stars!</div></div><section class="star-collection" aria-label="Total star collection"><div class="star-collection-head"><span>👑 STAR COLLECTION</span><strong id="starTotal">0 / 300</strong></div><div class="star-collection-track"><div class="star-collection-fill" id="starCollectionFill"></div></div><div class="star-collection-foot"><span id="starCollectionNote">Earn stars across 100 levels!</span><span>300 ⭐</span></div><div class="star-milestone-next" id="starMilestoneNext">Next reward: 10 ⭐ → +100 coins</div></section><div><span class="coins">🪙 Game Coins: <span id="coins">0</span></span><span class="reward-chip" id="specialInfo">⚡ Super Fruits: 0</span></div>
 <div class="combo-panel"><div class="combo-head"><span>🔥 CASCADE COMBO</span><strong id="comboText">Ready to chain!</strong></div><div class="combo-track"><div class="combo-fill" id="comboFill"></div></div><div class="combo-foot"><span id="bestComboText">🏅 Best: 0x</span><span>2x+ earns bonus coins</span></div></div>
 
  <div class="daily-challenge"><div class="daily-challenge-head"><span>🌟 DAILY CHALLENGE</span><strong id="dailyChallengeCount">0 / 30 fruits</strong></div><p>Clear 30 fruits today and earn 50 bonus coins!</p><div class="daily-challenge-track"><div class="daily-challenge-fill" id="dailyChallengeFill"></div></div><div class="daily-challenge-note" id="dailyChallengeNote">Your daily quest is ready. Let’s play!</div></div>
+
+ <section aria-label="Royal Reward Wallet" style="margin:12px 0;padding:15px;border:1px solid #e8c77b;border-radius:20px;background:linear-gradient(145deg,#fff8df,#fff0f6);box-shadow:0 5px 0 #d8b66b55,0 10px 22px #28162b18;text-align:left">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;color:#98601c;font-weight:1000;font-size:13px"><span>👑 ROYAL REWARD WALLET</span><span style="font-size:10px">SECURE ACCOUNT</span></div>
+  <div style="display:flex;justify-content:space-between;align-items:end;gap:8px;margin:9px 0 4px"><div><small style="display:block;color:#8c7180;font-weight:800">AVAILABLE REWARD COINS</small><strong id="rewardWalletBalance" style="font-size:30px;color:#bd7a19;font-variant-numeric:tabular-nums">—</strong></div><div style="text-align:right"><small style="display:block;color:#8c7180;font-weight:800">LIFETIME EARNED</small><strong id="rewardWalletLifetime" style="font-size:18px;color:#a64c78">—</strong></div></div>
+  <div id="rewardWalletStatus" aria-live="polite" style="font-size:11px;color:#805d6f;font-weight:750">Connect your Guest ID or account to load secure rewards.</div>
+  <small style="display:block;margin-top:7px;color:#927f87;font-size:9px;line-height:1.45">Reward Coins are currently non-cash in-game points. They cannot be transferred or withdrawn as money.</small>
+ </section>
  <section class="daily-login" aria-label="Daily royal login reward">
   <div class="daily-login-head"><span>🎁 ROYAL DAILY GIFT</span><span id="dailyLoginStreak">DAY 1 / 7</span></div>
-  <p id="dailyLoginMessage">Come back every day to collect bigger royal rewards!</p>
+  <p id="dailyLoginMessage">Claim a secure daily reward. Consecutive days increase your bonus!</p>
   <div class="daily-login-days" id="dailyLoginDays">
-   <div class="daily-login-day"><span>🌷</span><b>25</b><small>DAY 1</small></div>
-   <div class="daily-login-day"><span>🍓</span><b>35</b><small>DAY 2</small></div>
-   <div class="daily-login-day"><span>🍊</span><b>45</b><small>DAY 3</small></div>
-   <div class="daily-login-day"><span>💎</span><b>55</b><small>DAY 4</small></div>
-   <div class="daily-login-day"><span>👑</span><b>65</b><small>DAY 5</small></div>
-   <div class="daily-login-day"><span>🏆</span><b>75</b><small>DAY 6</small></div>
-   <div class="daily-login-day grand"><span>✨</span><b>100</b><small>DAY 7</small></div>
+   <div class="daily-login-day"><span>🌷</span><b>20</b><small>DAY 1</small></div>
+   <div class="daily-login-day"><span>🍓</span><b>25</b><small>DAY 2</small></div>
+   <div class="daily-login-day"><span>🍊</span><b>30</b><small>DAY 3</small></div>
+   <div class="daily-login-day"><span>💎</span><b>35</b><small>DAY 4</small></div>
+   <div class="daily-login-day"><span>👑</span><b>40</b><small>DAY 5</small></div>
+   <div class="daily-login-day"><span>🏆</span><b>45</b><small>DAY 6</small></div>
+   <div class="daily-login-day grand"><span>✨</span><b>50</b><small>DAY 7</small></div>
   </div>
   <button class="daily-login-claim" id="dailyLoginClaim" type="button">🎁 CLAIM TODAY'S GIFT</button>
-  <small class="daily-login-foot">Your 7-day reward streak repeats. Saved on this device.</small>
+  <small class="daily-login-foot">Rewards are verified and saved securely to your account. One claim per Bangladesh calendar day.</small>
  </section>
  <section class="royal-wheel-card" aria-label="Royal fortune wheel">
   <div class="royal-wheel-heading"><strong>🎡 ROYAL FORTUNE WHEEL</strong><span>FREE DAILY SPIN</span></div>
@@ -2586,40 +2593,77 @@ function royalQuestProgress(kind,value=0){
 }
 loadRoyalQuest();
 
-/* ROYAL DAILY LOGIN — seven-day coin reward cycle, stored offline on this device. */
-const royalLoginKey='fruitPopRoyalLoginV1';
-const royalLoginRewards=[25,35,45,55,65,75,100];
-let royalLoginState={lastClaim:'',streak:0};
-function royalLoginDate(offset=0){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+offset);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function loadRoyalLogin(){
- try{const saved=JSON.parse(localStorage.getItem(royalLoginKey)||'null');if(saved&&typeof saved.lastClaim==='string')royalLoginState={lastClaim:saved.lastClaim,streak:Math.max(0,Math.min(7,Number(saved.streak)||0))}}catch(e){}
- renderRoyalLogin();
-}
-function saveRoyalLogin(){try{localStorage.setItem(royalLoginKey,JSON.stringify(royalLoginState))}catch(e){}}
+/* ROYAL DAILY LOGIN — server-verified account rewards. */
+let royalRewardWalletState={balance:0,lifetime_earned:0,daily_claimed:false,next_streak:1,next_amount:20};
 function renderRoyalLogin(){
- const today=royalLoginDate(),claimed=royalLoginState.lastClaim===today;
- const yesterday=royalLoginDate(-1),streak=claimed?Math.max(1,royalLoginState.streak):(royalLoginState.lastClaim===yesterday?Math.min(7,royalLoginState.streak+1):1);
- const day=Math.max(1,Math.min(7,streak));
+ const s=royalRewardWalletState,claimed=!!s.daily_claimed,day=Math.max(1,Math.min(7,Number(s.daily_reward?.streak||s.next_streak)||1));
+ const amount=Number(s.daily_reward?.amount||s.next_amount||20);
  const badge=el('dailyLoginStreak'),message=el('dailyLoginMessage'),button=el('dailyLoginClaim');
  if(badge)badge.textContent='DAY '+day+' / 7';
- if(message)message.textContent=claimed?'👑 Today’s gift collected! Come back tomorrow for the next reward.':'Your next gift: '+royalLoginRewards[day-1]+' coins. Keep your royal streak alive!';
+ if(message)message.textContent=claimed?'👑 Today’s secure gift has been collected. Come back tomorrow!':'Your next secure gift: '+amount+' Reward Coins. Streak bonus up to 50 coins!';
  const days=el('dailyLoginDays');
- if(days)[...days.children].forEach((node,index)=>{node.classList.toggle('claimed',claimed?index<day:index<day-1);node.classList.toggle('current',index===day-1&&!claimed);});
- if(button){button.disabled=claimed;button.textContent=claimed?'✓ TODAY’S GIFT CLAIMED':'🎁 CLAIM '+royalLoginRewards[day-1]+' COINS';}
+ if(days)[...days.children].forEach((node,index)=>{
+  const value=20+index*5,number=node.querySelector('b');
+  if(number)number.textContent=String(value);
+  node.classList.toggle('claimed',claimed?index<Math.min(7,day):index<day-1);
+  node.classList.toggle('current',index===day-1&&!claimed);
+ });
+ if(button){button.disabled=claimed||!fpAccountSession?.access_token;button.textContent=claimed?'✓ TODAY’S GIFT CLAIMED':!fpAccountSession?.access_token?'🔐 CONNECT GUEST ID TO CLAIM':'🎁 CLAIM '+amount+' REWARD COINS';}
+ const balance=el('rewardWalletBalance'),lifetime=el('rewardWalletLifetime');
+ if(balance)balance.textContent=Number(s.balance||0).toLocaleString();
+ if(lifetime)lifetime.textContent=Number(s.lifetime_earned||0).toLocaleString();
 }
-function claimRoyalLogin(){
- const today=royalLoginDate();
- if(royalLoginState.lastClaim===today){renderRoyalLogin();return}
- const yesterday=royalLoginDate(-1);
- const streak=royalLoginState.lastClaim===yesterday?Math.min(7,royalLoginState.streak+1):1;
- const reward=royalLoginRewards[streak-1];
- royalLoginState={lastClaim:today,streak};
- coins+=reward;saveRoyalLogin();update();renderRoyalLogin();playRewardSound();
- const message=el('message');if(message)message.textContent='🎁 ROYAL DAILY GIFT CLAIMED! +'+reward+' coins. Day '+streak+'/7!';
+async function fpLoadRoyalWallet(tokenOverride){
+ const status=el('rewardWalletStatus');
+ try{
+  const token=tokenOverride||await fpAccountAccessToken();
+  if(!token){
+   royalRewardWalletState={balance:0,lifetime_earned:0,daily_claimed:false,next_streak:1,next_amount:20};
+   if(status)status.textContent='Connect your Guest ID or account to load and claim secure rewards.';
+   renderRoyalLogin();return;
+  }
+  if(status)status.textContent='🔄 Syncing your secure Royal Wallet…';
+  const response=await fetch(FP_SUPABASE_URL+'/functions/v1/royal-rewards',{headers:fpAccountHeaders(token)});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||'Wallet could not be loaded');
+  royalRewardWalletState=data;
+  if(status)status.textContent=data.daily_claimed?'✓ Daily reward verified on the server.':'✓ Wallet synced. Your daily reward is ready.';
+  renderRoyalLogin();
+ }catch(error){
+  if(status)status.textContent=error.message||'Reward wallet temporarily unavailable.';
+  renderRoyalLogin();
+ }
+}
+async function claimRoyalLogin(){
+ const button=el('dailyLoginClaim');
+ if(!fpAccountSession?.access_token){if(typeof fpAccountSetStatus==='function')fpAccountSetStatus('Create or connect your Guest ID to claim secure rewards.',true);return}
+ if(button){button.disabled=true;button.textContent='🔄 VERIFYING REWARD…'}
+ try{
+  const token=await fpAccountAccessToken();
+  if(!token)throw new Error('Your account session expired. Please reconnect.');
+  const response=await fetch(FP_SUPABASE_URL+'/functions/v1/royal-rewards',{
+   method:'POST',headers:fpAccountHeaders(token),body:JSON.stringify({action:'claim_daily'})
+  });
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||'Daily reward could not be claimed');
+  if(data.claimed){
+   const message=el('message');
+   if(message)message.textContent='🎁 SECURE DAILY GIFT CLAIMED! +'+data.amount+' Reward Coins • Day '+data.streak+'/7';
+   if(typeof playRewardSound==='function')playRewardSound();
+  }else if(data.reason==='already_claimed'){
+   const message=el('message');if(message)message.textContent='✓ Today’s reward has already been claimed.';
+  }
+  await fpLoadRoyalWallet(token);
+ }catch(error){
+  const status=el('rewardWalletStatus');if(status)status.textContent=error.message||'Please try again.';
+  if(button){button.disabled=false;button.textContent='🎁 TRY AGAIN'}
+ }
 }
 el('dailyLoginClaim')?.addEventListener('click',claimRoyalLogin);
-loadRoyalLogin();
+renderRoyalLogin();
+if(fpAccountSession?.access_token)fpLoadRoyalWallet();
 
+/* ROYAL FORTUNE WHEEL — local-only game coins; not part of the secure Reward Wallet. */
 /* ROYAL FORTUNE WHEEL — one free coin prize per local calendar day. */
 const royalWheelKey='fruitPopRoyalWheelV1';
 const royalWheelPrizes=[20,30,40,50,75,100,150,200];
