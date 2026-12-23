@@ -687,7 +687,7 @@ body[data-world="9"]::before{background:radial-gradient(ellipse at 50% 12%,#ffe6
   <input id="accountPassword" type="password" autocomplete="current-password" minlength="8" placeholder="Password (at least 8 characters)" aria-label="Password" style="width:100%;border:1px solid #a99bc8;border-radius:11px;padding:10px;background:#fff;color:#302343">
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button id="accountSignUp" type="button" style="border:0;border-radius:12px;padding:11px;background:linear-gradient(135deg,#f6d98b,#c78b38);color:#342344;font-weight:1000">CREATE ACCOUNT</button><button id="accountSignIn" type="button" style="border:1px solid #e4ca8b;border-radius:12px;padding:11px;background:#55406d;color:#fff5dc;font-weight:950">SIGN IN</button></div>
  </div>
- <div id="accountSignedIn" style="display:none;gap:8px;align-items:center;justify-content:space-between"><strong id="accountSignedInName" style="font-size:13px;color:#fff">Royal player</strong><button id="accountSignOut" type="button" style="border:1px solid #e4ca8b;border-radius:11px;padding:9px 12px;background:#55406d;color:#fff5dc;font-weight:950">SIGN OUT</button></div>
+ <div id="accountSignedIn" style="display:none;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="display:grid;gap:4px;min-width:0"><strong id="accountSignedInName" style="font-size:13px;color:#fff">Royal player</strong><small id="accountPlayerId" style="font-size:9px;color:#d9c9ed;overflow-wrap:anywhere;user-select:text">Player ID: loading…</small></div><button id="accountSignOut" type="button" style="border:1px solid #e4ca8b;border-radius:11px;padding:9px 12px;background:#55406d;color:#fff5dc;font-weight:950">SIGN OUT</button></div>
  <p id="accountStatus" aria-live="polite" style="margin:10px 0 0;font-size:11px;line-height:1.5;color:#f7d98e">🎮 GUEST MODE is ready. No account or email needed. Your progress saves on this device; sign-in is optional for cloud sync.</p>
 </section>
 <section id="royalMatchPanel" aria-label="Live Royal Championship" style="margin:14px 0;padding:16px;border:1px solid #d8c18a;border-radius:22px;background:radial-gradient(circle at 90% 0%,#fff0c7 0,transparent 38%),linear-gradient(145deg,#171d38,#34254d 60%,#211d3d);box-shadow:0 7px 0 #b58c4b55,0 12px 24px #17132a33;color:#fff5dc;text-align:left">
@@ -2412,6 +2412,7 @@ function fpAccountRender(signedIn){
  if(active)active.style.display=signedIn?'flex':'none';
  if(badge)badge.textContent=signedIn?(fpAccountUser?.is_anonymous?'GUEST ACCOUNT':'SIGNED IN'):'NO ACCOUNT';
  if(signedIn&&el('accountSignedInName'))el('accountSignedInName').textContent=(globalPlayerNickname||'Royal Player')+' • '+(fpAccountUser?.is_anonymous?'Guest ID active':(fpAccountUser?.email||'Account active'));
+ const idLabel=el('accountPlayerId');if(idLabel)idLabel.textContent=signedIn&&fpAccountUser?.id?'Player ID: '+fpAccountUser.id:'Player ID: —';
 }
 async function fpAccountApplyProfile(token){
  if(!fpAccountUser?.id)return;
