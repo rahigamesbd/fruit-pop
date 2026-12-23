@@ -27,7 +27,7 @@ The current public release is **ad-free**. No advertising SDK, ad requests or re
 
 ## Copyright and licence
 
-Copyright © 2026 Rahi Games. All rights reserved in the project's original materials to the extent protected by applicable law. This public repository is provided for viewing and evaluation; no open-source licence or general permission to reuse, redistribute, modify, or commercially exploit the game is granted. Third-party platform names and services remain owned by their respective providers. See [COPYRIGHT.md](./COPYRIGHT.md) for asset/provenance notes and release requirements.
+Copyright © 2026 Rahi Games. All rights reserved in the project's original materials to the extent protected by applicable law. This public repository is provided for viewing and evaluation; no open-source licence or general permission to reuse, redistribute, modify, or commercially exploit the game is granted. Third-party platform names and services remain owned by their respective providers. See [COPYRIGHT.md](./COPYRIGHT.md) for asset/provenance notes and release requirements, and [COPYRIGHT_APPLICATION_PREP.md](./COPYRIGHT_APPLICATION_PREP.md) for Bangladesh registration preparation.
 
 ## Run locally
 
