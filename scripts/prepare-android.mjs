@@ -9,6 +9,6 @@ if (!file) throw new Error("Generated Android app Gradle file not found");
 const source = await readFile(file, "utf8");
 const pattern = /versionCode\s*(?:=\s*)?\d+/;
 if (!pattern.test(source)) throw new Error("Could not locate generated Android versionCode");
-const replacement = file.endsWith(".kts") ? \`versionCode = \${versionCode}\` : \`versionCode \${versionCode}\`;
+const replacement = file.endsWith(".kts") ? "versionCode = " + versionCode : "versionCode " + versionCode;
 await writeFile(file, source.replace(pattern, replacement));
-console.log(\`Android versionCode set to \${versionCode}\`);
+console.log("Android versionCode set to " + versionCode);
