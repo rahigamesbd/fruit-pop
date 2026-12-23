@@ -2222,9 +2222,8 @@ async function loadRoyalChampionship(){
  if(seasonLabel)seasonLabel.textContent='SEASON '+season;
  list.innerHTML='<div style="color:#d8cbe7;font-size:11px;text-align:center;padding:12px">Loading world rankings…</div>';
  try{
-  const response=await fetch(FP_SUPABASE_URL+'/rest/v1/rpc/get_royal_championship_rankings',{
-   method:'POST',headers:{apikey:FP_SUPABASE_KEY,Authorization:'Bearer '+FP_SUPABASE_KEY,'Content-Type':'application/json'},
-   body:JSON.stringify({p_season:season})
+  const response=await fetch(FP_SUPABASE_URL+'/functions/v1/get-championship-rankings?season='+encodeURIComponent(season),{
+   method:'GET',headers:{apikey:FP_SUPABASE_KEY}
   });
   if(!response.ok)throw new Error('Rankings unavailable');
   const rows=await response.json();list.innerHTML='';
