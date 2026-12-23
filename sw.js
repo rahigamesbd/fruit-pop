@@ -1,5 +1,5 @@
-const CACHE_NAME = "fruit-pop-v37";
-const APP_FILES = ["./", "./index.html", "./manifest.json", "./icon.svg"];
+const CACHE_NAME = "fruit-pop-v38";
+const APP_FILES = ["./", "./index.html", "./manifest.json", "./icon.svg", "./privacy.html", "./terms.html"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
