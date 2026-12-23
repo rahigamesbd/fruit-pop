@@ -1186,53 +1186,30 @@ let personalLeaderboard=[];
 
 const FP_SUPABASE_URL='https://nelefejunmejkqyypnjr.supabase.co';
 const FP_SUPABASE_KEY='sb_publishable_jx3MY_twN33fc71Gdxh0mQ_AROsY3uX';
-let royalMatchRoomCode='',royalMatchPlayerId='',royalMatchIsHost=false,royalMatchActive=false,royalMatchStartedAt=0,royalMatchTimerHandle=null,royalMatchPollHandle=null,royalMatchSyncHandle=null,royalMatchLastSync=0,royalMatchFinished=false;
+let royalMatchRoomCode='',royalMatchPlayerId='',royalMatchPlayerToken='',royalMatchIsHost=false,royalMatchActive=false,royalMatchStartedAt=0,royalMatchTimerHandle=null,royalMatchPollHandle=null,royalMatchSyncHandle=null,royalMatchLastSync=0,royalMatchFinished=false;
 function royalMatchPlayerKey(){try{let id=localStorage.getItem('fruitPopMatchPlayerId');if(!id){id=(crypto.randomUUID?crypto.randomUUID():('p'+Date.now().toString(36)+Math.random().toString(36).slice(2)));localStorage.setItem('fruitPopMatchPlayerId',id)}return id}catch(e){return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2)}}
 function royalMatchName(){if(!globalPlayerNickname){const n=(prompt('Choose your championship nickname (1–20 characters):','Player')||'').trim().slice(0,20);if(!n)return '';globalPlayerNickname=n;try{localStorage.setItem('fruitPopGlobalNickname',n)}catch(e){}renderGlobalPlayer()}return globalPlayerNickname}
-function royalMatchUrl(table,query=''){return FP_SUPABASE_URL+'/rest/v1/'+table+(query?'?'+query:'')}
-function royalMatchHeaders(extra={}){return {apikey:FP_SUPABASE_KEY,Authorization:'Bearer '+FP_SUPABASE_KEY,'Content-Type':'application/json',...extra}}
-async function royalMatchRequest(url,options={}){const res=await fetch(url,options);if(!res.ok){const detail=await res.text().catch(()=> '');throw new Error(detail||'Online room request failed')}return res.status===204?null:res.json().catch(()=>null)}
+async function royalMatchApi(action,extra={}){const res=await fetch(FP_SUPABASE_URL+'/functions/v1/royal-match',{method:'POST',headers:{apikey:FP_SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({action,room_code:royalMatchRoomCode,player_id:royalMatchPlayerId,player_token:royalMatchPlayerToken,...extra})});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||'Online room request failed');return data}
 function royalMatchNote(message){const n=el('royalMatchNote');if(n)n.textContent=message}
 function royalMatchShowRoom(live=false){el('royalMatchSetup').style.display=royalMatchRoomCode?'none':'grid';el('royalMatchRoom').style.display=royalMatchRoomCode&&!live?'block':'none';el('royalMatchLive').style.display=live?'block':'none';el('royalMatchCode').textContent=royalMatchRoomCode||'------'}
 async function createRoyalMatchRoom(){
  const nickname=royalMatchName();if(!nickname)return;
- royalMatchPlayerId=royalMatchPlayerKey();royalMatchRoomCode=Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');royalMatchIsHost=true;
- try{
-  await royalMatchRequest(royalMatchUrl('royal_match_rooms'),{method:'POST',headers:royalMatchHeaders({Prefer:'return=minimal'}),body:JSON.stringify({room_code:royalMatchRoomCode,host_id:royalMatchPlayerId})});
-  await royalMatchUpsertPlayer(0);royalMatchShowRoom();el('royalMatchStatus').textContent='ROOM OPEN';royalMatchNote('Room created! Share the code and wait for your friend.');await refreshRoyalMatchRoom();startRoyalMatchPolling();
- }catch(e){royalMatchRoomCode='';royalMatchNote('Could not create room. Please try again.')}
+ royalMatchPlayerId=royalMatchPlayerKey();
+ try{const data=await royalMatchApi('create',{nickname});royalMatchRoomCode=data.room_code;royalMatchPlayerToken=data.player_token;royalMatchIsHost=true;try{sessionStorage.setItem('fruitPopRoomToken:'+royalMatchRoomCode,royalMatchPlayerToken)}catch(e){}royalMatchShowRoom();el('royalMatchStatus').textContent='ROOM OPEN';royalMatchNote('Room created! Share the code and wait for your friend.');await refreshRoyalMatchRoom();startRoyalMatchPolling()}
+ catch(e){royalMatchRoomCode='';royalMatchNote('Could not create room. Please try again.')}
 }
 async function joinRoyalMatchRoom(){
  const nickname=royalMatchName();if(!nickname)return;
  const code=(el('royalMatchCodeInput').value||'').trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(code)){royalMatchNote('Enter a valid 6-character room code.');return}
- royalMatchPlayerId=royalMatchPlayerKey();royalMatchRoomCode=code;royalMatchIsHost=false;
- try{
-  const rooms=await royalMatchRequest(royalMatchUrl('royal_match_rooms','room_code=eq.'+code+'&select=room_code,status,started_at,host_id'));
-  if(!rooms||!rooms.length)throw new Error('Room not found');
-  if(rooms[0].status==='finished')throw new Error('This match has already finished');
-  const existingPlayers=await royalMatchRequest(royalMatchUrl('royal_match_players','room_code=eq.'+code+'&select=player_id'));
-  if(existingPlayers.length>=2&&!existingPlayers.some(p=>p.player_id===royalMatchPlayerId))throw new Error('This room is full');
-  await royalMatchUpsertPlayer(0);royalMatchShowRoom(rooms[0].status==='playing');el('royalMatchStatus').textContent=rooms[0].status==='playing'?'MATCH LIVE':'ROOM JOINED';royalMatchNote('Joined successfully! Waiting for the host to start.');await refreshRoyalMatchRoom();startRoyalMatchPolling();if(rooms[0].status==='playing')beginRoyalMatch(rooms[0].started_at,false);
- }catch(e){royalMatchRoomCode='';royalMatchShowRoom();royalMatchNote(e.message==='Room not found'?'Room not found. Check the code.':e.message==='This room is full'?'This room already has two players.':'Could not join this room. Check the code and try again.')}
+ royalMatchPlayerId=royalMatchPlayerKey();royalMatchRoomCode=code;
+ try{const data=await royalMatchApi('join',{room_code:code,nickname});royalMatchPlayerToken=data.player_token;royalMatchIsHost=!!data.is_host;try{sessionStorage.setItem('fruitPopRoomToken:'+code,royalMatchPlayerToken)}catch(e){}royalMatchShowRoom(data.status==='playing');el('royalMatchStatus').textContent=data.status==='playing'?'MATCH LIVE':'ROOM JOINED';royalMatchNote('Joined successfully! Waiting for the host to start.');await refreshRoyalMatchRoom();startRoyalMatchPolling();if(data.status==='playing')beginRoyalMatch(new Date().toISOString(),false)}
+ catch(e){royalMatchRoomCode='';royalMatchShowRoom();royalMatchNote(e.message==='This room is full'?'This room already has two players.':'Could not join this room. Check the code and try again.')}
 }
-async function royalMatchUpsertPlayer(playerScore){
- const body={room_code:royalMatchRoomCode,player_id:royalMatchPlayerId,nickname:globalPlayerNickname||'Player',score:Math.max(0,Math.min(10000000,Math.floor(playerScore||0))),updated_at:new Date().toISOString()};
- await royalMatchRequest(royalMatchUrl('royal_match_players','on_conflict=room_code,player_id'),{method:'POST',headers:royalMatchHeaders({Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify(body)});
-}
+async function royalMatchUpsertPlayer(playerScore){await royalMatchApi('score',{score:Math.max(0,Math.min(10000000,Math.floor(playerScore||0)))});}
 async function refreshRoyalMatchRoom(){
- if(!royalMatchRoomCode)return;
- try{
-  const code=royalMatchRoomCode;
-  const [rooms,players]=await Promise.all([
-   royalMatchRequest(royalMatchUrl('royal_match_rooms','room_code=eq.'+code+'&select=room_code,status,started_at,host_id')),
-   royalMatchRequest(royalMatchUrl('royal_match_players','room_code=eq.'+code+'&select=player_id,nickname,score,updated_at&order=score.desc'))
-  ]);
-  if(!rooms||!rooms.length){royalMatchNote('This room is no longer available.');return}
-  const room=rooms[0];renderRoyalMatchPlayers(players||[]);
-  if(room.status==='playing'&&!royalMatchActive)beginRoyalMatch(room.started_at,false);
-  if(room.status==='finished'&&!royalMatchFinished)finishRoyalMatch(false);
-  if(room.status==='waiting'){el('royalMatchStatus').textContent='WAITING FOR PLAYERS';const b=el('royalMatchStart');if(b)b.disabled=(players||[]).length<2;royalMatchNote((players||[]).length+' / 2 players connected • Share your room code.')}
- }catch(e){royalMatchNote('Reconnecting to your room…')}
+ if(!royalMatchRoomCode||!royalMatchPlayerToken)return;
+ try{const data=await royalMatchApi('get');if(!data.room){royalMatchNote('This room is no longer available.');return}const room=data.room,players=data.players||[];renderRoyalMatchPlayers(players);if(room.status==='playing'&&!royalMatchActive)beginRoyalMatch(room.started_at,false);if(room.status==='finished'&&!royalMatchFinished)finishRoyalMatch(false);if(room.status==='waiting'){el('royalMatchStatus').textContent='WAITING FOR PLAYERS';const b=el('royalMatchStart');if(b)b.disabled=players.length<2;royalMatchNote(players.length+' / 2 players connected • Share your room code.')}}
+ catch(e){royalMatchNote('Reconnecting to your room…')}
 }
 function renderRoyalMatchPlayers(players){
  const box=el((royalMatchActive||royalMatchFinished)?'royalMatchLiveScores':'royalMatchPlayers');if(!box)return;box.innerHTML='';
@@ -1240,34 +1217,26 @@ function renderRoyalMatchPlayers(players){
 }
 async function startRoyalMatch(){
  if(!royalMatchRoomCode||!royalMatchIsHost)return;
- try{const players=await royalMatchRequest(royalMatchUrl('royal_match_players','room_code=eq.'+royalMatchRoomCode+'&select=player_id'));if(!players||players.length<2){royalMatchNote('Invite at least one friend before starting!');return}
- const startedAt=new Date().toISOString();await royalMatchRequest(royalMatchUrl('royal_match_rooms','room_code=eq.'+royalMatchRoomCode),{method:'PATCH',headers:royalMatchHeaders({Prefer:'return=minimal'}),body:JSON.stringify({status:'playing',started_at:startedAt})});beginRoyalMatch(startedAt,true);startRoyalMatchPolling();
- }catch(e){royalMatchNote('Could not start the match. Try again.')}
+ try{await royalMatchApi('start');const data=await royalMatchApi('get');beginRoyalMatch(data.room?.started_at||new Date().toISOString(),true);startRoyalMatchPolling()}
+ catch(e){royalMatchNote(e.message==='Invite one player first'?'Invite at least one player before starting!':'Could not start the match. Try again.')}
 }
 function beginRoyalMatch(startedAt,resetBoard){
  if(royalMatchActive||royalMatchFinished)return;
- royalMatchStartedAt=Date.parse(startedAt)||Date.now();royalMatchActive=true;royalMatchShowRoom(true);el('royalMatchStatus').textContent='⚡ LIVE MATCH';if(resetBoard)start();else start();royalMatchTimerHandle=setInterval(tickRoyalMatch,250);tickRoyalMatch();
+ royalMatchStartedAt=Date.parse(startedAt)||Date.now();royalMatchActive=true;royalMatchShowRoom(true);el('royalMatchStatus').textContent='⚡ LIVE MATCH';start();royalMatchTimerHandle=setInterval(tickRoyalMatch,250);tickRoyalMatch();
 }
-function tickRoyalMatch(){
- if(!royalMatchActive)return;const left=Math.max(0,60-Math.floor((Date.now()-royalMatchStartedAt)/1000));el('royalMatchTimer').textContent=left+'s';if(left<=0)finishRoyalMatch(true);
-}
-function queueRoyalMatchScoreSync(){
- if(!royalMatchActive||royalMatchFinished||!royalMatchRoomCode)return;
- if(Date.now()-royalMatchLastSync<900){if(!royalMatchSyncHandle)royalMatchSyncHandle=setTimeout(()=>{royalMatchSyncHandle=null;syncRoyalMatchScore()},900);return}
- syncRoyalMatchScore();
-}
-async function syncRoyalMatchScore(){
- if(!royalMatchActive||royalMatchFinished||!royalMatchRoomCode)return;royalMatchLastSync=Date.now();
- try{await royalMatchUpsertPlayer(score);await refreshRoyalMatchRoom()}catch(e){}
-}
+function tickRoyalMatch(){if(!royalMatchActive)return;const left=Math.max(0,60-Math.floor((Date.now()-royalMatchStartedAt)/1000));el('royalMatchTimer').textContent=left+'s';if(left<=0)finishRoyalMatch(true)}
+function queueRoyalMatchScoreSync(){if(!royalMatchActive||royalMatchFinished||!royalMatchRoomCode)return;if(Date.now()-royalMatchLastSync<900){if(!royalMatchSyncHandle)royalMatchSyncHandle=setTimeout(()=>{royalMatchSyncHandle=null;syncRoyalMatchScore()},900);return}syncRoyalMatchScore()}
+async function syncRoyalMatchScore(){if(!royalMatchActive||royalMatchFinished||!royalMatchRoomCode)return;royalMatchLastSync=Date.now();try{await royalMatchUpsertPlayer(score);await refreshRoyalMatchRoom()}catch(e){}}
 async function finishRoyalMatch(updateServer){
  if(royalMatchFinished)return;royalMatchFinished=true;royalMatchActive=false;clearInterval(royalMatchTimerHandle);clearTimeout(royalMatchSyncHandle);el('royalMatchTimer').textContent='0s';el('royalMatchStatus').textContent='MATCH FINISHED';
- try{await royalMatchUpsertPlayer(score);if(updateServer)await royalMatchRequest(royalMatchUrl('royal_match_rooms','room_code=eq.'+royalMatchRoomCode),{method:'PATCH',headers:royalMatchHeaders({Prefer:'return=minimal'}),body:JSON.stringify({status:'finished',finished_at:new Date().toISOString()})});const players=await royalMatchRequest(royalMatchUrl('royal_match_players','room_code=eq.'+royalMatchRoomCode+'&select=player_id,nickname,score&order=score.desc'));renderRoyalMatchPlayers(players||[]);const winner=players&&players[0];el('royalMatchResult').textContent=winner?'🏆 '+winner.nickname+' wins the Royal Crown with '+Number(winner.score).toLocaleString()+' points!':'Match complete!';royalMatchShowRoom(true)}catch(e){el('royalMatchResult').textContent='Match ended. Reconnect to see final scores.'}
+ try{await royalMatchUpsertPlayer(score);if(updateServer&&royalMatchIsHost)await royalMatchApi('finish');const data=await royalMatchApi('get'),players=data.players||[];renderRoyalMatchPlayers(players);const winner=players[0];el('royalMatchResult').textContent=winner?'🏆 '+winner.nickname+' wins the Royal Crown with '+Number(winner.score).toLocaleString()+' points!':'Match complete!';royalMatchShowRoom(true)}
+ catch(e){el('royalMatchResult').textContent='Match ended. Reconnect to see final scores.'}
 }
 function startRoyalMatchPolling(){clearInterval(royalMatchPollHandle);royalMatchPollHandle=setInterval(refreshRoyalMatchRoom,1800)}
 async function leaveRoyalMatch(){
- clearInterval(royalMatchPollHandle);clearInterval(royalMatchTimerHandle);clearTimeout(royalMatchSyncHandle);if(royalMatchRoomCode&&royalMatchPlayerId){try{await royalMatchRequest(royalMatchUrl('royal_match_players','room_code=eq.'+royalMatchRoomCode+'&player_id=eq.'+royalMatchPlayerId),{method:'DELETE',headers:royalMatchHeaders({Prefer:'return=minimal'})})}catch(e){}}
- royalMatchRoomCode='';royalMatchActive=false;royalMatchFinished=false;royalMatchIsHost=false;royalMatchShowRoom();el('royalMatchStatus').textContent='READY';royalMatchNote('Beta friend rooms • Internet connection required • Scores refresh live');
+ clearInterval(royalMatchPollHandle);clearInterval(royalMatchTimerHandle);clearTimeout(royalMatchSyncHandle);if(royalMatchRoomCode&&royalMatchPlayerId&&royalMatchPlayerToken){try{await royalMatchApi('leave')}catch(e){}}
+ try{sessionStorage.removeItem('fruitPopRoomToken:'+royalMatchRoomCode)}catch(e){}
+ royalMatchRoomCode='';royalMatchPlayerToken='';royalMatchActive=false;royalMatchFinished=false;royalMatchIsHost=false;royalMatchShowRoom();el('royalMatchStatus').textContent='READY';royalMatchNote('Beta friend rooms • Internet connection required • Scores refresh live');
 }
 el('royalMatchCreate')?.addEventListener('click',createRoyalMatchRoom);
 el('royalMatchJoin')?.addEventListener('click',joinRoyalMatchRoom);
