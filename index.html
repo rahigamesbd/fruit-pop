@@ -333,6 +333,12 @@
 .trophy-card.earned{opacity:1;filter:none;border-color:#e9c46b;background:linear-gradient(150deg,#fffef3,#ffe8a6);box-shadow:0 3px 0 #e5c36e,0 5px 10px #b18a3820}
 .trophy-icon{display:block;font-size:27px;line-height:1.2;filter:grayscale(1)}
 .trophy-card.earned .trophy-icon{filter:drop-shadow(0 2px 2px #9c711a45)}
+.trophy-card.unlock-pop{animation:trophyUnlockPop 1.05s cubic-bezier(.18,.85,.25,1) both;z-index:1}
+.trophy-card.unlock-pop .trophy-icon{animation:trophyIconShine 1.05s ease-out both}
+@keyframes trophyUnlockPop{0%{transform:scale(.78) rotate(-5deg);box-shadow:0 0 0 #f5d77a00}38%{transform:scale(1.13) rotate(3deg);box-shadow:0 0 24px #f3c64dba}68%{transform:scale(.97) rotate(-1deg)}100%{transform:scale(1);box-shadow:0 3px 0 #e5c36e,0 5px 10px #b18a3820}}
+@keyframes trophyIconShine{0%{filter:brightness(.6) drop-shadow(0 0 0 #fff)}45%{filter:brightness(1.65) drop-shadow(0 0 9px #ffd34f)}100%{filter:brightness(1) drop-shadow(0 2px 3px #9c711a55)}}
+@media(prefers-reduced-motion:reduce){.trophy-card.unlock-pop,.trophy-card.unlock-pop .trophy-icon{animation:none}}
+
 .trophy-name{display:block;margin-top:5px;color:#765522;font-size:9px;font-weight:1000;line-height:1.25}
 .trophy-condition{display:block;margin-top:4px;color:#a28a64;font-size:8px;font-weight:800;line-height:1.25}
 .trophy-card.earned .trophy-condition{color:#96620d}
@@ -517,7 +523,7 @@ let board=[],specials=[],swipeStart=null,score=0,moves=25,level=1,coins=0,ctx=nu
 let soundOn=true,musicOn=true,musicTimer=null,musicStep=0,finished=false,comboChain=0,bestCombo=0,unlockedBadges=[];
 let dailyChallenge={date:'',progress:0,claimed:false};
 let highScore=0,highestLevel=1,levelStars={},claimedStarMilestones=[];
-let playerXP=0,playerLevel=1;let xpAwarded=false;
+let playerXP=0,playerLevel=1;let xpAwarded=false,trophyUnlocks=[];
 const starMilestones=[{stars:10,coins:100},{stars:25,coins:150},{stars:50,coins:250},{stars:100,coins:400},{stars:150,coins:600},{stars:200,coins:800},{stars:250,coins:1000},{stars:300,coins:1500}];
 const el=id=>document.getElementById(id),target=()=>350+(level-1)*150;
 
@@ -838,6 +844,17 @@ function showVictoryCelebration(){
   void modal.offsetWidth;
   modal.classList.add('victory-replay');
 }
+function playTrophyUnlockSound(count=1){
+  if(!soundOn)return;
+  const a=ensureAudio();if(!a)return;
+  const now=a.currentTime;
+  const notes=[783.99,987.77,1174.66,1567.98];
+  notes.forEach((freq,index)=>guitarPluck(freq,now+index*.09,.055));
+  if(count>1){
+    [1318.51,1567.98,1975.53].forEach((freq,index)=>guitarPluck(freq,now+.42+index*.075,.045));
+  }
+  setTimeout(()=>tone(2093,.24,'triangle',.045),count>1?760:520);
+}
 function playRewardSound(){
   if(!soundOn)return;
   const a=ensureAudio();if(!a)return;
@@ -998,7 +1015,7 @@ function addDailyProgress(count){
 function saveGame(){
   try{
     localStorage.setItem('fruitPopSaveV1',JSON.stringify({
-      board,specials,score,moves,level,coins,finished,soundOn,musicOn,comboChain,bestCombo,unlockedBadges,highScore,highestLevel,levelStars,claimedStarMilestones,playerXP,playerLevel,xpAwarded
+      board,specials,score,moves,level,coins,finished,soundOn,musicOn,comboChain,bestCombo,unlockedBadges,highScore,highestLevel,levelStars,claimedStarMilestones,playerXP,playerLevel,xpAwarded,trophyUnlocks
     }));
   }catch(e){}
 }
@@ -1019,6 +1036,7 @@ function loadGame(){
     playerXP=Number.isFinite(data.playerXP)?Math.max(0,Math.floor(data.playerXP)):0;
     playerLevel=Number.isFinite(data.playerLevel)?Math.max(1,Math.floor(data.playerLevel)):Math.floor(playerXP/250)+1;
     xpAwarded=!!data.xpAwarded;
+    trophyUnlocks=Array.isArray(data.trophyUnlocks)?data.trophyUnlocks.filter(x=>['rising-star','star-collector','perfect-royal','combo-legend','xp-master','star-legend'].includes(x)):[];
     finished=!!data.finished;soundOn=data.soundOn!==false;musicOn=data.musicOn!==false;
     comboChain=Number.isFinite(data.comboChain)?Math.max(0,data.comboChain):0;
     bestCombo=Number.isFinite(data.bestCombo)?Math.max(0,data.bestCombo):0;
@@ -1078,24 +1096,41 @@ function checkAchievements(){
 function renderTrophyRoom(){
   const stats=starCollectionStats();
   const trophies=[
-    {ok:highestLevel>=5},
-    {ok:stats.total>=10},
-    {ok:stats.perfect>=5},
-    {ok:bestCombo>=5},
-    {ok:playerLevel>=5},
-    {ok:stats.total>=100}
+    {id:'rising-star',ok:highestLevel>=5},
+    {id:'star-collector',ok:stats.total>=10},
+    {id:'perfect-royal',ok:stats.perfect>=5},
+    {id:'combo-legend',ok:bestCombo>=5},
+    {id:'xp-master',ok:playerLevel>=5},
+    {id:'star-legend',ok:stats.total>=100}
   ];
   const grid=el('trophyGrid');
   if(!grid)return;
-  let earned=0;
-  grid.querySelectorAll('.trophy-card').forEach((card,index)=>{
-    const yes=!!trophies[index].ok;
-    if(yes)earned++;
-    card.classList.toggle('earned',yes);
-    card.setAttribute('aria-label',card.querySelector('.trophy-name').textContent+(yes?' earned':' locked'));
+  let earned=0,newlyUnlocked=0;
+  trophies.forEach((t,index)=>{
+    const card=grid.children[index];
+    if(!card)return;
+    const wasUnlocked=trophyUnlocks.includes(t.id);
+    if(t.ok){
+      earned++;
+      if(!wasUnlocked){
+        trophyUnlocks.push(t.id);
+        newlyUnlocked++;
+        card.classList.remove('unlock-pop');
+        void card.offsetWidth;
+        card.classList.add('unlock-pop');
+        setTimeout(()=>card.classList.remove('unlock-pop'),1150);
+      }
+    }
+    card.classList.toggle('earned',!!t.ok);
+    card.setAttribute('aria-label',card.querySelector('.trophy-name').textContent+(t.ok?' earned':' locked'));
   });
   const count=el('trophyCount');
   if(count)count.textContent=earned+' / '+trophies.length+' EARNED';
+  if(newlyUnlocked){
+    playTrophyUnlockSound(newlyUnlocked);
+    const message=el('message');
+    if(message)message.textContent='🏆 TROPHY UNLOCKED! '+newlyUnlocked+' new achievement'+(newlyUnlocked>1?'s':'')+' added to your Trophy Room!';
+  }
 }
 function starCollectionStats(){
   const values=Object.values(levelStars);
