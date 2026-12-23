@@ -213,6 +213,19 @@
 .shop-item:active{transform:translateY(2px);box-shadow:0 1px 0 #e8bfd2}
 .shop-note{margin:9px 0 0;color:#a4778b;font-size:10px;font-weight:750}
 @media(max-width:360px){.shop-items{gap:5px}.shop-item{font-size:10px;padding:8px 2px}}
+
+/* Collectible achievement badges */
+.achievements{margin:12px 0;padding:13px;border:1px solid #fff;border-radius:20px;background:linear-gradient(145deg,#fff,#f4f0ff 58%,#fff0f6);box-shadow:0 5px 0 #d9c9e9,0 10px 20px #65456b18}
+.achievement-head{display:flex;justify-content:space-between;align-items:center;color:#75458e;font-size:13px;font-weight:1000}
+.achievement-count{padding:4px 8px;border-radius:99px;background:#eee2ff;color:#75458e;font-size:10px}
+.badge-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.badge-card{min-width:0;padding:8px 2px;border-radius:12px;background:linear-gradient(145deg,#fff,#f0e9f8);border:1px solid #e4d7ef;color:#8b7896;opacity:.62}
+.badge-card.unlocked{opacity:1;background:linear-gradient(145deg,#fff9d9,#ffe6a5);border-color:#f5d17b;box-shadow:0 3px 0 #e8c47c}
+.badge-icon{display:block;font-size:23px;filter:grayscale(1)}
+.badge-card.unlocked .badge-icon{filter:none}
+.badge-name{display:block;margin-top:4px;font-size:9px;font-weight:950;line-height:1.2}
+.badge-reward{display:block;margin-top:3px;font-size:9px;font-weight:850;color:#9a6512}
+@media(max-width:360px){.badge-grid{gap:4px}.badge-name{font-size:8px}}
 </style></head>
 <body><main>
 <div class="top"><div class="brand">🍓 Fruit Pop</div><div style="display:flex;gap:6px"><button class="pill" id="music">🎵 Music ON</button><button class="pill" id="sound">🔊 Sound ON</button></div></div>
@@ -228,6 +241,15 @@
     <button class="shop-item" id="buyRainbow"><span class="boost-icon">🌈</span>Rainbow Fruit<strong>🪙 90</strong></button>
   </div>
   <p class="shop-note">Extra Moves adds 5 moves. Swipe a booster fruit to activate it!</p>
+</div>
+<div class="achievements">
+  <div class="achievement-head"><span>🏅 ACHIEVEMENTS</span><span class="achievement-count" id="badgeCount">0 / 4 unlocked</span></div>
+  <div class="badge-grid" id="badgeGrid">
+    <div class="badge-card"><span class="badge-icon">🔥</span><span class="badge-name">Combo Starter</span><span class="badge-reward">+15 coins</span></div>
+    <div class="badge-card"><span class="badge-icon">⚡</span><span class="badge-name">Combo Master</span><span class="badge-reward">+30 coins</span></div>
+    <div class="badge-card"><span class="badge-icon">🪙</span><span class="badge-name">Coin Collector</span><span class="badge-reward">+25 coins</span></div>
+    <div class="badge-card"><span class="badge-icon">👑</span><span class="badge-name">Level Explorer</span><span class="badge-reward">+50 coins</span></div>
+  </div>
 </div>
 <div id="board" aria-label="Fruit matching game"></div><div class="message" id="message">Swipe a fruit toward an adjacent fruit 🍇</div>
 <div class="actions"><button class="secondary" id="hint">💡 Hint</button><button class="secondary" id="dailyGift">🎁 Daily Gift</button><button class="primary" id="restart">↻ New Game</button></div>
@@ -252,7 +274,7 @@
 <script>
 const fruits=['🍓','🍊','🍇','🍉','🍍','🍒','🥝'],N=8;
 let board=[],specials=[],swipeStart=null,score=0,moves=25,level=1,coins=0,ctx=null;
-let soundOn=true,musicOn=true,musicTimer=null,musicStep=0,finished=false,comboChain=0,bestCombo=0;
+let soundOn=true,musicOn=true,musicTimer=null,musicStep=0,finished=false,comboChain=0,bestCombo=0,unlockedBadges=[];
 const el=id=>document.getElementById(id),target=()=>350+(level-1)*150;
 
 function ensureAudio(){
@@ -448,7 +470,7 @@ function render(){
 function saveGame(){
   try{
     localStorage.setItem('fruitPopSaveV1',JSON.stringify({
-      board,specials,score,moves,level,coins,finished,soundOn,musicOn,comboChain,bestCombo
+      board,specials,score,moves,level,coins,finished,soundOn,musicOn,comboChain,bestCombo,unlockedBadges
     }));
   }catch(e){}
 }
@@ -469,6 +491,7 @@ function loadGame(){
     finished=!!data.finished;soundOn=data.soundOn!==false;musicOn=data.musicOn!==false;
     comboChain=Number.isFinite(data.comboChain)?Math.max(0,data.comboChain):0;
     bestCombo=Number.isFinite(data.bestCombo)?Math.max(0,data.bestCombo):0;
+    unlockedBadges=Array.isArray(data.unlockedBadges)?data.unlockedBadges.filter(x=>['combo3','combo5','coins100','level5'].includes(x)):[];
     el('sound').textContent=soundOn?'🔊 Sound ON':'🔇 Sound OFF';
     el('music').textContent=musicOn?'🎵 Music ON':'🎵 Music OFF';
     render();update();
@@ -482,7 +505,32 @@ function loadGame(){
     return true;
   }catch(e){return false}
 }
+function checkAchievements(){
+  const achievements=[
+    {id:'combo3',ok:bestCombo>=3,reward:15,name:'Combo Starter 🔥'},
+    {id:'combo5',ok:bestCombo>=5,reward:30,name:'Combo Master ⚡'},
+    {id:'coins100',ok:coins>=100,reward:25,name:'Coin Collector 🪙'},
+    {id:'level5',ok:level>=5,reward:50,name:'Level Explorer 👑'}
+  ];
+  let earned=0;
+  achievements.forEach(a=>{
+    if(a.ok&&!unlockedBadges.includes(a.id)){
+      unlockedBadges.push(a.id);coins+=a.reward;earned+=a.reward;
+    }
+  });
+  const grid=el('badgeGrid');
+  if(grid){
+    grid.querySelectorAll('.badge-card').forEach((card,i)=>{
+      const a=achievements[i];const yes=unlockedBadges.includes(a.id);
+      card.classList.toggle('unlocked',yes);
+      card.setAttribute('aria-label',a.name+(yes?' unlocked':' locked'));
+    });
+    el('badgeCount').textContent=unlockedBadges.length+' / 4 unlocked';
+  }
+  if(earned)el('message').textContent='🏅 Achievement unlocked! +'+earned+' bonus coins!';
+}
 function update(){
+  checkAchievements();
   el('level').textContent=level;el('score').textContent=score;
   el('moves').textContent=moves;el('coins').textContent=coins;
   const goal=target(),progress=Math.min(100,score/goal*100),remaining=Math.max(0,goal-score);
