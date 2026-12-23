@@ -657,6 +657,7 @@ body[data-world="9"]::before{background:radial-gradient(ellipse at 50% 12%,#ffe6
 </section>
 <div id="board" aria-label="Fruit matching game"></div><div class="message" id="message">Swipe a fruit toward an adjacent fruit 🍇</div>
 <div class="actions"><button class="secondary" id="hint">💡 Hint</button><button class="secondary" id="dailyGift">🎁 Daily Gift</button><button class="primary" id="restart">↻ New Game</button></div>
+<section id="dailyGiftTrack" aria-label="Seven day royal gift streak" style="margin:12px 0 16px;padding:13px;border:1px solid #e5c77d;border-radius:18px;background:linear-gradient(135deg,#fff9e9,#f8eaff);box-shadow:0 4px 0 #d9bd8055;text-align:left"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong style="color:#98601c;font-size:13px">🎁 7-DAY ROYAL TREASURE</strong><span id="dailyGiftStreakLabel" style="font-size:11px;font-weight:900;color:#98601c">DAY 1 / 7</span></div><div id="dailyGiftDays" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:10px"></div><p id="dailyGiftTrackNote" style="margin:9px 0 0;font-size:11px;color:#79536a">Claim one gift each day to unlock the grand reward!</p></section>
 <p class="hint">Match 3 fruits to score. Match 4 creates a rocket 🚀, match 5 creates a rainbow 🌈, and T/L matches create a Super Bomb 💣!</p>
 <section id="royalQuest" aria-label="Royal Daily Quest" style="margin:14px 0;padding:14px;border:1px solid #e8c77b;border-radius:20px;background:linear-gradient(145deg,#fff9e8,#fff0f7);box-shadow:0 5px 0 #d8b66b55,0 10px 22px #28162b22;text-align:left">
  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong style="color:#98601c">👑 ROYAL DAILY QUEST</strong><span id="royalQuestReward" style="font-size:12px;font-weight:900;color:#a56a18">🎁 +100 coins</span></div>
@@ -1693,8 +1694,23 @@ function loadDailyGift(){
 }
 function renderDailyGift(){
   const button=el('dailyGift');if(!button)return;
-  const today=dateOffsetKey(0);
-  button.textContent=dailyGiftState.lastClaim===today?'🎁 Gift Claimed':'🎁 Daily Gift • Day '+(dailyGiftState.lastClaim===dateOffsetKey(-1)?Math.min(7,dailyGiftState.streak+1):1)+'/7';
+  const today=dateOffsetKey(0),claimedToday=dailyGiftState.lastClaim===today;
+  const streakValid=claimedToday||dailyGiftState.lastClaim===dateOffsetKey(-1);
+  const displayDay=claimedToday?dailyGiftState.streak:(streakValid?Math.min(7,dailyGiftState.streak+1):1);
+  button.textContent=claimedToday?'🎁 Gift Claimed':'🎁 Daily Gift • Day '+displayDay+'/7';
+  const label=el('dailyGiftStreakLabel'),days=el('dailyGiftDays'),note=el('dailyGiftTrackNote');
+  if(label)label.textContent=(claimedToday?'DAY '+displayDay+' CLAIMED':'DAY '+displayDay+' NEXT')+' / 7';
+  if(days){
+    days.innerHTML=dailyGiftRewards.map((reward,index)=>{
+      const day=index+1,done=claimedToday?day<=dailyGiftState.streak:(streakValid&&day<=dailyGiftState.streak);
+      const current=!claimedToday&&day===displayDay;
+      const final=day===7;
+      const bg=done?'linear-gradient(145deg,#f6d77b,#dca83d)':current?'linear-gradient(145deg,#fff,#f7d8ee)':'#ffffffaa';
+      const border=current?'2px solid #d65b9a':'1px solid #e4d4b6';
+      return '<div style="min-width:0;padding:7px 1px;border:'+border+';border-radius:11px;background:'+bg+';text-align:center;box-shadow:'+(done?'inset 0 1px 3px #9a681955':'none')+'"><div style="font-size:10px;font-weight:900;color:#79536a">DAY '+day+'</div><div style="font-size:17px;line-height:1.5">'+(done?'✓':final?'👑':current?'🎁':'🔒')+'</div><div style="font-size:10px;font-weight:900;color:#98601c;white-space:nowrap">'+reward+'</div></div>';
+    }).join('');
+  }
+  if(note)note.textContent=claimedToday?(displayDay===7?'👑 7-day streak complete! Your grand gift is claimed.':'Gift claimed! Return tomorrow to continue your royal streak.'):'Claim today’s gift and keep your streak alive. Day 7 brings 250 coins! 👑';
 }
 loadDailyGift();
 el('dailyGift').onclick=()=>{
