@@ -387,6 +387,10 @@ body{background-color:#ffe8f0;background-image:radial-gradient(ellipse at 8% 4%,
 .star-milestone-next{margin-top:7px;padding:6px 8px;border-radius:9px;background:#fff9e9;color:#96621d;font-size:10px;font-weight:900;text-align:center;border:1px solid #f2dfb8}
 
 /* Global online leaderboard */
+
+.global-player-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding:8px 10px;border-radius:12px;background:#e9efff;color:#465b91;font-size:11px;font-weight:850}
+.global-player-bar button{border:0;border-radius:999px;padding:6px 10px;background:#fff;color:#5267a1;font-size:10px;font-weight:900}
+
 .global-leaderboard{margin:12px 0;padding:14px;border:1px solid #fff;border-radius:20px;background:linear-gradient(145deg,#eef8ff,#fff 55%,#f3edff);box-shadow:0 5px 0 #d5d9ed,0 10px 20px #52618b18;text-align:left}
 .global-leaderboard-head{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#435b9a;font-size:13px;font-weight:1000}
 .global-leaderboard-head small{font-size:10px;color:#7b8bb7}
@@ -434,6 +438,7 @@ body{background-color:#ffe8f0;background-image:radial-gradient(ellipse at 8% 4%,
 
 <section class="global-leaderboard" aria-label="Global online leaderboard">
   <div class="global-leaderboard-head"><span>🌍 GLOBAL LEADERBOARD</span><button class="global-submit" id="globalRefresh" type="button">↻ REFRESH</button></div>
+  <div class="global-player-bar"><span id="globalPlayerName">👤 Player: not set</span><button id="globalEditName" type="button">EDIT NAME</button></div>
   <div class="global-leaderboard-list" id="globalLeaderboardList"><div class="global-leaderboard-empty">Connecting to the global leaderboard…</div></div>
   <p class="leaderboard-foot" id="globalLeaderboardStatus">Worldwide scores • Internet connection required</p>
 </section>
@@ -585,22 +590,47 @@ async function loadGlobalLeaderboard(){
     status.textContent='Online leaderboard connection unavailable';
   }
 }
+
+let globalPlayerNickname='';
+function loadGlobalPlayer(){
+  try{globalPlayerNickname=(localStorage.getItem('fruitPopGlobalNickname')||'').trim().slice(0,20)}catch(e){globalPlayerNickname=''}
+  renderGlobalPlayer();
+}
+function renderGlobalPlayer(){
+  const label=el('globalPlayerName');
+  if(label)label.textContent=globalPlayerNickname?'👤 Player: '+globalPlayerNickname:'👤 Set your player name';
+}
+function editGlobalPlayer(){
+  const next=(prompt('Choose your leaderboard nickname (1–20 characters):',globalPlayerNickname||'Player')||'').trim().slice(0,20);
+  if(!next)return;
+  globalPlayerNickname=next;
+  try{localStorage.setItem('fruitPopGlobalNickname',globalPlayerNickname)}catch(e){}
+  renderGlobalPlayer();
+  el('globalLeaderboardStatus').textContent='Player name saved on this device.';
+}
 async function submitGlobalScore(stars){
-  const nickname=(prompt('Enter a nickname for the global leaderboard (1–20 characters):','Player')||'').trim().slice(0,20);
-  if(!nickname)return;
+  if(!globalPlayerNickname){
+    const nickname=(prompt('Choose a nickname for the global leaderboard (1–20 characters):','Player')||'').trim().slice(0,20);
+    if(!nickname)return;
+    globalPlayerNickname=nickname;
+    try{localStorage.setItem('fruitPopGlobalNickname',globalPlayerNickname)}catch(e){}
+    renderGlobalPlayer();
+  }
   try{
     const response=await fetch(FP_SUPABASE_URL+'/rest/v1/leaderboard_entries',{
       method:'POST',
       headers:{apikey:FP_SUPABASE_KEY,Authorization:'Bearer '+FP_SUPABASE_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
-      body:JSON.stringify({nickname,score:Math.max(0,Math.floor(score)),level:Math.max(1,Math.floor(level)),stars})
+      body:JSON.stringify({nickname:globalPlayerNickname,score:Math.max(0,Math.floor(score)),level:Math.max(1,Math.floor(level)),stars})
     });
     if(!response.ok)throw new Error('Submit failed');
-    el('globalLeaderboardStatus').textContent='🎉 Score submitted! Refreshing global rankings…';
+    el('globalLeaderboardStatus').textContent='🎉 Score submitted for '+globalPlayerNickname+'! Updating rankings…';
     await loadGlobalLeaderboard();
   }catch(error){
-    el('globalLeaderboardStatus').textContent='Score not submitted. Please check your internet and try REFRESH.';
+    el('globalLeaderboardStatus').textContent='Score not submitted. Check your internet and tap REFRESH.';
   }
 }
+el('globalEditName')?.addEventListener('click',editGlobalPlayer);
+
 el('globalRefresh')?.addEventListener('click',loadGlobalLeaderboard);
 
 function loadLeaderboard(){
@@ -1349,6 +1379,7 @@ el('welcomePlay').onclick=()=>{
 };
 loadDailyChallenge();
 loadLeaderboard();
+loadGlobalPlayer();
 loadGlobalLeaderboard();
 if(!loadGame())start();
 
