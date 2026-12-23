@@ -478,9 +478,9 @@ function resolve(forceSpecials=[],preferredIndex=null,combo=false){
     const overlaps=new Map();
     groups.forEach(g=>g.indices.forEach(i=>overlaps.set(i,(overlaps.get(i)||0)+1)));
     groups.forEach(g=>{
-      if(g.indices.length<4)return;
-      const kind=g.indices.length>=5?'rainbow':
-        g.indices.some(i=>(overlaps.get(i)||0)>1)?'bomb':g.kind;
+      const isIntersection=g.indices.some(i=>(overlaps.get(i)||0)>1);
+      if(g.indices.length<4&&!isIntersection)return;
+      const kind=g.indices.length>=5?'rainbow':isIntersection?'bomb':g.kind;
       let candidates=g.indices.slice();
       if(preferredIndex!==null&&g.indices.includes(preferredIndex)){
         candidates=[preferredIndex,...candidates.filter(x=>x!==preferredIndex)];
