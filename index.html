@@ -549,8 +549,17 @@ body{background-color:#ffe8f0;background-image:radial-gradient(ellipse at 8% 4%,
 .world-map-details strong{font-size:10px;line-height:1.3;color:#ffe2a4}
 .world-map-details small{font-size:9px;color:#d7c7a8}
 .world-map-tally{font-size:9px;color:#f6d78d;white-space:nowrap}
-.world-map-path{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:3px 2px 7px}
-.world-map-path .level-choice{min-width:0;min-height:53px;border-radius:12px}
+.world-map-path{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,68px);gap:9px 5px;padding:5px 1px 8px;min-height:151px}
+.world-map-path .river-route{position:absolute;z-index:-1;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.world-map-path .river-route .river-bank{fill:none;stroke:#b58a48;stroke-width:17;stroke-linecap:round;stroke-linejoin:round;opacity:.78}
+.world-map-path .river-route .river-water{fill:none;stroke:#59b9d1;stroke-width:11;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 3px #07172b88)}
+.world-map-path .river-route .river-glint{fill:none;stroke:#c8f7ff;stroke-width:2;stroke-linecap:round;stroke-dasharray:9 14;opacity:.85}
+.world-map-path .level-choice{position:relative;z-index:1;min-width:0;min-height:57px;border-radius:13px;align-self:center;justify-self:center;width:100%;max-width:68px;padding:5px 2px;display:grid;place-items:center;gap:1px}
+.world-map-path .level-choice .level-difficulty{font-size:8px;line-height:1.05;font-weight:950;letter-spacing:-.25px;white-space:nowrap;color:#67441c}
+.world-map-path .level-choice.current .level-difficulty{color:#fff7d7}
+.world-map-path .level-choice .level-stars{font-size:9px}
+.world-map-path .level-choice.locked .level-difficulty{display:none}
+@media(max-width:360px){.world-map-path{grid-template-rows:repeat(2,62px);gap:7px 3px}.world-map-path .level-choice{min-height:51px}.world-map-path .level-choice .level-number{font-size:13px}.world-map-path .level-choice .level-difficulty{font-size:7px}}
 .world-map-path .level-choice.locked{background:linear-gradient(145deg,#4b4b5b,#303347);border:1px solid #858094;color:#aaa;box-shadow:0 3px 0 #202235;cursor:not-allowed}
 .world-map-path .level-choice.locked .level-stars{color:#aaa;font-size:8px}
 .world-map-path .level-choice.current{outline:2px solid #fff0ad;outline-offset:2px}
@@ -806,6 +815,12 @@ body[data-world="9"]::before{background:radial-gradient(ellipse at 50% 12%,#ffe6
       <div class="level-grid" id="levelGrid"></div>
       <button class="level-back" id="levelBack">← Back</button>
     </div>
+    <button id="adminOpen" type="button" style="display:none;margin:12px auto 0;border:1px solid #d8b66b;background:linear-gradient(145deg,#fff0bd,#d9ad58);color:#50361c;border-radius:12px;padding:10px 16px;font-weight:950;box-shadow:0 3px 0 #8c632f">👑 ADMIN CONTROL</button>
+    <section id="adminPanel" hidden style="margin:10px 0 0;padding:13px;text-align:left;border:1px solid #d8b66b;border-radius:15px;background:linear-gradient(145deg,#24213a,#342744);color:#fff0c8">
+      <strong style="display:block;color:#ffe09a">👑 ROYAL ADMIN DASHBOARD</strong>
+      <p id="adminRole" style="font-size:11px;margin:6px 0">Verifying secure admin access…</p>
+      <div id="adminStats" style="display:grid;gap:5px;font-size:12px"></div>
+    </section>
     <p class="welcome-foot">SWEET MATCH • RAHI GAMES</p>
   </section>
 </div>
@@ -2092,25 +2107,41 @@ function showLevelChoices(){
     const tally=document.createElement('b');tally.className='world-map-tally';tally.textContent=worldStars+'/30 ⭐';
     heading.append(icon,details,tally);section.appendChild(heading);
     const path=document.createElement('div');path.className='world-map-path';
+    const river=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    river.setAttribute('class','river-route');river.setAttribute('viewBox','0 0 500 150');river.setAttribute('preserveAspectRatio','none');river.setAttribute('aria-hidden','true');
+    const route=document.createElementNS('http://www.w3.org/2000/svg','path');
+    route.setAttribute('d','M50 38 C105 8 145 68 200 38 S295 8 350 38 S425 68 450 38 C490 65 490 116 450 122 C395 150 355 92 300 122 S205 150 150 122 S75 96 50 122');
+    route.setAttribute('class','river-bank');river.appendChild(route);
+    const water=route.cloneNode();water.setAttribute('class','river-water');river.appendChild(water);
+    const glint=route.cloneNode();glint.setAttribute('class','river-glint');river.appendChild(glint);
+    path.appendChild(river);
     for(let n=first;n<=last;n++){
-      const isUnlocked=n<=unlocked,bestStars=levelStars[n]||0;
+      const step=n-first,isUnlocked=n<=unlocked,bestStars=levelStars[n]||0;
+      const isBoss=step===9;
+      const difficulty=isBoss?{icon:'👑',label:'BOSS',spoken:'Boss'}:
+        step===2||step===3||step===6||step===8?{icon:'🔴',label:'HARD',spoken:'Hard'}:
+        step===5||step===7?{icon:'🟡',label:'MID',spoken:'Medium'}:
+        {icon:'🟢',label:'EASY',spoken:'Easy'};
       const b=document.createElement('button');
       b.type='button';
+      b.style.gridColumn=String(step<5?step+1:10-step);
+      b.style.gridRow=step<5?'1':'2';
       b.className='level-choice'+(n===level?' current':'')+(!isUnlocked?' locked':'');
       b.disabled=!isUnlocked;
       const number=document.createElement('span');number.className='level-number';
-      number.textContent=isUnlocked?(n%10===0?'👑 '+n:String(n)):'🔒';
-      if(n%10===0)b.classList.add('boss-level-node');
+      number.textContent=isUnlocked?(isBoss?'👑 '+n:String(n)):'🔒';
+      if(isBoss)b.classList.add('boss-level-node');
       const stars=document.createElement('span');stars.className='level-stars'+(bestStars?'':' unrated');
       stars.textContent=isUnlocked?'★'.repeat(bestStars)+'☆'.repeat(3-bestStars):'LOCKED';
-      b.append(number,stars);
-      b.setAttribute('aria-label',isUnlocked?'Start level '+n+', '+bestStars+' stars earned':'Level '+n+' locked');
+      const tag=document.createElement('span');tag.className='level-difficulty';tag.textContent=difficulty.icon+' '+difficulty.label;
+      b.append(number,tag,stars);
+      b.setAttribute('aria-label',isUnlocked?'Start level '+n+', '+difficulty.spoken+' difficulty, '+bestStars+' stars earned':'Level '+n+' locked, '+difficulty.spoken+' difficulty');
       if(isUnlocked)b.onclick=()=>{
         level=n;score=0;moves=25;finished=false;comboChain=0;xpAwarded=false;makeBoard();
         let tries=0;while(!hasMove()&&tries++<20)makeBoard();
         el('modal').classList.remove('show','victory-mode');
         el('welcomeScreen').style.display='none';
-        el('message').textContent='World '+(index+1)+' • Level '+level+' — your royal adventure begins! 🍓';
+        el('message').textContent='World '+(index+1)+' • Level '+level+' — '+difficulty.spoken+' path ahead! 🍓';
         render();update();if(isBossLevel())startBossEntrance();
       };
       path.appendChild(b);
@@ -2352,7 +2383,22 @@ function fpAccountSaveSession(session){
   if(session){localStorage.setItem(fpAccountSessionKey,JSON.stringify(session));sessionStorage.removeItem(fpAccountSessionKey)}
   else{localStorage.removeItem(fpAccountSessionKey);sessionStorage.removeItem(fpAccountSessionKey)}
  }catch(e){}
+ if(session?.access_token)fpLoadAdminOverview(session.access_token);
+ else{const b=el('adminOpen'),p=el('adminPanel');if(b)b.style.display='none';if(p)p.hidden=true;}
 }
+async function fpLoadAdminOverview(token){
+ const button=el('adminOpen');if(!button||!token)return;
+ try{
+  const response=await fetch(FP_SUPABASE_URL+'/functions/v1/admin-overview',{headers:fpAccountHeaders(token)});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||!data.is_admin){button.style.display='none';return;}
+  button.style.display='block';
+  const role=el('adminRole'),stats=el('adminStats');
+  if(role)role.textContent='Signed in with verified '+String(data.role||'admin').replace('_',' ').toUpperCase()+' privileges.';
+  if(stats)stats.innerHTML='<span>👥 Registered players: <b>'+Number(data.overview?.registered_players||0).toLocaleString()+'</b></span><span>📝 Scores awaiting review: <b>'+Number(data.overview?.pending_scores||0).toLocaleString()+'</b></span><span>🏆 Tournament entries awaiting review: <b>'+Number(data.overview?.pending_tournaments||0).toLocaleString()+'</b></span>';
+ }catch(e){button.style.display='none';}
+}
+el('adminOpen')?.addEventListener('click',()=>{const p=el('adminPanel');if(p)p.hidden=!p.hidden;});
 function fpAccountHeaders(token){
  return {apikey:FP_SUPABASE_KEY,Authorization:'Bearer '+(token||FP_SUPABASE_KEY),'Content-Type':'application/json'};
 }
