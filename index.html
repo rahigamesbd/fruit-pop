@@ -175,12 +175,21 @@
 @keyframes rewardFruitBounce{from{transform:translateY(2px) rotate(-3deg)}to{transform:translateY(-6px) rotate(3deg)}}
 @media(prefers-reduced-motion:reduce){.dialog,.dialog:before,.reward-stage .reward-fruits{animation:none}}
 
+
+/* Clear level-goal tracker */
+.goal-line{display:flex;align-items:center;justify-content:space-between;margin:7px 3px 5px;color:#98647c;font-size:11px;font-weight:950;letter-spacing:.45px}
+.goal-line strong{font-size:13px;color:#c72d68;font-variant-numeric:tabular-nums}
+.progress{height:12px;padding:2px;background:linear-gradient(180deg,#ead5df,#fff);border:1px solid #fff;box-shadow:inset 0 2px 4px #9a557322,0 2px 5px #9a557315}
+.progress .bar{height:100%;background:linear-gradient(90deg,#ff9b38 0%,#ff5d91 52%,#b36bea 100%);box-shadow:0 1px 5px #d9367a66;position:relative}
+.progress .bar:after{content:"";position:absolute;right:3px;top:1px;bottom:1px;width:18px;border-radius:99px;background:#ffffff9c;filter:blur(2px)}
+.goal-remaining{min-height:17px;margin:3px 0 7px;color:#9b6b7f;font-size:11px;font-weight:750}
+
 </style></head>
 <body><main>
 <div class="top"><div class="brand">🍓 Fruit Pop</div><div style="display:flex;gap:6px"><button class="pill" id="music">🎵 Music ON</button><button class="pill" id="sound">🔊 Sound ON</button></div></div>
 <h1>Sweet Match by Rahi Games 🍊</h1><p class="sub">Match fruits, earn points and coins, and unlock new levels!</p>
 <div class="stats"><div class="stat"><small>⭐ LEVEL</small><strong id="level">1</strong></div><div class="stat"><small>🏆 SCORE</small><strong id="score">0</strong></div><div class="stat"><small>👣 MOVES</small><strong id="moves">25</strong></div></div>
-<div class="progress"><div class="bar" id="bar"></div></div><div><span class="coins">🪙 Coins: <span id="coins">0</span></span><span class="reward-chip" id="specialInfo">⚡ Super Fruits: 0</span></div>
+<div class="goal-line"><span>🎯 LEVEL GOAL</span><strong id="goalText">0 / 350</strong></div><div class="progress" role="progressbar" aria-label="Level goal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="goalProgress"><div class="bar" id="bar"></div></div><div class="goal-remaining" id="goalRemaining">350 points to win!</div><div><span class="coins">🪙 Coins: <span id="coins">0</span></span><span class="reward-chip" id="specialInfo">⚡ Super Fruits: 0</span></div>
 <div id="board" aria-label="Fruit matching game"></div><div class="message" id="message">Swipe a fruit toward an adjacent fruit 🍇</div>
 <div class="actions"><button class="secondary" id="hint">💡 Hint</button><button class="primary" id="restart">↻ New Game</button></div>
 <p class="hint">Match 3 fruits to score. Match 4 to create a rocket, match 5 for a rainbow 🌈, and combine special fruits to clear the whole board!</p><footer>Made with sweetness ♥ Rahi Games</footer></main>
@@ -410,7 +419,11 @@ function loadGame(){
 function update(){
   el('level').textContent=level;el('score').textContent=score;
   el('moves').textContent=moves;el('coins').textContent=coins;
-  el('bar').style.width=Math.min(100,score/target()*100)+'%';
+  const goal=target(),progress=Math.min(100,score/goal*100),remaining=Math.max(0,goal-score);
+  el('bar').style.width=progress+'%';
+  el('goalText').textContent=score.toLocaleString()+' / '+goal.toLocaleString();
+  el('goalRemaining').textContent=remaining===0?'🏆 Goal reached!':remaining.toLocaleString()+' points to win!';
+  el('goalProgress').setAttribute('aria-valuenow',String(Math.round(progress)));
   const count=specials.filter(Boolean).length;
   el('specialInfo').textContent='⚡ Super Fruits: '+count;
   saveGame();
