@@ -596,6 +596,10 @@ body[data-world="9"]::before{background:radial-gradient(ellipse at 50% 12%,#ffe6
 @keyframes secretCrownFloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-7px) rotate(4deg)}}
 @keyframes secretThroneGlow{0%,100%{box-shadow:0 0 12px #e7b95f55}50%{box-shadow:0 0 28px #e7b95fcc}}
 @media(prefers-reduced-motion:reduce){.secret-palace-portal,.secret-palace-crown,.secret-palace-throne,.secret-palace-card{animation:none}}
+
+#royalQuest{position:relative;overflow:hidden}
+#royalQuest:after{content:"✦";position:absolute;right:14px;top:37px;color:#e5b95766;font-size:38px;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#royalQuestBar{transition:none!important}}
 </style></head>
 <body><main>
 <div class="top"><div class="brand">🍓 Fruit Pop</div><div style="display:flex;gap:6px"><button class="pill" id="music">🎵 Music ON</button><button class="pill" id="sound">🔊 Sound ON</button></div></div>
@@ -653,7 +657,18 @@ body[data-world="9"]::before{background:radial-gradient(ellipse at 50% 12%,#ffe6
 </section>
 <div id="board" aria-label="Fruit matching game"></div><div class="message" id="message">Swipe a fruit toward an adjacent fruit 🍇</div>
 <div class="actions"><button class="secondary" id="hint">💡 Hint</button><button class="secondary" id="dailyGift">🎁 Daily Gift</button><button class="primary" id="restart">↻ New Game</button></div>
-<p class="hint">Match 3 fruits to score. Match 4 creates a rocket 🚀, match 5 creates a rainbow 🌈, and T/L matches create a Super Bomb 💣!</p><footer>Made with sweetness ♥ Rahi Games</footer></main>
+<p class="hint">Match 3 fruits to score. Match 4 creates a rocket 🚀, match 5 creates a rainbow 🌈, and T/L matches create a Super Bomb 💣!</p>
+<section id="royalQuest" aria-label="Royal Daily Quest" style="margin:14px 0;padding:14px;border:1px solid #e8c77b;border-radius:20px;background:linear-gradient(145deg,#fff9e8,#fff0f7);box-shadow:0 5px 0 #d8b66b55,0 10px 22px #28162b22;text-align:left">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong style="color:#98601c">👑 ROYAL DAILY QUEST</strong><span id="royalQuestReward" style="font-size:12px;font-weight:900;color:#a56a18">🎁 +100 coins</span></div>
+ <p style="margin:5px 0 10px;font-size:12px;color:#79536a">Complete all three royal missions before the day ends!</p>
+ <div id="royalQuestTasks" style="display:grid;gap:7px;font-size:13px;color:#58334a">
+  <div>🍓 <span id="rqFruit">Match 30 fruits</span></div>
+  <div>🔥 <span id="rqCombo">Make a 3× combo</span></div>
+  <div>🏆 <span id="rqWin">Win one level</span></div>
+ </div>
+ <div style="height:7px;margin-top:11px;border-radius:20px;background:#eadce3;overflow:hidden"><div id="royalQuestBar" style="height:100%;width:0;background:linear-gradient(90deg,#e8b94e,#ef6b9b);transition:width .3s"></div></div>
+ <div id="royalQuestStatus" aria-live="polite" style="margin-top:7px;font-size:12px;font-weight:850;color:#98601c">0 / 3 missions complete</div>
+</section><footer>Made with sweetness ♥ Rahi Games</footer></main>
 <div class="welcome-screen" id="welcomeScreen">
   <section class="welcome-card" aria-label="Fruit Pop welcome screen">
     <div class="welcome-logo">🍓🍊</div>
@@ -1223,6 +1238,7 @@ function renderDailyChallenge(){
   el('dailyChallengeNote').textContent=dailyChallenge.claimed?'🏆 Challenge complete! Your 50 bonus coins are yours.':(30-dailyChallenge.progress)+' more fruits to earn 50 bonus coins!';
 }
 function addDailyProgress(count){
+  royalQuestProgress('fruit',count);
   if(count<=0||dailyChallenge.claimed)return;
   const before=dailyChallenge.progress;
   dailyChallenge.progress=Math.min(30,dailyChallenge.progress+count);
@@ -1507,6 +1523,7 @@ function resolve(forceSpecials=[],preferredIndex=null,combo=false){
 
   comboChain=maxCombo;
   bestCombo=Math.max(bestCombo,maxCombo);
+  royalQuestProgress('combo',maxCombo);
   if(maxCombo>=2){
     triggerComboBurst(maxCombo);
     comboBonus=maxCombo>=5?30:maxCombo===4?20:maxCombo===3?12:5;
@@ -1529,6 +1546,7 @@ function resolve(forceSpecials=[],preferredIndex=null,combo=false){
   }
   update();render();
   if(score>=target()){
+    royalQuestProgress('win');
     coins+=10;finished=true;update();
     showVictoryCelebration();
     el('modal').classList.add('show');
@@ -1882,4 +1900,31 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   });
 }
+
+/* ROYAL DAILY QUEST — three fresh missions, saved locally each day. */
+const royalQuestKey='fruitPopRoyalQuestV1';
+let royalQuestState={day:'',fruits:0,combo:false,win:false,claimed:false};
+function royalQuestDay(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function loadRoyalQuest(){
+ try{const v=JSON.parse(localStorage.getItem(royalQuestKey)||'null');if(v&&v.day===royalQuestDay())royalQuestState={day:v.day,fruits:Math.max(0,Math.min(30,Number(v.fruits)||0)),combo:!!v.combo,win:!!v.win,claimed:!!v.claimed};else royalQuestState={day:royalQuestDay(),fruits:0,combo:false,win:false,claimed:false}}catch(e){royalQuestState={day:royalQuestDay(),fruits:0,combo:false,win:false,claimed:false}}
+ renderRoyalQuest();
+}
+function saveRoyalQuest(){try{localStorage.setItem(royalQuestKey,JSON.stringify(royalQuestState))}catch(e){}}
+function renderRoyalQuest(){
+ const tasks=[['rqFruit',royalQuestState.fruits>=30,'Match '+royalQuestState.fruits+'/30 fruits'],['rqCombo',royalQuestState.combo,'Make a 3× combo'],['rqWin',royalQuestState.win,'Win one level']];
+ let done=0;tasks.forEach(([id,complete,label])=>{if(complete)done++;const node=el(id);if(node){node.textContent=(complete?'✓ ':'')+label;node.style.color=complete?'#21846a':'';node.style.fontWeight=complete?'900':''}});
+ const bar=el('royalQuestBar');if(bar)bar.style.width=(done/3*100)+'%';
+ const status=el('royalQuestStatus');if(status)status.textContent=royalQuestState.claimed?'👑 Royal reward claimed! Come back tomorrow.':done===3?'🎉 All missions complete — +100 coins awarded!':done+' / 3 missions complete';
+ const reward=el('royalQuestReward');if(reward)reward.textContent=royalQuestState.claimed?'🏆 CLAIMED':'🎁 +100 coins';
+}
+function royalQuestProgress(kind,value=0){
+ if(royalQuestState.day!==royalQuestDay())loadRoyalQuest();
+ if(royalQuestState.claimed)return;
+ if(kind==='fruit')royalQuestState.fruits=Math.min(30,royalQuestState.fruits+Math.max(0,value));
+ if(kind==='combo'&&value>=3)royalQuestState.combo=true;
+ if(kind==='win')royalQuestState.win=true;
+ if(royalQuestState.fruits>=30&&royalQuestState.combo&&royalQuestState.win&&!royalQuestState.claimed){royalQuestState.claimed=true;coins+=100;el('message').textContent='👑 ROYAL DAILY QUEST COMPLETE! +100 bonus coins!';playRewardSound();if(typeof update==='function')update()}
+ saveRoyalQuest();renderRoyalQuest();
+}
+loadRoyalQuest();
 </script></body></html>
